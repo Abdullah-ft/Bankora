@@ -1,0 +1,76 @@
+{
+ "rows": [
+  {
+   "kind": "document",
+   "group_label": "identity",
+   "need": "all",
+   "text": "Copy of the applicable valid identity document of all members of ultimate governing body and all authorized signatories.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Copy of the applicable valid identity document of: a) All members of ultimate governing body, e.g. Board of Directors/ Trustees/ Executive Committee, etc. and b) All authorized signatories."
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Certified copy of relevant registration documents, certificate of incorporation or license issued by relevant authority, e.g., SECP.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Certified copies of all of the following documents: a) Relevant Registration documents, Certificate of Incorporation or license issued by relevant authority, e.g. SECP, as applicable"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Certified copy of Memorandum & Article of Association.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Certified copies of all of the following documents: b) Memorandum & Article of Association"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Certified copy of Incorporation Form 1 for newly incorporated company or Form 9 for already incorporated company.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Certified copies of all of the following documents: c) Incorporation Form 1 in case of newly incorporated company and Form 9 in case of already incorporated company"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Resolution of the ultimate governing body authorizing opening of account and persons to operate it.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Certified copies of all of the following documents: d) Resolution of the ultimate governing body for opening of account, authorizing the person(s) to operate the account"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Annual accounts, financial statements or disclosures showing activities, sources and usage of funds.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Annual accounts/ financial statements or disclosures in any form, which may help to ascertain the detail of its activities, sources and usage of funds"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [outward transfer fee, from PKR account] ii) Commission against issuance of FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges (REFERS TO: i) Issuance of FTT: FCY Accounts: Commission @ 0.12% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$6/-, Max US$30/- or equivalent for other currencies. In addition, SWIFT message charges and foreign bank charges also apply.)",
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "charged",
+      "percent": 0.12,
+      "fixed_amount": null,
+      "min_amount": 6.0,
+      "max_amount": 30.0,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "The PDF points to the FCY account commission, which has only one rate (PDF page 88). SWIFT charges are added.",
+      "evidence": "ii) Commission against issuance of FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges"
+    }
+  ]
+}

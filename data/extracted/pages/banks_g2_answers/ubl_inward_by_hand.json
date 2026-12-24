@@ -1,0 +1,54 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [inward other remittance] b) Others: Free, if the proceeds are credited to an A/c with UBL.\nFEE [inward other remittance] b) Others: In other cases, flat charges @ Rs.500/- inclusive postage/courier charges.\nFEE [inward other remittance] c) Commission charges on payment of Inward Foreign Remittance/Swift Transfer received in Foreign Currency (Charges code SHA/BEN) and cover through our various Nostros.These charges are to be recovered only when TT buying rate is applied.: Free\nFEE [remittance proceeds certificate] 4) Issuance of proceeds certificate beyond one year: Rs.500/- (flat) per certificate",
+  "rows": [
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only if the money is credited to a UBL account.",
+      "evidence": "b) Others: Free, if the proceeds are credited to an A/c with UBL."
+    },
+    {
+      "service_name": "inward other remittance",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "In all other cases, when the money is not credited to a UBL account. Postage / courier charges are included.",
+      "evidence": "b) Others: In other cases, flat charges @ Rs.500/- inclusive postage/courier charges."
+    },
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Commission on a foreign SWIFT transfer received in foreign currency with charge code SHA or BEN.",
+      "evidence": "c) Commission charges on payment of Inward Foreign Remittance/Swift Transfer received in Foreign Currency (Charges code SHA/BEN) and cover through our various Nostros.These charges are to be recovered only when TT buying rate is applied.: Free"
+    },
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "For a certificate issued beyond one year.",
+      "evidence": "4) Issuance of proceeds certificate beyond one year: Rs.500/- (flat) per certificate"
+    }
+  ]
+}

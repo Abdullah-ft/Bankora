@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [outward transfer fee, from FCY account] Outward Remittance: *Free\nNOTE a) In Addition to above, the commission / correspondent bank charges will be at actual if any. Service charges / recovery of courier / postage / fax / swift charges also be made according to prescribed tariff as mentioned in SoBC wherever applicable.\nNOTE b) *MCB Bank does not levy any processing charges on outward remittance transactions. However, correspondent bank/intermediary bank charges, if applicable, shall be recovered at actual.",
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for the MCB Freelancer Exporter Special Foreign Currency Account. SWIFT charges are added as per the normal tariff. Charges of correspondent or intermediary banks are recovered at actual.",
+      "evidence": "Outward Remittance: *Free"
+    }
+  ]
+}

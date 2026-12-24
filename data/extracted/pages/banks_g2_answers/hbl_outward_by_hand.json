@@ -1,0 +1,42 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [outward transfer fee, from PKR account; outward transfer fee, from FCY account] Issuance of FFT from FC A/C & against PKR: @ 0.25% Minimum Rs. 750/-\nFEE [foreign demand draft issue] Issuance of FDD from FC A/C & against PKR: @ 0.25% Minimum Rs. 1,000/-\nNOTE Note:- This commission will not be recovered where FC proceeds of Home Remittance are sent as settlement to the beneficiary’s bank.\nNOTE Plus Swift charges Rs. 500/-",
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 750.0,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "SWIFT charges of Rs. 500 are added. This commission is not taken when foreign currency proceeds of home remittances are sent as settlement to the beneficiary's bank.",
+      "evidence": "Issuance of FFT from FC A/C & against PKR: @ 0.25% Minimum Rs. 750/-"
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 750.0,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "SWIFT charges of Rs. 500 are added. This commission is not taken when foreign currency proceeds of home remittances are sent as settlement to the beneficiary's bank.",
+      "evidence": "Issuance of FFT from FC A/C & against PKR: @ 0.25% Minimum Rs. 750/-"
+    },
+    {
+      "service_name": "foreign demand draft issue",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 1000.0,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "SWIFT charges of Rs. 500 are added. This commission is not taken when foreign currency proceeds of home remittances are sent as settlement to the beneficiary's bank.",
+      "evidence": "Issuance of FDD from FC A/C & against PKR: @ 0.25% Minimum Rs. 1,000/-"
+    }
+  ]
+}

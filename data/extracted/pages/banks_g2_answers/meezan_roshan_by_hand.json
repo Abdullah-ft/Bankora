@@ -1,0 +1,54 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [outward transfer fee, from PKR account; outward transfer fee, from FCY account] Outward Foreign Remittances: Free1\nFEE [inward other remittance] Inward Foreign Remittances: (a) Received via SWIFT: Free1\nFEE [inward home remittance] Inward Foreign Remittances: (b) Received via International Money Transfer Operations / Exchange Companies under “Free Send Model” in RDA- PKR account: SAR 20/- (Equivalent amount in PKR)\nNOTE 1 Correspondent banking charges will apply, in case if remittance is being sent through SWIFT",
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for the Meezan Roshan Digital Account. Correspondent banking charges will apply if the money is sent through SWIFT.",
+      "evidence": "Outward Foreign Remittances: Free1"
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for the Meezan Roshan Digital Account. Correspondent banking charges will apply if the money is sent through SWIFT.",
+      "evidence": "Outward Foreign Remittances: Free1"
+    },
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for the Meezan Roshan Digital Account. Correspondent banking charges will apply if the money is sent through SWIFT.",
+      "evidence": "Inward Foreign Remittances: (a) Received via SWIFT: Free1"
+    },
+    {
+      "service_name": "inward home remittance",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 20.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "SAR",
+      "condition_note": "Only for the Meezan Roshan Digital Account. For money sent through money transfer operators or exchange companies under the Free Send Model into the PKR account. The equivalent is taken in PKR.",
+      "evidence": "Inward Foreign Remittances: (b) Received via International Money Transfer Operations / Exchange Companies under “Free Send Model” in RDA- PKR account: SAR 20/- (Equivalent amount in PKR)"
+    }
+  ]
+}

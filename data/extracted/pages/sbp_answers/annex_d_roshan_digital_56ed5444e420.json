@@ -1,0 +1,76 @@
+{
+ "rows": [
+  {
+   "kind": "eligibility",
+   "group_label": "eligible_customer",
+   "need": "all",
+   "text": "Eligible persons for FCVA as defined under para 8A(i) of Chapter 6 of the FE Manual",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Eligible persons for FCVA as defined under para 8A(i) of Chapter 6 of the FE Manual"
+  },
+  {
+   "kind": "eligibility",
+   "group_label": "eligible_customer",
+   "need": "all",
+   "text": "Eligible persons for NRVA as defined under para 8(i) of chapter 8 of the FE Manual",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Eligible persons for NRVA as defined under para 8(i) of chapter 8 of the FE Manual"
+  },
+  {
+   "kind": "eligibility",
+   "group_label": "eligible_customer",
+   "need": "all",
+   "text": "Employees/ officials of the Federal or a Provincial Government posted abroad",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Employees/ officials of the Federal or a Provincial Government posted abroad"
+  },
+  {
+   "kind": "document",
+   "group_label": "declaration",
+   "need": "all",
+   "text": "Declaration from Non-resident Pakistanis and POC holders regarding source of income/profession",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Declaration to be obtained from Non- resident Pakistanis and POC holders regarding source of income/ profession in place of document"
+  },
+  {
+   "kind": "document",
+   "group_label": "source_income_proof",
+   "need": "all",
+   "text": "Source of income/proof of profession for other non-resident individuals",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "For other non-resident individuals, source of income/ proof of profession shall be obtained"
+  },
+  {
+   "kind": "limit",
+   "group_label": "remittance_limit",
+   "need": null,
+   "text": "Maximum USD 5,000 per month equivalent foreign remittance when declaration is provided",
+   "amount": 5000.0,
+   "currency": "USD",
+   "period": "month",
+   "limit_on": "other",
+   "exception_note": null,
+   "evidence": "limit of Max USD 5,000/M equivalent foreign remittance shall be applicable"
+  }
+ ]
+}

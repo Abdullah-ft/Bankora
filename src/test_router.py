@@ -1,0 +1,614 @@
+"""Phase 2 step 5: tests the router with the real models and the real database. Read only.
+
+    python src/test_router.py                # all
+    python src/test_router.py offline        # no LLM: number check, fallbacks, questions (fake models)
+    python src/test_router.py offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures) or 5 (their causes)
+    python src/test_router.py live 1 3       # part 1 of 3 of the cases with the real models
+    python src/test_router.py live 1 3 --show    # also prints the answers
+    python src/test_router.py live --cases 4,24  # only these cases
+    python src/test_router.py live --model gemini    # only this model of the chain in llm.py
+Live: each message is sent once. The run stops when all models are at their limit, and lists what was not run.
+
+A case is a chat. Each message has the route that is expected and words that the reply must have (or must not have, with "!").
+"""
+import argparse
+import json
+import re
+import sys
+import time
+from collections import Counter
+
+import answers
+import llm
+import router
+from db import ROOT
+
+# The fee of MCB for an online transfer to another bank (PDF page 25), and nothing about a transfer to another country (PDF page 39)
+MCB_IBFT = ["other-bank transfer (IBFT), app or internet", "0.1%", "PKR 200", "Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower",
+            "Raast transfer, app or internet:\n- free", "PDF page 25", "!USD", "!SWIFT", "!page 39", "!outward"]
+NOTE = "does not say if you pay this in your case"
+# All locker breaking charges: Allied PDF pages 5 and 6, HBL PDF page 16
+ABL_BREAK = ["locker breaking charge:\n- Normal locker (not digital): PKR 6,000, one time, tax is extra. Or the actual cost if that is higher (PDF page 5)", "- PKR 10,000, one time, tax is extra. Small digital locker", "- PKR 10,000, one time, tax is extra. Medium digital locker",
+             "- PKR 10,000, one time, tax is extra. Large digital locker", "actual cost if that is higher (PDF page 6)"]
+ABL_LATE = ["- 10% of the yearly locker rent, tax is extra. Normal locker: 10% of the yearly locker rent, if the rent is more than 30 days late (PDF page 5)",
+            "- 10% of the overdue locker rent, tax is extra. Digital locker: 10% of the overdue locker rent, after 30 days of grace (PDF page 6)", "!10%, yearly"]
+# The tax of a cheque book at HBL depends on the region (PDF page 18)
+HBL_LEAF = "PKR 40, per leaf, tax is extra in Sindh, Punjab, Balochistan and KPK, not in Islamabad, AJK and Gilgit-Baltistan. A Conventional Current Account pays nothing with a " \
+           "monthly average balance of PKR 50,000 or above (PDF page 18)"
+RAW = ["!Here is the data from my tools", "!Yeh mere tools ka data hai"]  # the fallback; it must never carry texts that were only found
+# (name, [(message, expected route, [parts of the reply])]). "ask:..." = the reply must be this question.
+CASES = [
+    ("fee, English", [("What does HBL charge for a cheque book?", "fee", ["HBL, cheque book:\n- " + HBL_LEAF])]),
+    ("fee, one detail at a time", [("What is the annual fee of a debit card?", "fee", ["ask:bank"]), ("Meezan", "fee", ["ask:card", "!debit card or a credit card"]),
+                                   ("Visa Classic", "fee", ["3,500|3500", "14"])]),
+    ("fee, Roman Urdu", [("Meezan bank ke ATM se dusre bank ke ATM par paise nikalne ki fee kitni hai?", "fee", ["Meezan", "Source"])]),
+    ("fee, Roman Urdu 2", [("MCB mein online dusre bank ko paise bhejne ki kya fee lagti hai?", "fee", MCB_IBFT)]),
+    ("fee, foreign ATM", [("How much does Allied charge if I take cash from an ATM in Dubai with my debit card?", "fee",
+                           ["foreign ATM cash withdrawal:", "4.5%, minimum PKR 100", "PDF page 12", "!cash advance", "!could not find"])]),
+    ("fee, stop payment", [("UBL stop payment of a cheque charges?", "fee", ["UBL"])]),
+    ("fee, remittance", [("Is there a fee at HBL for receiving a home remittance from Saudi Arabia?", "fee", ["HBL"])]),
+    ("cost, all given", [("I will buy shoes for 30,000 rupees on Amazon with my HBL debit card. I live in Karachi and I am a filer. What is the total extra cost?",
+                          "cost", ["PKR 1,530", "Rates: bank fee 4% (PDF page 21, 30); sales tax on services on the bank fee 15%; advance tax 236Y on the payment 0.5%.", "not published", "does not apply to a PayPak-only card", "!other HBL cards", "!Prestige"])]),
+    ("cost, follow-ups", [("How much extra will I pay for a 30000 rupee purchase in London with an MCB debit card?", "cost", ["ask:region"]),
+                          ("Lahore", "cost", ["ask:filer or non-filer"]), ("filer", "cost", ["MCB", "Rates: bank fee 4.4%, minimum PKR 120 (PDF page 24); sales tax on services on the bank fee 16%; advance tax 236Y on the payment 0.5%.", "PKR 1,320", "PKR 211.20", "PKR 150", "PKR 1,681.20", "24", "not published|publish nahi", "Source"]),
+                          ("and if I am a non-filer?", "cost", ["MCB", "Rates: bank fee 4.4%, minimum PKR 120 (PDF page 24); sales tax on services on the bank fee 16%; advance tax 236Y on the payment 1%.", "PKR 1,320", "PKR 211.20", "PKR 300", "PKR 1,831.20", "24", "!1,681.20", "Source"])]),
+    ("cost, Roman Urdu", [("Mere paas Meezan ka debit card hai, 50 hazar ki khareedari bahar ki website se karni hai, kul kitna kharcha hoga? Sindh, filer", "cost",
+                           ["PKR 2,550", "Rates: bank fee 4% (PDF page 14); sales tax on services on the bank fee 15%; advance tax 236Y on the payment 0.5%."])]),
+    ("cost, PayPak-only", [("HBL PayPak card se 20000 ki cheez Amazon se loon to total kitna lagega? Punjab, filer", "cost", ["Nil", "PDF page 21", "confirm", "!Total extra"])]),
+    ("cost, dollars", [("I want to pay 100 dollars on Netflix with my UBL conventional Visa debit card. Sindh, filer. Total?", "cost", ["ask:card"]),
+                       ("normal card", "cost", ["ask:amount in other money"]), ("28000", "cost", ["UBL", "PKR 1,589", "bank fee 4.5%, minimum PKR 175 (PDF page 40", "sales tax on services on the bank fee 15%; advance tax 236Y on the payment 0.5%.", "Source"])]),
+    ("cost, does not know", [("Total cost of a foreign purchase of 10000 with an Allied debit card?", "cost", ["ask:region"]),
+                             ("I don't know", "cost", ["4.5%", "PDF page 12", "filer: bank fee PKR 450 ", "(15%) PKR 67.50", "(16%) PKR 72", "(0.5%) PKR 50 = PKR 567.50", "(1%) PKR 100 = PKR 617.50",
+                                                      "= PKR 572", "= PKR 622", "changes the tax on the bank fee", "changes the advance tax"])]),
+    ("rules, SBP", [("According to SBP, can a bank open an account without a visit to the branch?", "rules", ["page|PDF"])]),
+    ("rules, Roman Urdu", [("Bachay ka account kholne ke liye kaunse documents chahiye?", "rules", ["Guardian", "PDF page 4", "PDF ka asal text", "!mother", "!Date of Birth"])]),
+    ("rules, bank", [("What are the conditions for getting a locker at Meezan Bank?", "rules", ["PDF"])]),
+    ("both", [("What is the HBL fee for stopping a cheque, and what are the rules for it?", "both",
+               ["stop payment of a cheque:\n- PKR 1,000, per instruction, tax is extra. Rupee account", "- USD 15, per instruction, tax is extra. Foreign currency account",
+                "PDF page 18", "per instruction per account", "!could not find", "!banker's cheque", *RAW])]),
+    ("both 2", [("What does Allied charge for a locker per year, and what happens if I pay late or lose the key?", "both", ["ask:current or saving account"]),
+                ("saving", "both", ["PKR 9,000, yearly", "PKR 11,000, yearly", "PKR 14,500, yearly", "PKR 18,000, yearly", "PKR 30,000, yearly", "PKR 35,000, yearly", "PKR 40,000, yearly",
+                                    "Normal locker (not digital): PKR 9,000", "Normal locker (not digital): PKR 18,000", "!Normal locker (not digital): PKR 30,000",
+                                    *ABL_LATE, *ABL_BREAK, *RAW, "~" + NOTE + ": locker breaking charge", "!case: locker annual", "!case: late"])]),
+    ("unknown bank", [("What does Faysal Bank charge for a cheque book?", "fee", ["Faysal", "HBL"])]),
+    ("unknown bank, Roman Urdu", [("Bank Alfalah ke debit card ki annual fee kya hai?", "fee", ["Alfalah", "HBL"]), ("acha HBL ki batao, Visa Chip", "fee", ["HBL"])]),
+    ("out of scope", [("Who will win the cricket match tomorrow?", "out_of_scope", ["only answer"])]),
+    ("out of scope, loan", [("Mujhe ghar ke liye loan chahiye, kaunsa bank acha hai?", "out_of_scope", ["Main sirf"])]),
+    ("out of scope, advice", [("Should I invest my savings in gold or in the stock market?", "out_of_scope", ["only answer"])]),
+    ("not covered, account benefits", [("What are the benefits of the HBL Freedom account?", None, ["not covered yet"])]),
+    ("not covered, credit card", [("MCB credit card ka markup kitna hai?", None, ["abhi shamil nahi"])]),
+    ("remembers the bank", [("HBL pay order fee?", "fee", ["HBL"]), ("And what does closing the account cost?", "fee", ["HBL"])]),
+    ("changes the bank", [("Allied ki SMS alerts ki fee kya hai?", "fee", ["ask:current or saving account"]), ("saving", "fee", ["Allied", "425"]),
+                           ("aur Meezan mein?", "fee", ["Meezan", "250"])]),
+    ("two banks", [("Which is cheaper for a pay order, HBL or UBL?", "fee", ["ask:bank"])]),
+]
+# Written after the program was finished, to see how it does with questions that it was not corrected on
+# SBP framework PDF page 9: "3. In case of decline of account/wallet opening request, specific reason will be communicated to the customer in writing."
+REFUSE = ["In case of decline of account/wallet opening request, specific reason will be communicated to the customer in writing", "PDF page 9", "^in writing|^written|^likh", "!fictitious"]
+NEW = [
+    ("new fee", [("How much is the yearly fee for a small locker at MCB?", "fee",
+                 ["locker annual fee:\n- PKR 8,000, yearly, tax is extra. Small locker, option 1. A security deposit is also taken (PDF page 15)",
+                  "- PKR 16,000, one time, tax is extra. Small locker, option 1: security deposit next to the annual fee",
+                  "- PKR 80,000, one time, tax is extra. Small locker, option 2: no annual fee, only an initial rent of Rs. 1", "!Medium", "!Large", "!PKR 10,000", "!PKR 12,000"])]),
+    ("new fee, Roman Urdu", [("Allied bank mein cheque bounce ho jaye to kitna charge lagta hai?", "fee", ["ask:current or saving account"]),
+                             ("current", "fee", ["PKR 1,000, per cheque, tax alag hai. Current account", "USD 5, per cheque", "PKR 650, per cheque", "USD 6, per cheque",
+                                                 "cheque return, at the cash counter:\n- free, per cheque (PDF page 14)"])]),
+    ("new fee, account", [("I have an HBL Freedom account. What do I pay for a cheque book?", "fee", ["HBL Freedom Account: free, per leaf", HBL_LEAF, "!does not say"])]),
+    ("new cost", [("Agar main 15,000 ka software foreign website se MCB debit card par loon, non-filer hoon, Quetta mein rehta hoon, total extra kitna?", "cost", ["MCB", "Rates: bank fee 4.4%, kam az kam PKR 120 (PDF page 24); sales tax on services on the bank fee 15%; advance tax 236Y on the payment 1%.", "PKR 660", "PKR 99", "PKR 150", "PKR 909", "24", "Source"])]),
+    ("new cost, follow-ups", [("I paid 80k at a shop in Istanbul with my card. What will it cost me in total?", "cost", ["ask:bank"]), ("Allied", "cost", ["?"]),
+                              ("debit card", "cost", ["ask:region"]), ("Peshawar", "cost", ["ask:filer or non-filer"]), ("non filer", "cost", ["Allied", "Rates: bank fee 4.5%, minimum PKR 100 (PDF page 12); sales tax on services on the bank fee 15%; advance tax 236Y on the payment 1%.", "PKR 3,600", "PKR 540", "PKR 800", "PKR 4,940", "12", "Source"])]),
+    ("new rules", [("How long does a bank have to open my account after I give all documents?", "rules",
+                    ["accept or decline", "Source text, copied", "!to open your account within", "!opened within"])]),
+    ("documents for a child", [("What documents are needed to open an account for my child?", "rules",
+                                ["Guardian", "if applicable", "PDF page 4", "Source text, copied", "!mother", "!Date of Birth"])]),
+    ("lost locker key", [("I lost my locker key at Allied Bank. What will it cost?", None, [*ABL_BREAK, *ABL_LATE, *RAW, "~" + NOTE + ": locker breaking charge"])]),
+    ("lost locker key, Roman Urdu", [("HBL locker ki chabi kho gayi, ab kya hoga?", None, ["PKR 6,250, one time, tax alag hai. Small to extra large locker", "PKR 6,000, one time, tax alag hai. Cubicle locker", "PDF page 16",
+                                        "- 10% of the yearly locker rent, tax alag hai", "!10%, yearly", "?break-opening|outstanding: for non-payment of fee", *RAW, "~nahi likha ke aap ki soorat mein yeh lagta hai ya nahi: locker breaking charge"])]),
+    ("new rules, Roman Urdu", [("Kya bank mujhe account kholne se inkaar kar sakta hai? Wajah batani hogi?", "rules", REFUSE)]),
+    ("new both", [("UBL ka SMS alert charge kitna hai aur isay band karwane ka tareeqa kya hai?", "both", ["UBL", "250"])]),
+    ("new unknown bank", [("Standard Chartered ATM withdrawal charges?", "fee", ["Standard Chartered"])]),
+    ("refused account, English", [("Can a bank refuse my account?", "rules", REFUSE)]),
+    ("transfer, side not said", [("MCB app se paise bhejne ki fee kitni hai?", "fee", ["ask:where"]), ("Pakistan ke andar, dusre bank mein", "fee", MCB_IBFT)]),
+    ("transfer, other country", [("What does HBL charge to send money from my rupee account to my brother in Dubai?", "fee", ["outward transfer fee, from PKR account:\n- 0.25%, minimum PKR 750, per transaction, tax is extra",
+                                   "SWIFT charge:\n- PKR 500, per transaction, no tax", "PDF page 5", "!IBFT", "!Raast", "!not offered"])]),
+    ("cost, not sure about filer", [("Total extra cost of a 10,000 rupee purchase on Amazon with an Allied debit card? I live in Lahore", "cost", ["ask:filer or non-filer"]),
+                                    ("mujhe nahi pata", "cost", ["4.5%, minimum PKR 100 (PDF page 12)", "(0.5%) PKR 50", "(1%) PKR 100", "filer: bank fee PKR 450 ", "(16%) PKR 72", "= PKR 572", "= PKR 622", "!567.50", "!province changes"])]),
+    ("new out of scope", [("Mujhe biryani ki recipe do", "out_of_scope", ["Main sirf"])]),
+]
+
+failed = done = 0
+
+
+def show(ok, text, problem=""):
+    global failed, done
+    done += 1
+    failed += not ok
+    print(f"[{'PASS' if ok else 'FAIL'}] {text}" + (f": {problem}" if problem and not ok else ""), flush=True)
+
+
+def _asks(state, key):
+    pending = state.get("pending") or {}
+    return pending.get("what") in ({key, "one bank"} if key == "bank" else {key})
+
+
+def _fits(state, part):
+    reply = state["reply"].lower()
+    if part.startswith("ask:"):
+        return _asks(state, part[4:])
+    if part.startswith("!"):
+        return part[1:].lower() not in reply
+    if part.startswith("~"):  # the words can have other names of fees between them
+        start, _, end = part[1:].lower().partition(": ")
+        return any(start in line and end in line.split(start, 1)[1] for line in reply.split("\n"))
+    own = re.split("source text, copied|pdf ka asal text", reply)[0]  # "^": in the answer itself, not in the copied source below it
+    if part.startswith("?"):  # "?a: b" = who says a in the answer itself must also say b there
+        said, _, also = part[1:].lower().partition(": ")
+        return not any(s in own for s in said.split("|")) or also in own
+    return any(p[1:].lower() in own if p.startswith("^") else p.lower() in reply for p in part.split("|"))
+
+
+def live(part, parts, show_all, cases=None, pause=0):
+    routes = right = 0
+    models, not_run, stopped = Counter(), [], False
+    for n, (name, chat) in enumerate(CASES + NEW):
+        if n + 1 not in cases if cases else n % parts != part - 1:
+            continue
+        for i, (message, route, needs) in enumerate(chat):
+            if stopped:
+                not_run.append(f"{n + 1}.{i + 1} {message}")
+                continue
+            time.sleep(pause if done else 0)
+            began = time.time()
+            state = router.reply(message, f"case {n}")
+            models.update(line.split(", ", 1)[1].split(": ok")[0] for line in state["log"] if ": ok" in line)
+            lost = llm.unanswered(state["log"])
+            if lost:  # the reply without an LLM says nothing about the models
+                not_run += [f"{n + 1}.{j + 1} {m}" for j, (m, _, _) in enumerate(chat) if j >= i]
+                print(f"[NO MODEL] {n + 1}.{i + 1} {message}: {'; '.join(state['log'])}", flush=True)
+                stopped = lost == "limit"
+                break
+            if route:
+                routes += 1
+                right += state["route"] == route
+            missing = [p for p in needs if not _fits(state, p)]
+            show((route is None or state["route"] == route) and not missing, f"{n + 1}.{i + 1} {name}: {message}",
+                 f"route {state['route']}, expected {route}; missing {missing}")
+            if show_all or missing:
+                print(f"    [{state['route']}; {time.time() - began:.1f} s; {state['known']}; {'; '.join(state['log'])}]\n"
+                      + "\n".join("    " + line for line in state["reply"].split("\n")), flush=True)
+    print(f"Routes right: {right} of {routes}. Answered by: {', '.join(f'{m} {k}' for m, k in models.items())}")
+    if not_run:
+        print(f"Not run{' (all models are at their limit)' if stopped else ''}:\n" + "\n".join(f"  {m}" for m in not_run))
+
+
+class Fake:
+    """Stands in for llm.complete. Each item is a dict (router call), a text (answer call) or None (all models failed)."""
+
+    def __init__(self, *items, sources=("F1",)):
+        self.items, self.seen, self.sources = list(items), [], list(sources)
+
+    def __call__(self, system, user, as_json=False, read=str, effort="low"):
+        self.seen.append((system, user))
+        item = self.items.pop(0)
+        if callable(item):  # an answer that names sentences of the results
+            item = item(json.loads(user))
+        if item is None:
+            return None, ["a: failed (HTTP 429)", "b: failed (HTTP 500)"]
+        if not isinstance(item, dict):  # the text of an answer
+            item = {"parts": [{"asked": "", "source_is_about": "", "match": "same", "text": item, "sources": self.sources}]}
+        return read(json.dumps(item)), ["fake: ok"]
+
+
+def turn(route, **values):
+    return {"language": "en", "continues": False, "route": route, "not_covered": None, "rewrite": "x", "services": [], "banks": [], "card": None,
+            "account": None, "amount": None, "currency": None, "region": None, "filer": None, "dont_know": False, **values}
+
+
+def play(chat, message, *items, sources=("F1",)):
+    fake = Fake(*items, sources=sources)
+    old, llm.complete = llm.complete, fake
+    try:
+        return router.reply(message, chat), fake
+    finally:
+        llm.complete = old
+
+
+def test_fees():
+    """Which fees are printed, and when the note is true"""
+    def ask(chat, message, services, bank, **more):
+        return play(chat, message, turn(more.pop("route", "fee"), services=services, banks=[bank], **more), None)[0]
+
+    def fits(state, needs, text):
+        missing = [n for n in needs if not _fits(state, n)]
+        show(not missing, text, f"missing {missing}\n{state['reply']}")
+
+    foreign = ["outward transfer fee, from PKR account"]
+    fits(ask("t1", "MCB online transfer to another bank, fee?", foreign, "MCB"), MCB_IBFT, "a transfer to another bank gets IBFT and Raast, also if the LLM takes the foreign fee")
+    fits(ask("t2", "MCB mein online dusre bank ko paise bhejne ki kya fee lagti hai?", [foreign[0], "SWIFT charge"], "MCB"), [n.replace("tax is", "tax") for n in MCB_IBFT], "the same in Roman Urdu")
+    state = ask("t3", "HBL fee to send money to my brother in Dubai?", [f"{router.IBFT}, app or internet"], "HBL", abroad="Dubai")
+    fits(state, ["outward transfer fee, from PKR account", "!IBFT", "!Raast"], "a transfer to another country gets no IBFT")
+    state = ask("t4", "MCB transfer fee?", [f"{router.IBFT}, app or internet"], "MCB")
+    show(_asks(state, "where"), "the side is not said: we ask", state["reply"])
+    fits(play("t4", "Pakistan ke andar", turn("out_of_scope"))[0], ["0.1%", "PKR 200", "!USD"], "then the fees inside Pakistan")
+    ask("t5", "MCB transfer fee?", foreign, "MCB")
+    fits(play("t5", "to another country", turn("fee"))[0], ["USD 5", "USD 100", "PDF page 39", "!IBFT", "!Raast"], "or those to another country")
+    ask("t6", "MCB transfer fee?", foreign, "MCB")
+    fits(play("t6", "I don't know", turn("out_of_scope"))[0], ["IBFT", "PDF page 25", "PDF page 39"], "the customer can not say: both, each under its own name")
+    show(router._transfers(["inward home remittance"], "HBL fee for a home remittance from Saudi Arabia", None) == (["inward home remittance"], False)
+         and router._transfers(["cheque book"], "cheque book", None) == (["cheque book"], False)
+         and router._transfers(foreign, "HBL to UBL transfer", None)[0][0].startswith(router.IBFT), "incoming money, other services, and two banks in Pakistan")
+
+    lost = {"happened": ["key lost"]}
+    for chat, chosen in (("t7", ["locker key deposit"]), ("t8", ["locker breaking charge"])):
+        fits(ask(chat, "I lost my locker key at Allied Bank. What will it cost?", chosen, "Allied", **lost), [*ABL_BREAK, "~" + NOTE + ": locker breaking charge"],
+             f"lost key: all 4 breaking charges of Allied, if the LLM takes {chosen[0]}")
+    fits(ask("t9", "HBL locker ki chabi kho gayi, ab kya hoga?", ["locker key deposit"], "HBL", route="rules", **lost),
+         ["PKR 6,250, one time, tax alag hai. Small to extra large locker", "PKR 6,000, one time, tax alag hai. Cubicle locker", "nahi likha ke aap ki soorat"], "HBL: also the Cubicle locker")
+    state = ask("t10", "What does Allied charge for a saving account locker per year, and what if I pay late or lose the key?", ["locker annual fee", "late locker fee"], "Allied",
+                account="saving", happened=["paid late", "key lost"])
+    fits(state, CASES[17][1][1][2], "yearly fee, late fee and breaking charge together, and the note only for the breaking charge")
+    state = ask("t11", "I have an HBL Freedom account. What do I pay for a cheque book?", ["cheque book"], "HBL", account="Freedom account")
+    fits(state, NEW[2][1][0][2], "no note for a cheque book")
+    fits(ask("t12", "Allied late locker fee?", ["late locker fee"], "Allied", happened=["paid late"]), ["10%", "!does not say", "!breaking"], "no note and no other fees if the name of the fee says it")
+    fee = {"fees": [{"service": "locker breaking charge", "condition": "Cubicle locker."}]}
+    show(answers.not_named(["locker key lost, breaking"], fee, "Locker ki chabi kho gayi") and not answers.not_named([], fee, "Locker breaking charge?"),
+         "a fee name that the LLM adds to what happened does not count")
+    from tools.fee_lookup import fee_lookup
+    for bank, service in (("ABL", "card annual fee"), ("UBL", "locker annual fee"), ("HBL", "locker breaking charge")):
+        result = fee_lookup(bank, service)
+        text = answers.fees_text([answers.fee_view(result)], "en")
+        lost_rows = [r for r in result["rows"] if (r["condition_note"] or "").rstrip(".") not in text or (r["card"] or "") not in text or f"PDF page {r['pdf_page']}" not in text
+                     or answers._fee(r) not in text]
+        show(not lost_rows, f"{bank} {service}: all {len(result['rows'])} rows are printed in full", str(lost_rows[:1]))
+
+    start = turn("cost", banks=["Allied"], card="debit card", amount=10000)
+    play("t13", "Total cost of a foreign purchase of 10000 with an Allied debit card?", start)
+    fits(play("t13", "I don't know", turn("out_of_scope"))[0], CASES[12][1][1][2], "province not known: all cases with their totals")
+    play("t14", "Foreign purchase of 10000, Allied debit card, Lahore, cost?", {**start, "region": "Lahore"})
+    fits(play("t14", "mujhe nahi pata", turn("out_of_scope"))[0], ["(16%) PKR 72", "= PKR 572", "= PKR 622", "!567.50", "!badalta hai.\nTax", "advance tax badalta hai|changes the advance tax"],
+         "tax status not known: both cases")
+
+
+def cites(*parts):
+    """An answer for Fake: [(text, words of the sentence that it is based on, happened)]"""
+    def item(data):
+        lines = {s: line for v in data["tool_results"] for t in v.get("texts", []) for s, line in t["sentences"].items()}
+        found = [next((s for s, line in lines.items() if said in line), "not found: " + said) for _, said, _ in parts]
+        return {"parts": [{"text": text, "happened": happened, "match": "same", "sources": [s]} for (text, _, happened), s in zip(parts, found)]}
+    return item
+
+
+def test_failures():
+    """The 11 failures of the live run of 2026-12-25, with what the LLM took then. The needs are those of the live cases."""
+    names = {n: (CASES + NEW)[n - 1] for n in (1, 2, 5, 17, 18, 29, 30, 31, 32, 36, 37, 43)}
+
+    def again(n, turns, *answer):
+        """Plays the chat of a case. Checks the last reply."""
+        name, chat = names[n]
+        for i, values in enumerate(turns):
+            state, _ = play(f"again {n}", chat[i][0], turn(**values), *(answer if i == len(turns) - 1 else ()))
+        missing = [p for p in chat[len(turns) - 1][2] if not _fits(state, p)]
+        show(not missing, f"{n}.{len(turns)} {name}", f"missing {missing}\n{state['reply']}\n{state['log']}")
+        return state
+
+    again(1, [dict(route="fee", services=["cheque book"], banks=["HBL"])])
+    again(2, [dict(route="fee", services=["card annual fee"]), dict(route="fee", continues=True, services=["card annual fee"], banks=["Meezan"])])
+    again(5, [dict(route="fee", services=["cash advance abroad"], banks=["Allied"], card="debit card", abroad="Dubai")])
+    stop = "stop payment of a banker's cheque, pay order or draft"
+    rewrite = "What is the HBL fee for stop payment of a cheque and what are the rules?"
+    again(17, [dict(route="both", services=[stop], banks=["HBL"], rewrite=rewrite)],
+          cites(("The charge is taken per instruction per account.", "per instruction per account", "")))
+    locker = dict(route="both", services=["locker annual fee", "late locker fee"], banks=["Allied"], happened=["paid late", "key lost"],
+                  rewrite="What does Allied Bank charge for a locker per year, and what happens if I pay late or lose the key?")
+    state = again(18, [locker, dict(route="both", continues=True, account="saving")],
+                  cites(("One locker is free with an average annual balance of 1,000,000 in the current account.", "1.00 M average", "")))
+    show("1,000,000" in state["reply"] and not any("check:" in line for line in state["log"]), "18: 1,000,000 for 1.00 M passes the number check", str(state["log"]))
+    again(29, [dict(route="fee", services=["locker annual fee"], banks=["MCB"])])
+    again(30, [dict(route="fee", services=[router.CHEQUE_RETURN[1]], banks=["Allied"], happened=["cheque bounced"], language="ur"),
+               dict(route="fee", continues=True, account="current", language="ur")])
+    again(31, [dict(route="fee", services=["cheque book"], banks=["HBL"], account="HBL Freedom account")])
+    again(36, [dict(route="both", services=["locker breaking charge"], banks=["Allied Bank"], happened=["key lost"], rewrite="What does a lost locker key cost at Allied Bank?")], None)
+    lost = dict(route="both", services=["locker breaking charge"], banks=["HBL"], happened=["key lost"], language="ur", rewrite="What happens if I lose the key of my HBL locker?")
+    told = "Agar locker ki chabi kho jaye aur locker ko kholna pade, to bank aap se outstanding fees aur break-opening charges legi."
+    again(37, [lost], cites((told, "broken open for non-payment of fee", "")))
+    again(37, [lost], cites((told, "broken open for non-payment of fee", "locker key lost")))
+    again(43, [dict(route="fee", services=["outward transfer fee, from PKR account"], banks=["HBL"], abroad="Dubai")])
+    again(43, [dict(route="fee", services=["outward transfer fee, from PKR account"], banks=["HBL"], abroad="Dubai", account="my rupee account")])
+    rates = dict(route="cost", services=[router.PURCHASE], banks=["MCB"], card="MCB debit card", amount=15000, region="Quetta", filer="non-filer", language="ur")
+    again(32, [rates], lambda _: {"parts": [{"text": "Bank fee PKR 660, sales tax PKR 99, advance tax PKR 150. Total extra PKR 909 hai.", "match": "same", "sources": ["C1"]}]})
+
+
+def test_causes():
+    """The same causes as in the 11 failures, in other questions"""
+    stop = "stop payment of a banker's cheque, pay order or draft"
+
+    def fee(chat, message, services, bank, needs, **more):
+        state = play(chat, message, turn(more.pop("route", "fee"), services=services, banks=[bank], **more), None)[0]
+        missing = [n for n in needs if not _fits(state, n)]
+        show(not missing, message, f"missing {missing}\n{state['reply']}")
+    fee("g1", "UBL fee to stop a pay order?", [stop], "UBL Ameen", [stop, "PKR 600", "!stop payment of a cheque"])
+    fee("g2", "UBL fee to stop a pay order that I lost?", ["stop payment of a cheque"], "UBL Ameen", [stop, "!stop payment of a cheque"])
+    fee("g3", "Allied: cash from an ATM in Dubai with my credit card, fee?", ["foreign ATM cash withdrawal"], "Allied", ["cash advance abroad", "3%", "PKR 500", "!foreign ATM"],
+        card="credit card", abroad="Dubai")
+    fee("g4", "Allied ATM cash withdrawal abroad fee, debit card?", ["ATM withdrawal, other bank's ATM"], "Allied", ["foreign ATM cash withdrawal", "4.5%", "!other bank's ATM"], card="debit card")
+    fee("g5", "Allied ATM withdrawal at another bank, debit card?", ["ATM withdrawal, other bank's ATM"], "Allied", ["other bank's ATM", "!foreign ATM"], card="debit card")
+    fee("g6", "HBL locker key deposit?", ["locker key deposit"], "HBL", ["PKR 6,000, one time, no tax. Small locker", "PKR 50,000, one time, no tax. Cubicle", "!does not say if tax"])
+    fee("g7", "HBL extra large locker key deposit?", ["locker key deposit"], "HBL", ["PKR 10,000, one time, no tax. Large/Extra Large", "!Small locker", "!Medium", "!Cubicle"])
+    fee("g8", "HBL medium locker breaking charge?", ["locker breaking charge"], "HBL", ["PKR 6,250", "Small to extra large", "!Cubicle"])
+    fee("g9", "HBL cheque bounce charge?", [router.CHEQUE_RETURN[0]], "HBL", ["PKR 575, per cheque, tax is extra in Sindh", "PKR 1,000, per cheque, tax is extra in Sindh"])
+    fee("g10", "Meezan cheque bounce charge?", [router.CHEQUE_RETURN[0]], "Meezan", ["PKR 625", "at the cash counter"])
+    fee("g11", "UBL cheque bounce charge?", [router.CHEQUE_RETURN[0]], "UBL Ameen", ["!cash counter"])
+    fee("g12", "What happens at HBL if I lose my locker key?", ["locker breaking charge"], "HBL", ["PKR 6,250", *RAW, "!Consolidated", "no checked answer", "ask the bank"],
+        route="both", happened=["key lost"], rewrite="lost locker key")
+
+    # an account name that is only a guess
+    from tools.fee_lookup import fee_lookup
+    wrong = [(bank, name) for bank, name in (("HBL", "rupee account"), ("HBL", "PKR current account"), ("HBL", "foreign currency account"), ("MCB", "Pak rupee account"),
+                                             ("ABL", "rupee account"), ("UBL", "local currency account"), ("MEEZAN", "my rupee account"), ("MCB", "dollar account"))
+             if (found := fee_lookup(bank, "outward transfer fee, from PKR account", name))["status"] != "ok" or any(r["account_type"] for r in found["rows"])]
+    show(not wrong, "the currency of an account is not the name of a special account", str(wrong))
+    outward, message = ["outward transfer fee, from PKR account"], "HBL fee to send money to Dubai from my non-resident account?"
+    for chat, answer, needs in (("g13", "yes", ["not offered", "NRAN"]), ("g14", "no, a normal account", ["0.25%, minimum PKR 750", "!not offered"]),
+                                ("g15", "I don't know", ["0.25%, minimum PKR 750", "accounts with their own fee: ", "NRAN", "!not offered"]), ("g16", "NRAN", ["not offered", "NRAN"]),
+                                ("g17", "a rupee account", ["0.25%, minimum PKR 750", "!not offered"])):
+        state, _ = play(chat, message, turn("fee", services=outward, banks=["HBL"], abroad="Dubai", account="non-resident account"))
+        if chat == "g13":
+            show(_asks(state, "account") and "NRAN" in state["reply"] and "not offered" not in state["reply"], "half a name of an account: we ask", state["reply"])
+        state, _ = play(chat, answer, turn("fee", continues=True, account={"g16": "NRAN", "g17": "rupee account"}.get(chat)))
+        missing = [n for n in needs if not _fits(state, n)]
+        show(not missing, f"then {answer!r}", f"missing {missing}\n{state['reply']}")
+    fee("g18", "HBL fee to send money to Dubai from my NRAN account?", outward, "HBL", ["not offered", "NRAN"], abroad="Dubai", account="NRAN account")
+    fee("g19", "HBL Freedom account cheque book?", ["cheque book"], "HBL", ["HBL Freedom Account: free"], account="Freedom account")
+
+    chunk = {"document": "Doc", "pdf_page": 6, "pdf_page_end": 6, "section": "s", "role": "hit",
+             "text": "A locker is free with an average balance of 1.00 M.\nThe rate is 300,000/M.\nLimit 2.5 lakh.\nIn case a locker is closed for non-payment of rent, the bank tells the customer."}
+    view = [answers.rules_view({"bank": "SBP", "chunks": [chunk]})]
+    for text, fits in (("The balance is 1,000,000.", True), ("The balance is 1 million.", True), ("The balance is 1.00 M.", True), ("The balance is 10 lakh.", True), ("Limit 250,000.", True),
+                       ("The balance is 1.00.", False), ("The balance is 10 million.", False), ("The balance is Rs. 100,000.", False), ("The rate is 300,000 M.", False),
+                       ("The balance is one million.", False)):
+        show((answers.problem(text, view, "") is None) == fits, f"number check: {text!r} {'passes' if fits else 'is caught'}", str(answers.problem(text, view, "")))
+    show(answers.problem("You asked for 30,000.", view, "is 30k ok?") is None, "number check: 30k of the customer is 30,000")
+
+    def parts(*values, happened=(), language="en"):
+        read = answers.read_parts(json.dumps({"parts": [{"match": "same", **v} for v in values]}))
+        return answers.checked(read, view, language, "", happened=happened)
+    got = parts({"text": "The bank tells the customer.", "sources": ["S4"]})[0]
+    show('"In case a locker is closed for non-payment of rent"' in got.split("\n")[0], "a condition that the LLM left out is added in the words of the source", got)
+    got = parts({"text": "In case a locker is closed for non-payment of rent, the bank tells you.", "sources": ["S4"]})[0]
+    show("Condition" not in got, "a condition that is there is not added again", got)
+    got = parts({"text": "The bank tells you.", "sources": ["S4"]}, happened=["key lost"])[0]
+    show("The bank tells you" not in got and "for non-payment of rent" in got and "not about exactly" in got, "a rule for another case is quoted, not told as the customer's case", got)
+    got = parts({"text": "A locker is free with 1,000,000.", "sources": ["S1"]}, happened=["key lost"])[0]
+    show("free with 1,000,000" in got and "Note" not in got, "a rule without a condition is told normally, also if something happened", got)
+    got, _, log = parts({"text": "One locker is free with 1,000,000.", "sources": ["S1"]}, {"text": "The limit is 77,000.", "sources": ["S3"]})
+    show("1,000,000" in got and "77,000" not in got and "left out" in got and log, "one wrong part does not take away the others, and the customer is told", got)
+    got = parts({"text": "The limit is 77,000.", "sources": ["S3"]})[0]
+    show("no checked answer" in got and "1.00 M" not in got and "lakh" not in got, "no part is right: a fixed sentence and no raw text", got)
+
+
+def test_size():
+    """Each call must stay well under the 8,000 tokens per minute of Groq. 3 characters are never less than one token here (measured: about 4)."""
+    longest = "x" * 300
+    sizes = {"router": len(router._system()) + 1200}
+    rules = router.rules({"known": {"bank": "HBL"}, "sbp": False, "language": "en", "question": "What documents and conditions for a locker and an account?",
+                          "rewrite": "documents conditions locker account opening limits", "formal": "", "views": [], "texts": []})["views"]
+    prompt = router.ANSWER + router.RULES_PART + router.COST_PART
+    sizes["answer"] = len(prompt) + len(longest) + len(json.dumps([answers.for_llm(v) for v in rules], ensure_ascii=False))
+    worst = {k: n / 3 + out for (k, n), out in zip(sizes.items(), (1500, 2500))}
+    show(max(worst.values()) < 7500 and all(v["texts"] for v in rules), f"tokens of a call, counted high, with the longest answer: {', '.join(f'{k} {n:.0f}' for k, n in worst.items())}")
+
+
+def offline(part=0):
+    if part in (0, 1):
+        test_fees()
+    if part in (0, 2):
+        test_size()
+        test_program()
+    if part in (0, 3):
+        test_texts()
+    if part in (0, 4):
+        test_failures()
+    if part in (0, 5):
+        test_causes()
+
+
+def test_texts():
+    """The right text must reach the answer LLM, also after the limit on the size: the 30 questions of the retrieval test, with their stored rewrites"""
+    from test_search import QUESTIONS, REWRITES
+    rewrites = {r["no"]: r for r in json.loads(REWRITES.read_text(encoding="utf-8"))["rewrites"]}
+    missed = []
+    for q in json.loads(QUESTIONS.read_text(encoding="utf-8")):
+        state = {"question": q["question"], "rewrite": rewrites[q["no"]]["rewrite"], "formal": "", "language": "ur" if router.is_urdu(q["question"]) else "en"}
+        found = router._search(state, q["bank"], 5)["chunks"]
+        view = answers.fit([answers.rules_view({"bank": q["bank"] or "SBP", "chunks": found})])[0]
+        left = {json.dumps(list(t["sentences"].values())) for t in view["texts"]}
+        if not any(c["id"] in q["expected_ids"] and json.dumps(answers.sentences(c["text"])) in left for c in found):
+            missed.append(q["no"])
+    show(not missed, "the right text reaches the answer LLM for all 30 retrieval questions", f"not for {missed}")
+    state = {"question": "Kya bank mujhe account kholne se inkaar kar sakta hai? Wajah batani hogi?", "formal": "account opening refusal", "language": "ur",
+             "rewrite": "Can a bank refuse to open an account for me? Must they give a reason?"}
+    view = answers.fit([answers.rules_view({"bank": "SBP", "chunks": router._search(state, None, 5)["chunks"]})])
+    show("specific reason will be communicated to the customer in writing" in str(view), "a refused account in Roman Urdu: the rule of PDF page 9 is there")
+
+
+def test_program():
+    asked = turn("fee", services=["cheque book"], banks=["HBL"])
+    state, fake = play("o1", "HBL cheque book fee?", asked)
+    show("- PKR 40, per leaf, tax is extra" in state["reply"] and "(PDF page 18)" in state["reply"] and "1 January 2027 to 30 June 2027" in state["reply"] and len(fake.seen) == 1,
+         "the program prints the fee without an LLM, with the period of the fees", state["reply"])
+    state, _ = play("o4", "HBL cheque book fee?", None)
+    show("PKR 40" in state["reply"], "all models fail: still the fee", state["reply"])
+    state, _ = play("o5", "HBL debit card foreign purchase 30000 Sindh filer", None, None)
+    show("without a written answer" in state["reply"] and "PKR 1,530" in state["reply"], "all models fail: still the total cost", state["reply"])
+
+    cost = turn("cost", banks=["HBL"], card="debit card", amount=30000)
+    state, _ = play("o6", "30000 foreign purchase, HBL debit card, cost?", cost)
+    show(_asks(state, "region") and state["reply"].count("?") == 1, "one question at a time: region first")
+    state, _ = play("o6", "Karachi", turn("cost", continues=True, region="Karachi"))
+    show(_asks(state, "filer or non-filer") and state["known"]["region"] == "Sindh", "Karachi is Sindh; then filer")
+    good = "HBL: bank fee PKR 1,200 (PDF page 21), tax PKR 180, advance tax PKR 150. Total PKR 1,530."
+    full = {**cost, "region": "Sindh", "filer": "filer"}
+    for text, why in ((good.replace("1,200", "1,300"), "a wrong amount"), (good.replace("PKR 180", "21 rupees"), "a page number used as an amount"),
+                      (good.replace("PKR 150", "5%"), "a percent that is not there"), (good + " Forty hundred rupees more.", "an amount in words")):
+        state, fake = play("o2", "30000 foreign purchase, HBL debit card, Sindh, filer", full, text, sources=["C1"])
+        show("Here is the data from my tools:" in state["reply"] and "PKR 1,530" in state["reply"] and text not in state["reply"], f"{why}: the tool results are shown instead")
+    show("rewrite" not in fake.seen[1][1] and set(json.loads(fake.seen[1][1])) == {"question", "tool_results"}, "the answer LLM gets only the question and the tool results")
+    state, _ = play("o6", "filer", turn("cost", continues=True, filer="filer"), good, sources=["C1"])
+    show("Total PKR 1,530" in state["reply"], "the earlier answers are remembered", state["reply"])
+    state, _ = play("o6", "and for a non-filer?", turn("cost", continues=True, filer="non-filer"), good, sources=["C1"])
+    show("Here is the data" in state["reply"] and "PKR 1,530" not in state["reply"], "an old total in a new answer is caught", state["reply"])
+    state, _ = play("o7", "30000 foreign purchase, HBL debit card, Sindh, filer", {**cost, "region": "Sindh", "filer": "filer"}, "HBL: bank fee PKR 1,200 (PDF page 21).", sources=["C1"])
+    show("PKR 1,530" in state["reply"], "an answer without the total is caught")
+    state, _ = play("o8", "foreign purchase cost with a debit card?", {**cost, "region": "Sindh", "filer": "filer"})
+    show(_asks(state, "bank") and state["known"] == {"card": "debit card"}, "bank, amount, region and filer that the LLM guessed are not used", str(state["known"]))
+    state, _ = play("o9", "MCB: destroy my old cheques, fee?", turn("fee", services=["cheque book safekeeping and destruction"], banks=["MCB"]))
+    show("not mean it is free" in state["reply"], "a service that the bank does not list: not found, not free", state["reply"])
+    state, _ = play("o10", "HBL Platinum Infinite Plus card annual fee", turn("fee", services=["card annual fee"], banks=["HBL"], card="Platinum Infinite Plus card"))
+    show(state["pending"]["what"] == "card" and "has no" in state["reply"], "unknown card: says so and asks once", state["reply"])
+
+    from tools.fee_lookup import _kind
+    notes = {"Paid from the account. A Conventional Current Account pays nothing with a monthly average balance of PKR 50,000 or above.": None,
+             "Small locker, current account. One locker is free with an average annual balance of Rs. 1 million in the current account.": "current",
+             "Saving account.": "saving"}
+    show(all(_kind({"condition_note": n}) == k for n, k in notes.items()), "a fee with a waiver for current accounts is not a fee of current accounts only")
+    state, _ = play("o11", "MCB ka cheque book kitne ka hai", turn("fee", services=["cheque book"], banks=["MCB"]), None)
+    show(state["language"] == "ur", "Roman Urdu is seen, although the LLM said English")
+    state, _ = play("o12", "Cash from an ATM in Dubai, HBL Visa Chip?", turn("cost", services=["foreign ATM cash withdrawal"], banks=["HBL"], card="Visa Chip"), None)
+    show(state["route"] == "fee" and "foreign ATM cash withdrawal" in state["reply"], "cash from an ATM abroad is a fee, not a purchase")
+    state, _ = play("o15", "MCB credit card ka markup kitna hai?", turn("fee", banks=["MCB"], card="credit card"))
+    show("abhi shamil nahi" in state["reply"], "credit card markup: not covered yet, also if the LLM does not see it", state["reply"])
+    services = set(router.service_groups())
+    show(services >= {router.PURCHASE, *router.CHEQUE_RETURN}, "the service names in the program are in the database")
+    state, _ = play("o13", "Allied cheque bounce fee?", turn("fee", services=[router.CHEQUE_RETURN[1]], banks=["Allied"]))
+    show(state["services"] == router.CHEQUE_RETURN and _asks(state, "current or saving account"), "a bounced cheque can be both kinds: both fees", state["reply"])
+    state, _ = play("o14", "100 dollars on Netflix, HBL debit card, Sindh, filer", {**cost, "amount": 100, "currency": "USD", "region": "Sindh", "filer": "filer"})
+    show(_asks(state, "amount in other money"), "dollars: asks for rupees", state["reply"])
+    state, _ = play("o14", "28000", turn("cost", continues=True, currency="USD"), None)
+    show("PKR 1,428" in state["reply"], "then the total for 28,000 rupees", state["reply"])
+
+    chunk = {"document": "Doc", "pdf_page": 9, "pdf_page_end": 9, "section": "s", "role": "hit", "text": "1. The time for a decision on a request by:\n"
+             "- a person shall be two (2) days from the day of the complete papers\n- a company shall be five (5) days\n2. A refusal is in writing. It has a reason."}
+    view = [answers.rules_view({"bank": "SBP", "chunks": [chunk]})]
+    show(list(view[0]["texts"][0]["sentences"]) == ["S1", "S2", "S3", "S4", "S5"], "the sentences of a chunk get numbers")
+    def write(text, sentences, match="same", language="en"):
+        return answers.written(answers.read_parts(json.dumps({"parts": [{"text": text, "match": match, "sources": sentences}]})), view, language)
+    got = write("A decision takes 2 days [S2].", ["S2", "S3"])
+    show(got == ("A decision takes 2 days (PDF page 9).", ["S2", "S3"], None), "the program writes the PDF page of a rule", str(got))
+    show("not about exactly what you asked" in write("A decision takes 2 days.", ["S2"], "other")[0], "a rule about something near gets a note")
+    copied = answers.sources(["S2"], view, "en").split("\n")[1]
+    show(copied == '- Doc, PDF page 9: "1. The time for a decision on a request by: - a person shall be two (2) days from the day of the complete papers"',
+         "the source is copied, with the line above the list", copied)
+    show(write("2 days.", ["S9"])[2] and write("2 days.", [])[2] and not write("I did not find it.", [], "none")[2],
+         "a source that does not exist, or no source, is caught")
+    texts = [c["text"] for c in json.loads((ROOT / "data/extracted/rag_chunks.json").read_text(encoding="utf-8"))]
+    show(all(re.sub(r"\s+", "", "".join(answers.sentences(t))) == re.sub(r"\s+", "", t) for t in texts), f"cutting into sentences loses nothing in {len(texts)} chunks")
+    pick = {"question": "What if I lose my locker key?", "services": ["locker key deposit"], "happened": ["key lost"]}
+    show("locker breaking charge" in router._related(pick) and not router._related({"question": "cheque book fee", "services": ["cheque book"], "happened": ["cheque book lost"]}),
+         "other fees on the same subject are added, but not for a wide word like cheque")
+    got = router._search({"question": "What documents are needed for my child's account?", "rewrite": "What documents are needed to open an account for a minor?",
+                          "formal": "minor guardian", "language": "en"}, None, 5)["chunks"]
+    show({"sbp-009", "sbp-010"} <= {c["id"] for c in got} and not any("information" in c["section"].split(" > ")[-1].lower() for c in got),
+         "a question for documents gets the texts about documents only", str([c["id"] for c in got]))
+    show("banker's cheque or pay order, issuance" in router.services_in("HBL pay order fee?") and not router.services_in("Who will win the match?"),
+         "a fee is found by two words, if the customer says nothing else")
+    play("o16", "Bank Alfalah debit card annual fee?", turn("fee", services=["card annual fee"], banks=["Bank Alfalah"], card="debit card"))
+    state, _ = play("o16", "acha HBL ki batao, Visa Chip", turn("fee", continues=True, services=["card issuance fee"], banks=["HBL"], card="Visa Chip"), None)
+    show(state["services"] == ["card annual fee"] and "3,250" in state["reply"], "a new bank and card do not change which fee was asked", state["reply"])
+    play("o17", "HBL Visa Chip, 80,000 rupees at a shop in Istanbul, total cost?", turn("cost", banks=["HBL"], card="Visa Chip", amount=80000), None)
+    state, _ = play("o17", "Peshawar", turn("out_of_scope"))
+    show(_asks(state, "filer or non-filer") and state["known"]["region"] == "KP", "a city is an answer to our question, also if the LLM does not see it", state["reply"])
+    state, _ = play("o17", "non filer", turn("out_of_scope"), None)
+    show(state["route"] == "cost" and state["known"]["filer"] == "non-filer", "so is non filer", state["reply"])
+    papers = [{"text": "A copy.", "asked_kind": "document", "source_kind": "document"}, {"text": "A name.", "asked_kind": "document", "source_kind": "information"}]
+    show([p["text"] for p in answers.read_parts(json.dumps({"parts": papers}))] == ["A copy."], "asked for documents: no list of names and dates")
+    rule = answers.rules_view({"bank": "HBL", "chunks": [{**chunk, "text": "In case a locker is broken open for non-payment of fee, all fees are recovered."}]})
+    def told(happened):
+        part = {"text": "All fees are recovered.", "happened": happened, "match": "same", "sources": ["S1"]}
+        return answers.written(answers.read_parts(json.dumps({"parts": [part]})), [rule], "en")[0]
+    show("not about exactly" in told("locker key lost") and "Note" not in told("locker fee non-payment") + told(""), "a rule for another case gets a note", told("locker key lost"))
+    show(answers.tidy("**HBL**: 10\u202f%. The PDF does not specify a charge.", []) == "HBL: 10 %. I did not find a charge.", "the LLM can not say that the PDF has no fee")
+
+    text = ("Record of ID\u00b2 of the Holder or Guardian (as applicable)\n\u2022 Live Photo (only in case of digital onboarding)\n\u2022 Signature (If applicable)\n"
+            "2 The record can be any of the following:\n\u2022 NADRA copy\n\u2022 Copy of the ID. However, a new copy is needed after 03 months.\n3 Another note.")
+    view = [answers.rules_view({"bank": "SBP", "chunks": [{**chunk, "text": text}]})]
+    show("line_of" not in str(answers.for_llm(view[0])), "the answer LLM does not get what only the program needs")
+    parts = [{"asked_kind": "document", "text": "A live photo.", "match": "same", "sources": [s]} for s in ("S1", "S2")]
+    got, used, wrong = answers.written(answers.read_parts(json.dumps({"parts": parts})), view, "en")
+    show(got.split("\n")[1:] == ["Doc, PDF page 9:", "- Record of ID\u00b2 of the Holder or Guardian (as applicable)", "- Live Photo (only in case of digital onboarding)",
+                                 "- 2 The record can be any of the following:", "  - NADRA copy", "  - Copy of the ID. However, a new copy is needed after 03 months."]
+         and not used and not wrong and not answers.problem(got, view, ""), "documents are copied with every condition, footnote and choice, not in the words of the LLM", got)
+    show("Text" not in got and answers.written(answers.read_parts(json.dumps({"parts": parts[1:]})), view, "ur")[0].split("\n")[-1] == "- Live Photo (only in case of digital onboarding)",
+         "the same in Roman Urdu, and only the chosen documents")
+
+    limit, down, post = llm.Failed("HTTP 429"), llm.Failed("HTTP 500"), llm._post
+    first, second, spare, third = (m["model"] for m in llm.CHAIN)
+    waited, wait = [], llm.time.sleep
+    llm.time.sleep = waited.append
+    def chain(*results, model=None, read=str):
+        left = dict(zip((first, second, third), results)) | {spare: down}
+        def fake_post(entry, *_):
+            asked.append(entry["model"])
+            if isinstance(left[entry["model"]], Exception):
+                raise left[entry["model"]]
+            return left[entry["model"]]
+        asked, llm._post = [], fake_post
+        llm.force(model)
+        value, log = llm.complete("s", "u", read=read)
+        return value, asked, log
+    try:
+        for results, want, by in (((limit, "x", "y"), "x", 2), ((llm.Failed("HTTP 402"), down, "y"), "y", 4), (("x", "y", "z"), "x", 1)):
+            value, asked, log = chain(*results)
+            show(value == want and asked == [first, second, spare, third][:by] and f"{asked[-1]} (" in log[-1] and ": ok" in log[-1], f"model {by} answers", str(log))
+        value, asked, log = chain("not json", '{"a": 1}', "", read=json.loads)
+        show(value == {"a": 1} and "unreadable" in log[0], "an answer that can not be read: the next model", str(log))
+        value, asked, log = chain(limit, limit, limit)
+        show(value is None and len(asked) == 4 and llm.unanswered([f"answer, {line}" for line in log]) == "limit", "no model left is seen", str(log))
+        value, asked, log = chain(limit, down, limit)
+        show(llm.unanswered([f"answer, {line}" for line in log]) == "limit", "also if one of them is down", str(log))
+        value, asked, log = chain(limit, llm.Failed("ReadTimeout"), limit)
+        show(llm.unanswered([f"answer, {line}" for line in log]) == "failed" and not llm.unanswered(["answer, a: failed (HTTP 429)", "answer, b: ok, 1 s"]), "other failures are not a limit")
+        value, asked, log = chain("x", limit, "z", model="gemini")
+        show(value is None and asked == [second], "--model asks only this model", str(log))
+        llm.force("gemini-3.1")
+        show(llm.only == spare, "gemini-3.1 is the other Gemini", str(llm.only))
+        waited.clear()
+        value, asked, log = chain(llm.Failed("HTTP 503"), "x", "y")
+        show(value == "x" and asked == [first, first, second] and waited == [5], "HTTP 503: once more after 5 seconds, then the next model", f"{asked} {waited}")
+        waited.clear()
+        value, asked, log = chain(limit, "x", "y")
+        show(asked == [first, second] and not waited, "other errors: the next model at once", f"{asked} {waited}")
+        again = [llm.Failed("HTTP 503"), "x"]
+        def second_try(*_):
+            result = again.pop(0)
+            if isinstance(result, Exception):
+                raise result
+            return result
+        llm._post = second_try
+        value, log = llm.complete("s", "u")
+        show(value == "x" and ": ok" in log[-1] and first in log[-1], "the second try can answer", str(log))
+    finally:
+        llm.force(None)
+        llm._post, llm.time.sleep = post, wait
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    args = argparse.ArgumentParser()
+    args.add_argument("what", nargs="?", choices=["offline", "live"])
+    args.add_argument("part", nargs="*", type=int, help="part and number of parts, for live")
+    args.add_argument("--show", action="store_true")
+    args.add_argument("--cases", type=lambda t: [int(n) for n in t.split(",")])
+    args.add_argument("--pause", type=int, default=0, help="seconds between two messages, because Groq has a limit per minute")
+    args.add_argument("--model", help="use only this model of the chain in llm.py; a part of the name is enough")
+    args = args.parse_args()
+    if args.what != "live":
+        offline(args.part[0] if args.what and args.part else 0)
+    if args.what != "offline":
+        llm.force(args.model)
+        live(*(args.part if len(args.part) == 2 else (1, 1)), args.show, args.cases, args.pause)
+    print(f"\n{done - failed} of {done} passed.")
+    sys.exit(bool(failed))
+
+
+if __name__ == "__main__":
+    main()

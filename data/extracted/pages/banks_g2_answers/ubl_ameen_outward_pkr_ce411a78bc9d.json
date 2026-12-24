@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "charged",
+      "percent": 0.12,
+      "fixed_amount": null,
+      "min_amount": 6,
+      "max_amount": 30,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "The PDF says 'same as above', which is the only FCY account rate on PDF page 88. SWIFT charges are added.",
+      "evidence": "Commission against issuance of FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges"
+    }
+  ]
+}

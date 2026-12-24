@@ -1,0 +1,19 @@
+{
+  "rows": [
+    {
+      "account_type": null,
+      "card_name": "Visa Debit Card Foreign Currency",
+      "condition_note": "ABL’s prevailing exchange rate on transaction date will apply for conversion where transaction currency is different than account currency plus the percentage that ABL charges on account of Currency Conversion.",
+      "currency": "PKR",
+      "evidence": "Visa Debit Card Foreign Currency: Currency Conversion Fee: For Foreign Transaction other Than Account Currency: 4.5% of transaction amount",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": null,
+      "percent": 4.5,
+      "service_name": "currency conversion / cross-border fee",
+      "status": "charged"
+    }
+  ]
+}

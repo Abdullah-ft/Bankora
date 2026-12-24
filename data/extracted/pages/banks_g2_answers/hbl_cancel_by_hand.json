@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [cancel or stop transfer or draft] FFT/FDD: Cancellation Charges/ Stop Payment per instrument: Rs.500/- Plus Drawee Bank Charges if any.\nNOTE Plus Swift charges Rs.500/-",
+  "rows": [
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Per instrument, for the cancellation or stop payment of a transfer (FFT) or draft (FDD). Drawee bank charges are added, if any. SWIFT charges of Rs. 500 are added.",
+      "evidence": "FFT/FDD: Cancellation Charges/ Stop Payment per instrument: Rs.500/- Plus Drawee Bank Charges if any."
+    }
+  ]
+}

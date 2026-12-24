@@ -1,0 +1,266 @@
+{
+  "prompt": "You rewrite questions that customers ask an assistant for banks in Pakistan.\nThe question can be in English, in Roman Urdu or in a mix of both.\nRewrite it as one plain English question with the usual banking words.\nKeep the meaning. Keep every number and every bank, account and card name.\nDo not answer the question. Do not add facts, conditions or guesses.\nReturn only the rewritten question, on one line.",
+  "temperature": 0,
+  "rewrites": [
+    {
+      "no": 1,
+      "question": "Ghar bethe account khul sakta hai ya bank jana zaroori hai?",
+      "rewrite": "Can I open an account from home, or do I need to visit the bank?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 2,
+      "question": "My CNIC has run out. Will any bank still take me?",
+      "rewrite": "My CNIC has expired; will any bank still accept me?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 3,
+      "question": "Meri ungliyon ke nishan machine par nahi aate, ab kya hoga?",
+      "rewrite": "My fingerprints are not being recognized by the machine; what should I do?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 4,
+      "question": "I applied a week ago. How long can they sit on it?",
+      "rewrite": "I applied a week ago; how long will the bank take to process my application?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 5,
+      "question": "Bank ne meri application reject kar di. Kya wajah batana zaroori hai?",
+      "rewrite": "The bank rejected my application; is it necessary for them to provide the reason?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 6,
+      "question": "I am a housewife with no salary slip. What can I show for income?",
+      "rewrite": "As a housewife without a salary slip, what documents can I provide as proof of income?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 7,
+      "question": "Ek banda kitne Asaan account rakh sakta hai?",
+      "rewrite": "How many Asaan accounts can an individual hold?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 8,
+      "question": "I want to buy a house and need to move a big sum, but my account has a cap.",
+      "rewrite": "How can I transfer a large amount for buying a house when my account has a limit?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 9,
+      "question": "HBL mein paise kam reh jayein to har mahine kuch katta hai?",
+      "rewrite": "If my balance is low in HBL, is there a monthly charge?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 10,
+      "question": "My cheque leaves are in a row and I want to block all of them at HBL. One fee or many?",
+      "rewrite": "If I block all of my cheque leaves at HBL, will I be charged a single fee or multiple fees?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 11,
+      "question": "I turned on text alerts on the 28th. Does HBL bill the whole month?",
+      "rewrite": "I turned on text alerts on the 28th; does HBL bill for the entire month?",
+      "provider": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": [
+        "groq: HTTP 429"
+      ]
+    },
+    {
+      "no": 12,
+      "question": "HBL Freedom mein balance 50 hazar se neeche gaya to kya hoga?",
+      "rewrite": "What happens if the balance in my HBL Freedom account falls below 50,000?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 13,
+      "question": "Naukri badal li, salary ab HBL @Work mein nahi aati. Muft sahuliyat rahegi?",
+      "rewrite": "I have changed jobs and my salary is no longer deposited into HBL @Work; will there be any free facilities?",
+      "provider": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": [
+        "groq: HTTP 429"
+      ]
+    },
+    {
+      "no": 14,
+      "question": "UBL card band karwaun to saalana fees wapis milegi?",
+      "rewrite": "If I cancel my UBL card, will I receive a refund of the annual fee?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 15,
+      "question": "I am a woman. How much should I keep in UBL to get things free?",
+      "rewrite": "How much balance do I need to maintain in my UBL account to receive free services?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 16,
+      "question": "UBL Ameen mein locker ki chabi wale paise wapis milte hain?",
+      "rewrite": "Do I get a refund for the locker key in UBL Ameen?",
+      "provider": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": [
+        "groq: HTTP 429"
+      ]
+    },
+    {
+      "no": 17,
+      "question": "I used to bank with Silkbank. What dollar rate hits my card purchases now?",
+      "rewrite": "What is the current USD exchange rate applied to my Silkbank card purchases?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 18,
+      "question": "MCB kehta hai free, lekin paise kat gaye. Kyun?",
+      "rewrite": "Why was money deducted when MCB said it would be free?",
+      "provider": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": [
+        "groq: HTTP 429"
+      ]
+    },
+    {
+      "no": 19,
+      "question": "I bought something from a US website with my MCB card. Which rate applies?",
+      "rewrite": "What exchange rate applies to a purchase made on a US website using my MCB card?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 20,
+      "question": "Cheque bounce ho gaya MCB mein, jurmana kis ko lagega?",
+      "rewrite": "My cheque bounced at MCB; who will be liable for the penalty?",
+      "provider": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": [
+        "groq: HTTP 429"
+      ]
+    },
+    {
+      "no": 21,
+      "question": "My teenage son has an MCB account. Does he get any card without paying?",
+      "rewrite": "Does my teenage son with an MCB account receive a card free of charge?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 22,
+      "question": "Bahar se paise aate hain ghar, MCB kuch katta hai?",
+      "rewrite": "I am receiving money from abroad into my home account; has MCB deducted any fees?",
+      "provider": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": [
+        "groq: HTTP 429"
+      ]
+    },
+    {
+      "no": 23,
+      "question": "Allied foreign card ka kharcha kis exchange rate se lagta hai?",
+      "rewrite": "At what exchange rate is the expense for the Allied foreign card applied?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 24,
+      "question": "I can't read or write. Which ATM card will Allied give me?",
+      "rewrite": "Which ATM card does Allied Bank provide?",
+      "provider": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": [
+        "groq: HTTP 429"
+      ]
+    },
+    {
+      "no": 25,
+      "question": "Meri umar 60 hai. Allied current account mein kitne paise rakhne hain?",
+      "rewrite": "I am 60 years old; how much money should I maintain in an Allied current account?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 26,
+      "question": "Allied card replace karwaya, kya poori saalana fee dobara deni hogi?",
+      "rewrite": "If I replace my Allied card, will I have to pay the full annual fee again?",
+      "provider": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": [
+        "groq: HTTP 429"
+      ]
+    },
+    {
+      "no": 27,
+      "question": "I never switched on my Meezan card. Am I still billed yearly?",
+      "rewrite": "If I never activated my Meezan card, will I still be charged the annual fee?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 28,
+      "question": "Meezan se cheque book lene nahi gaya, ab kya hoga?",
+      "rewrite": "I did not go to Meezan Bank to collect a cheque book; what will happen?",
+      "provider": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": [
+        "groq: HTTP 429"
+      ]
+    },
+    {
+      "no": 29,
+      "question": "Why would a Shariah bank take service charges at all?",
+      "rewrite": "Why does a Shariah-compliant bank charge any service fees?",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": []
+    },
+    {
+      "no": 30,
+      "question": "Meezan Premium wala balance kam ho gaya to card ki mahana fee lagegi?",
+      "rewrite": "If the balance in my Meezan Premium account falls low, will I be charged a monthly fee on the card?",
+      "provider": "openrouter",
+      "model": "openai/gpt-oss-120b",
+      "failed_before": [
+        "groq: HTTP 429"
+      ]
+    }
+  ]
+}

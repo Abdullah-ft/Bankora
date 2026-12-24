@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [outward transfer fee, from PKR account] Outward Remittance: Not Allowed",
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "not_offered",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "This account cannot send money abroad.",
+      "evidence": "Outward Remittance: Not Allowed"
+    }
+  ]
+}

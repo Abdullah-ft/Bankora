@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": 0.12,
+      "fixed_amount": null,
+      "min_amount": 6,
+      "max_amount": 30,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "Commission is calculated per US$1,000 or part of it. SWIFT message charges and foreign bank charges are added on top.",
+      "evidence": "Issuance of FTT: FCY Accounts: Commission @ 0.12% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$6/-, Max US$30/- or equivalent for other currencies. In addition, SWIFT message charges and foreign bank charges also apply."
+    }
+  ]
+}

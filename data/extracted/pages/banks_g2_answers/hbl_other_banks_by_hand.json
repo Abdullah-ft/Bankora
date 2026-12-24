@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [other bank charges] Correspondents’ charges, if any, will be recovered: At actual",
+  "rows": [
+    {
+      "service_name": "other bank charges",
+      "status": "at_actual",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Charges of correspondent banks are recovered, if any.",
+      "evidence": "Correspondents’ charges, if any, will be recovered: At actual"
+    }
+  ]
+}

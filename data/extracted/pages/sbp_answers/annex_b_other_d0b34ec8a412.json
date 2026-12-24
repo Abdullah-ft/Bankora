@@ -1,0 +1,88 @@
+{
+ "rows": [
+  {
+   "kind": "document",
+   "group_label": "self_declaration",
+   "need": "all",
+   "text": "Self‑declaration may be sufficient as proof of profession/source of income for eligible customers",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": "Applicable only if customer falls under low risk category, has low expected turnover, and belongs to professions without formal documentary evidence",
+   "evidence": "A self-declaration may be sufficient as proof of profession/source of income, for a customer who; a. Falls under “low risk” category as per RE’s own CRP model b. Has low expected account turnover as per RE’s CDD assessment; and, c. Belongs to professions where a formal documentary evidence may not be available"
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_profession_source",
+   "need": "all",
+   "text": "A single document showing “Proof of Profession and Source of Income/ Funds” may also suffice",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "A single document showing “Proof of Profession and Source of Income/ Funds” may also suffice both the requirements."
+  },
+  {
+   "kind": "document",
+   "group_label": "other_income_source",
+   "need": "any_one",
+   "text": "Inheritance as source of income/funds",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Inheritance"
+  },
+  {
+   "kind": "document",
+   "group_label": "other_income_source",
+   "need": "any_one",
+   "text": "Agriculture income as source of income/funds",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Agriculture income"
+  },
+  {
+   "kind": "document",
+   "group_label": "other_income_source",
+   "need": "any_one",
+   "text": "Investment in securities, bonds, shares, etc., as source of income/funds",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Investment in securities, bonds, shares, etc."
+  },
+  {
+   "kind": "document",
+   "group_label": "other_income_source",
+   "need": "any_one",
+   "text": "Investment in property, rental income as source of income/funds",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Investment in property, rental income"
+  },
+  {
+   "kind": "document",
+   "group_label": "other_income_source",
+   "need": "any_one",
+   "text": "Interest income as source of income/funds",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Interest income"
+  }
+ ]
+}

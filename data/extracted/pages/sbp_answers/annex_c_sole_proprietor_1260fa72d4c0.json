@@ -1,0 +1,64 @@
+{
+ "rows": [
+  {
+   "kind": "document",
+   "group_label": "identity",
+   "need": "all",
+   "text": "Copy or scanned copy of the applicable valid identity document",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Copy/ Scanned copy of the applicable valid identity document"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "any_one",
+   "text": "Sales tax registration or NTN certificate, wherever applicable",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": "The requirement of NTN depends upon availability/ issuance of NTN by tax authorities. The requirement of NTN should not be the reason for refusal of financial services to the customers, especially, where account is a prerequisite for obtaining NTN as per FBR’s criteria.",
+   "evidence": "a) Sales tax registration or NTN certificate, wherever applicable"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "any_one",
+   "text": "Certificate or proof of membership of trade bodies etc., wherever applicable",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "b) Certificate or proof of membership of trade bodies etc., wherever applicable"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "any_one",
+   "text": "Declaration of sole proprietorship on business letterhead",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "c) Declaration of sole proprietorship on business letterhead"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "any_one",
+   "text": "Account/wallet opening requisition on business letterhead",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "d) Account/wallet opening requisition on business letterhead"
+  }
+ ]
+}

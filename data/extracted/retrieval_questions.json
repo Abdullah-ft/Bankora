@@ -1,0 +1,250 @@
+[
+  {
+    "no": 1,
+    "bank": null,
+    "question": "Ghar bethe account khul sakta hai ya bank jana zaroori hai?",
+    "expected_ids": [
+      "sbp-002",
+      "sbp-005",
+      "sbp-006"
+    ]
+  },
+  {
+    "no": 2,
+    "bank": null,
+    "question": "My CNIC has run out. Will any bank still take me?",
+    "expected_ids": [
+      "sbp-009"
+    ]
+  },
+  {
+    "no": 3,
+    "bank": null,
+    "question": "Meri ungliyon ke nishan machine par nahi aate, ab kya hoga?",
+    "expected_ids": [
+      "sbp-023",
+      "sbp-025",
+      "sbp-024"
+    ]
+  },
+  {
+    "no": 4,
+    "bank": null,
+    "question": "I applied a week ago. How long can they sit on it?",
+    "expected_ids": [
+      "sbp-033"
+    ]
+  },
+  {
+    "no": 5,
+    "bank": null,
+    "question": "Bank ne meri application reject kar di. Kya wajah batana zaroori hai?",
+    "expected_ids": [
+      "sbp-035"
+    ]
+  },
+  {
+    "no": 6,
+    "bank": null,
+    "question": "I am a housewife with no salary slip. What can I show for income?",
+    "expected_ids": [
+      "sbp-042"
+    ]
+  },
+  {
+    "no": 7,
+    "bank": null,
+    "question": "Ek banda kitne Asaan account rakh sakta hai?",
+    "expected_ids": [
+      "sbp-057"
+    ]
+  },
+  {
+    "no": 8,
+    "bank": null,
+    "question": "I want to buy a house and need to move a big sum, but my account has a cap.",
+    "expected_ids": [
+      "sbp-052"
+    ]
+  },
+  {
+    "no": 9,
+    "bank": "HBL",
+    "question": "HBL mein paise kam reh jayein to har mahine kuch katta hai?",
+    "expected_ids": [
+      "hbl-024"
+    ]
+  },
+  {
+    "no": 10,
+    "bank": "HBL",
+    "question": "My cheque leaves are in a row and I want to block all of them at HBL. One fee or many?",
+    "expected_ids": [
+      "hbl-030"
+    ]
+  },
+  {
+    "no": 11,
+    "bank": "HBL",
+    "question": "I turned on text alerts on the 28th. Does HBL bill the whole month?",
+    "expected_ids": [
+      "hbl-035"
+    ]
+  },
+  {
+    "no": 12,
+    "bank": "HBL",
+    "question": "HBL Freedom mein balance 50 hazar se neeche gaya to kya hoga?",
+    "expected_ids": [
+      "hbl-028"
+    ]
+  },
+  {
+    "no": 13,
+    "bank": "HBL",
+    "question": "Naukri badal li, salary ab HBL @Work mein nahi aati. Muft sahuliyat rahegi?",
+    "expected_ids": [
+      "hbl-026",
+      "hbl-061"
+    ]
+  },
+  {
+    "no": 14,
+    "bank": "UBL",
+    "question": "UBL card band karwaun to saalana fees wapis milegi?",
+    "expected_ids": [
+      "ubl-025",
+      "ubl-038"
+    ]
+  },
+  {
+    "no": 15,
+    "bank": "UBL",
+    "question": "I am a woman. How much should I keep in UBL to get things free?",
+    "expected_ids": [
+      "ubl-008"
+    ]
+  },
+  {
+    "no": 16,
+    "bank": "UBL",
+    "question": "UBL Ameen mein locker ki chabi wale paise wapis milte hain?",
+    "expected_ids": [
+      "ubl-035"
+    ]
+  },
+  {
+    "no": 17,
+    "bank": "UBL",
+    "question": "I used to bank with Silkbank. What dollar rate hits my card purchases now?",
+    "expected_ids": [
+      "ubl-027"
+    ]
+  },
+  {
+    "no": 18,
+    "bank": "MCB",
+    "question": "MCB kehta hai free, lekin paise kat gaye. Kyun?",
+    "expected_ids": [
+      "mcb-002"
+    ]
+  },
+  {
+    "no": 19,
+    "bank": "MCB",
+    "question": "I bought something from a US website with my MCB card. Which rate applies?",
+    "expected_ids": [
+      "mcb-041",
+      "mcb-042"
+    ]
+  },
+  {
+    "no": 20,
+    "bank": "MCB",
+    "question": "Cheque bounce ho gaya MCB mein, jurmana kis ko lagega?",
+    "expected_ids": [
+      "mcb-018"
+    ]
+  },
+  {
+    "no": 21,
+    "bank": "MCB",
+    "question": "My teenage son has an MCB account. Does he get any card without paying?",
+    "expected_ids": [
+      "mcb-033"
+    ]
+  },
+  {
+    "no": 22,
+    "bank": "MCB",
+    "question": "Bahar se paise aate hain ghar, MCB kuch katta hai?",
+    "expected_ids": [
+      "mcb-010"
+    ]
+  },
+  {
+    "no": 23,
+    "bank": "ABL",
+    "question": "Allied foreign card ka kharcha kis exchange rate se lagta hai?",
+    "expected_ids": [
+      "abl-022"
+    ]
+  },
+  {
+    "no": 24,
+    "bank": "ABL",
+    "question": "I can't read or write. Which ATM card will Allied give me?",
+    "expected_ids": [
+      "abl-024"
+    ]
+  },
+  {
+    "no": 25,
+    "bank": "ABL",
+    "question": "Meri umar 60 hai. Allied current account mein kitne paise rakhne hain?",
+    "expected_ids": [
+      "abl-044"
+    ]
+  },
+  {
+    "no": 26,
+    "bank": "ABL",
+    "question": "Allied card replace karwaya, kya poori saalana fee dobara deni hogi?",
+    "expected_ids": [
+      "abl-026"
+    ]
+  },
+  {
+    "no": 27,
+    "bank": "MEEZAN",
+    "question": "I never switched on my Meezan card. Am I still billed yearly?",
+    "expected_ids": [
+      "meezan-008"
+    ]
+  },
+  {
+    "no": 28,
+    "bank": "MEEZAN",
+    "question": "Meezan se cheque book lene nahi gaya, ab kya hoga?",
+    "expected_ids": [
+      "meezan-005"
+    ]
+  },
+  {
+    "no": 29,
+    "bank": "MEEZAN",
+    "question": "Why would a Shariah bank take service charges at all?",
+    "expected_ids": [
+      "meezan-001"
+    ]
+  },
+  {
+    "no": 30,
+    "bank": "MEEZAN",
+    "question": "Meezan Premium wala balance kam ho gaya to card ki mahana fee lagegi?",
+    "expected_ids": [
+      "meezan-026",
+      "meezan-022"
+    ]
+  }
+]

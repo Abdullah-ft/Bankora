@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "foreign purchase (POS / online)",
+      "status": "charged",
+      "percent": 4.5,
+      "fixed_amount": null,
+      "min_amount": 175,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": null,
+      "evidence": "International Usage Charges: i) ATM Withdrawal, POS & E-commerce Charges (Transaction in any currency): 4.5% of the transaction amount or PKR 175 whichever is higher"
+    },
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "foreign ATM cash withdrawal",
+      "status": "charged",
+      "percent": 4.5,
+      "fixed_amount": null,
+      "min_amount": 175,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": null,
+      "evidence": "International Usage Charges: i) ATM Withdrawal, POS & E-commerce Charges (Transaction in any currency): 4.5% of the transaction amount or PKR 175 whichever is higher"
+    },
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "balance inquiry abroad",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 250,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": null,
+      "evidence": "Balance Inquiry: ii) International Transaction: Rs. 250/- per transaction"
+    },
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "declined transaction abroad",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 55,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": "Declined due to insufficient balance or excess over limit.",
+      "evidence": "Charges for Declined Transaction: ii)International ATM/POS/E.com - Insufficient Balance or Excess Over Limit: Rs. 55/-"
+    }
+  ]
+}

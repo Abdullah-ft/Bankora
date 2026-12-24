@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "foreign purchase (POS / online)",
+      "status": "charged",
+      "percent": 4.5,
+      "fixed_amount": null,
+      "min_amount": 100,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": "Transactions settled in foreign currency are subject to the prevailing interbank or open market rate on the settlement date.",
+      "evidence": "e-Commerce / Point of Sale (POS): Currency Conversion Fee (For All PKR and FCY Transactions settled in Foreign Currency): 4.5% of transaction amount or Rs. 100 whichever is higher"
+    },
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "declined transaction abroad",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 90,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": null,
+      "evidence": "Declined Transaction Fee (On Low Balance) on Visa Card: Rs. 90/- per transaction (applicable on cross border and local transactions)"
+    },
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "foreign ATM cash withdrawal",
+      "status": "charged",
+      "percent": 4.5,
+      "fixed_amount": null,
+      "min_amount": 100,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": "Transactions settled in foreign currency are subject to the prevailing interbank or open market rate on the settlement date.",
+      "evidence": "ATM Transaction Charges: Currency Conversion Fee (For All PKR and FCY Transactions settled in Foreign Currency): 4.5% of transaction amount or Rs. 100 whichever is higher"
+    },
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "balance inquiry abroad",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 250,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": null,
+      "evidence": "Charges on Balance Enquiry (International): Rs.250/- per enquiry"
+    }
+  ]
+}

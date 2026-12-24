@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for the MCB Roshan Digital Account. Correspondent bank charges are recovered at actual.",
+      "evidence": "Outward Foreign Remittance: *Free"
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for the MCB Roshan Digital Account. Correspondent bank charges are recovered at actual.",
+      "evidence": "Outward Foreign Remittance: *Free"
+    }
+  ]
+}

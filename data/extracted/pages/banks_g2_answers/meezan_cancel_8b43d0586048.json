@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 10,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "Cancellation of a foreign demand draft incurs a US$10 fee and Rs.750 SWIFT charges are added.",
+      "evidence": "Cancellation Charges of FDD: US$ 10/- OR equivalent Plus Rs.750/- SWIFT charges"
+    },
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 10,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "Stop payment of a foreign demand draft incurs a US$10 fee and Rs.750 SWIFT charges are added.",
+      "evidence": "Stop Payment Charges of FDD: US$ 10/- OR equivalent Plus Rs.750/- SWIFT charges"
+    }
+  ]
+}

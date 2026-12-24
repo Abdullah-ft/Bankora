@@ -1,0 +1,19 @@
+{
+  "rows": [
+    {
+      "account_type": null,
+      "card_name": "FCY Business Category",
+      "condition_note": "International Transaction Charges are waived on POS and E-commerce channels for FCY Business Category cards.",
+      "currency": "PKR",
+      "evidence": "All international card-based transactions shall be subject to International usage charges. However, International Transaction Charges are waived on POS and E-commerce channels for FCY Business Category cards.",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": null,
+      "percent": null,
+      "service_name": "foreign purchase (POS / online)",
+      "status": "free"
+    }
+  ]
+}

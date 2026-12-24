@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "service_name": "other bank charges",
+      "status": "at_actual",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Correspondent charges are recovered by the correspondent while paying the beneficiary. On transfers from a PKR account the correspondent bank takes its charges when it pays the beneficiary.",
+      "evidence": "Charges of Correspondent Banks at Actual."
+    }
+  ]
+}

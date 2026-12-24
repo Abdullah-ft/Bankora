@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "service_name": "other bank charges",
+      "status": "at_actual",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Applies to inbound remittances; not mentioned for outbound transfers.",
+      "evidence": "Correspondent Bank Charges on Inward Remittances: At Actual"
+    }
+  ]
+}

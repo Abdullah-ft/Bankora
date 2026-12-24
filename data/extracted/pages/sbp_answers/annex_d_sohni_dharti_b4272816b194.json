@@ -1,0 +1,88 @@
+{
+ "rows": [
+  {
+   "kind": "eligibility",
+   "group_label": "account_eligibility",
+   "need": null,
+   "text": "All Pakistani individuals/POC holders, resident or non‑resident, whether remitter, prospective remitter or beneficiary of home remittances can open SDRA.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Eligible customer: - All Pakistani individuals/ POC holders, resident or non-resident, whether remitter, prospective remitter or beneficiary of home remittances"
+  },
+  {
+   "kind": "document",
+   "group_label": "required_documents",
+   "need": "all",
+   "text": "Undertaking that the source of funds is home remittances.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Undertaking that the source of funds is home remittances"
+  },
+  {
+   "kind": "document",
+   "group_label": "required_documents",
+   "need": "all",
+   "text": "For non‑residents, undertaking regarding their non‑resident status and informing the bank of any change in residency status.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "For non-residents, Undertaking regarding their non-resident status and regarding informing the bank of any change in residency status"
+  },
+  {
+   "kind": "process",
+   "group_label": "branch_option",
+   "need": null,
+   "text": "Bank shall provide option to house the account in a specific branch for relevant branch banking services.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Bank shall provide option to customer to house the account in a specific branch, for availing relevant branch banking services"
+  },
+  {
+   "kind": "process",
+   "group_label": "cash_over_counter",
+   "need": null,
+   "text": "With customer consent, cash‑over‑counter home remittance can be credited directly into SDRA when beneficiary name and ID match the account title and CNIC/ID.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Subject to consent of customer, cash-over- counter (COC) home remittance can be credited directly into SDRA where the beneficiary name & ID document number matches the SDRA title and CNIC/ID number"
+  },
+  {
+   "kind": "limit",
+   "group_label": "funding_source",
+   "need": null,
+   "text": "Account can only be funded through foreign inward home remittances.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "This account can only be fed through foreign inward home remittances"
+  },
+  {
+   "kind": "limit",
+   "group_label": "repatriability",
+   "need": null,
+   "text": "The account is non‑repatriable.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Non-repatriable account"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [outward transfer fee, from PKR account] (ii) Other Remittances abroad: 0.10% per item. Minimum Rs. 500/-\nNOTE (Correspondent charges to be recovered by the correspondent while paying to beneficiary) Plus applicable Dispatch / Communication Charges as per tariff in Section I.\nNOTE Remittance abroad under specific approval of SBP: Rs. 1500/- flat",
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "charged",
+      "percent": 0.1,
+      "fixed_amount": null,
+      "min_amount": 500.0,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "SWIFT / communication charges are added. The correspondent bank takes its charges when it pays the beneficiary. A remittance under specific approval of SBP costs Rs. 1,500 flat instead (PDF page 20).",
+      "evidence": "(ii) Other Remittances abroad: 0.10% per item. Minimum Rs. 500/-"
+    }
+  ]
+}

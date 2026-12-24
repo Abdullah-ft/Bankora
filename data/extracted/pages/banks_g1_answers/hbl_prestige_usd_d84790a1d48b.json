@@ -1,0 +1,49 @@
+{
+  "rows": [
+    {
+      "card_name": "HBL Visa Debit Card (USD)",
+      "account_type": null,
+      "service_name": "foreign purchase (POS / online)",
+      "status": "charged",
+      "percent": 4,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": "This fee applies to HBL Prestige clients.",
+      "evidence": "POS Transaction fee per transaction International: 4% of Transaction Amount"
+    },
+    {
+      "card_name": "HBL Visa Debit Card (USD)",
+      "account_type": null,
+      "service_name": "foreign ATM cash withdrawal",
+      "status": "charged",
+      "percent": 4,
+      "fixed_amount": null,
+      "min_amount": 3,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "USD",
+      "frequency": "per_transaction",
+      "condition_note": "This fee applies to HBL Prestige clients.",
+      "evidence": "ATMs International (Cash withdrawal): 4% of Transaction Amount or US$ 3/- per Transaction, whichever is higher"
+    },
+    {
+      "card_name": "HBL Visa Debit Card (USD)",
+      "account_type": null,
+      "service_name": "balance inquiry abroad",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 3,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "USD",
+      "frequency": "per_transaction",
+      "condition_note": "This fee applies to HBL Prestige clients.",
+      "evidence": "ATMs International (Balance: US$ 3/- per Transaction)"
+    }
+  ]
+}

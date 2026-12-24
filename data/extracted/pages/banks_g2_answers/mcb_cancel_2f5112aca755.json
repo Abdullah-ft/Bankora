@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Cancellation of a foreign Banker's Cheque (draft) for a foreign currency account. SWIFT/postage charges are added and are not charged for the Pakistan Remittance Initiative (PRI).",
+      "evidence": "Banker’s Cheque cancellation charges for i) Foreign Currency Account.: Rs. 500/- per item Applicable Swift / postage charges should not be charged from Pakistan Remittance Initiative (PRI) related foreign exchange arrangement as per SBP instructions. Applicable to previously issued instruments as well."
+    },
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 350,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": true,
+      "currency": "PKR",
+      "condition_note": "Cancellation of a foreign Banker's Cheque (draft) under general permission or specific approval of SBP.",
+      "evidence": "Banker’s Cheque cancellation charges: ii) Under general permission or specific approval of SBP.: Upto Rs. 350/-"
+    }
+  ]
+}

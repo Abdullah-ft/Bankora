@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Cancellation of a transfer (FTT); communication charges are added.",
+      "evidence": "FTT Cancellation charges: Flat Rs.500/- Plus applicable Dispatch / Communication Charges as per tariff in Section I."
+    },
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 10,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "Stop payment instruction for FC accounts and FC cheques/drafts, per instruction.",
+      "evidence": "Stop Payment Instructions: US$ 10/- per instruction for FC Accounts (or equivalent in other Foreign currencies) and FC Cheques / Drafts"
+    }
+  ]
+}

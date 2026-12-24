@@ -1,0 +1,64 @@
+{
+ "rows": [
+  {
+   "kind": "document",
+   "group_label": "identity",
+   "need": "all",
+   "text": "Copy of the applicable valid identity document of all members of the ultimate governing body, all authorized signatories, the settlor, the trustee(s), the protector (if any), and the beneficiaries",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Copy of the applicable valid identity document of: a) All members of the ultimate governing body e.g. Board of Directors/ Trustees/ Executive Committee, etc. b) All authorized signatories c) Settlor, the trustee(s), the protector (if any), and the beneficiaries"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Declaration from the ultimate governing body/sponsors on ultimate control, purpose and source of funds",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Declaration from the ultimate governing body/ sponsors on ultimate control, purpose and source of funds etc."
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Certified copy of the Certificate of Registration/Instrument of Trust",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Certified copies of all of the following documents: a) Certificate of Registration/ Instrument of Trust"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Certified copy of the By-laws/Rules & Regulations",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Certified copies of all of the following documents: b) By-laws/ Rules & Regulations"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Certified copy of the Resolution/Documentation authorizing persons to open and operate the account",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Certified copies of all of the following documents: c) Resolution/ Documentation of the Governing Body/ Board of Trustees/ Executive Committee, if it is ultimate governing body, authorizing any person(s) to open and operate the account"
+  }
+ ]
+}

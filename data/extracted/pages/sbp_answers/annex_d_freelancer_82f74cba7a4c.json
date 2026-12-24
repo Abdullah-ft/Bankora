@@ -1,0 +1,76 @@
+{
+ "rows": [
+  {
+   "kind": "eligibility",
+   "group_label": "freelancer_accounts",
+   "need": null,
+   "text": "Resident Pakistani Freelancers as defined in Chapter 12 of the FE Manual",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Resident Pakistani Freelancers as defined in Chapter 12 of the FE Manual"
+  },
+  {
+   "kind": "process",
+   "group_label": "freelancer_accounts",
+   "need": null,
+   "text": "Open Exporter’s Special Foreign Currency Account (ESFCA) and a primary PKR account simultaneously",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "2 accounts (Exporter’s Special Foreign Currency Account-ESFCA as defined in FE Manual and a primary PKR account) will be opened simultaneously"
+  },
+  {
+   "kind": "limit",
+   "group_label": "freelancer_accounts",
+   "need": null,
+   "text": "Maximum credit and debit limit equivalent to USD 5,000 per month",
+   "amount": 5000.0,
+   "currency": "USD",
+   "period": "month",
+   "limit_on": "credit_and_debit",
+   "exception_note": null,
+   "evidence": "Max Credit/Debit (limits applicable separately): Equivalent to USD 5,000/M"
+  },
+  {
+   "kind": "limit",
+   "group_label": "freelancer_accounts",
+   "need": null,
+   "text": "Maximum cash withdrawal PKR 500,000 per day",
+   "amount": 500000.0,
+   "currency": "PKR",
+   "period": "day",
+   "limit_on": "cash_withdrawal",
+   "exception_note": null,
+   "evidence": "Max Cash withdrawal: PKR 500,000/D"
+  },
+  {
+   "kind": "limit",
+   "group_label": "freelancer_accounts",
+   "need": null,
+   "text": "FCY cash withdrawal from ESFCA not allowed in Pakistan",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": "other",
+   "exception_note": null,
+   "evidence": "FCY Cash withdrawal from ESFCA shall not be allowed in Pakistan"
+  },
+  {
+   "kind": "limit",
+   "group_label": "freelancer_accounts",
+   "need": null,
+   "text": "FCY cash withdrawal outside Pakistan using debit card allowed",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": "other",
+   "exception_note": null,
+   "evidence": "FCY cash withdrawal outside Pakistan using debit card shall be allowed"
+  }
+ ]
+}

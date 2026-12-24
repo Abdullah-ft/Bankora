@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [outward transfer fee, student] (I) To Universities/Educational Institutions on behalf of students (for education purpose): Rs. 400/- Flat\nNOTE (Correspondent charges to be recovered by the correspondent while paying to beneficiary) Plus applicable Dispatch / Communication Charges as per tariff in Section I.",
+  "rows": [
+    {
+      "service_name": "outward transfer fee, student",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 400.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "For payments to universities and educational institutions on behalf of students. SWIFT / communication charges are added. The correspondent bank takes its charges when it pays the beneficiary.",
+      "evidence": "(I) To Universities/Educational Institutions on behalf of students (for education purpose): Rs. 400/- Flat"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "rows": [
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Money credited to a UBL account.",
+      "evidence": "Free, if the proceeds are credited to an A/c with UBL."
+    },
+    {
+      "service_name": "inward other remittance",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "All other cases.",
+      "evidence": "flat charges @ Rs.500/- inclusive postage/courier charges."
+    },
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Commission on a foreign SWIFT transfer received in foreign currency with charge code SHA or BEN.",
+      "evidence": "Free"
+    },
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Applies when the fee applies.",
+      "evidence": "Rs.500/- (flat) per certificate"
+    }
+  ]
+}

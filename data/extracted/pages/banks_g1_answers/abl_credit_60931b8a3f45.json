@@ -1,0 +1,49 @@
+{
+  "rows": [
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "foreign purchase (POS / online)",
+      "status": "at_actual",
+      "percent": 4,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": true,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": "Any foreign currency transaction other than US Dollars will be first converted into US dollars. The fee is up to 4% over the prevailing interbank or open market rate.",
+      "evidence": "Foreign Currency Transactions (International/Cross- Border):: Upto 4% over prevailing interbank or open market rate, whichever is applicable, on the date of settlement on all foreign currency transactions . Any foreign currency transaction other than US Dollars will be first converted into US dollar as per the rate quoted under arrangement with VISA."
+    },
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "currency conversion / cross-border fee",
+      "status": "at_actual",
+      "percent": 4,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": true,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": "Fee applies only to dynamic currency conversion transactions.",
+      "evidence": "Dynamic Currency Conversion Transactions: Upto 4% over prevailing interbank or open market rate, whichever is applicable, on the date of settlement on all dynamic currency conversion transactions."
+    },
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "cash advance abroad",
+      "status": "charged",
+      "percent": 3,
+      "fixed_amount": null,
+      "min_amount": 500,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": "Charges passed on by the acquiring bank and withholding tax apply on the sum of all transactions in a day exceeding Rs.50,000.",
+      "evidence": "Cash Advance Fees: Rs.500/- (per transaction) or 3% of the cash transaction amount whichever is higher plus all the charges passed on by the acquiring bank, additionally applicable withholding tax on the sum of all the transactions in a day exceeding Rs.50,000/-"
+    }
+  ]
+}

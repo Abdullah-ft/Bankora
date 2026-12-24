@@ -1,0 +1,28 @@
+{
+ "rows": [
+  {
+   "kind": "eligibility",
+   "group_label": "nr_an_eligibility",
+   "need": "all",
+   "text": "Eligible persons for NRAN as defined under para 1 of chapter 8 of the FE Manual and employees/officials of the Federal or a Provincial Government posted abroad",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Eligible persons for NRAN as defined under para 1 of chapter 8 of the FE Manual - Employees/ officials of the Federal or a Provincial Government posted abroad"
+  },
+  {
+   "kind": "limit",
+   "group_label": "nr_an_limits",
+   "need": null,
+   "text": "Limits are specified by the banks as per their risk appetite",
+   "amount": null,
+   "currency": "PKR",
+   "period": null,
+   "limit_on": "other",
+   "exception_note": null,
+   "evidence": "Limits to be specified by the banks as per their risk appetite"
+  }
+ ]
+}

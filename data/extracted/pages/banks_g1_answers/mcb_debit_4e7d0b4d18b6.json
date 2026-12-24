@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "account_type": null,
+      "card_name": "All cards",
+      "condition_note": "settled at interbank rate; if settled at open market rate, difference charged separately",
+      "currency": "PKR",
+      "evidence": "International Transaction: (i) Transaction made on ATMs (Outside Pakistan): 4.5% or Rs. 120/- per transaction (whichever is higher)",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": 120,
+      "percent": 4.5,
+      "service_name": "foreign ATM cash withdrawal",
+      "status": "charged"
+    },
+    {
+      "account_type": null,
+      "card_name": "All cards",
+      "condition_note": "settled at interbank rate; if settled at open market rate, difference charged separately",
+      "currency": "PKR",
+      "evidence": "International Transaction: (ii) Balance Enquiry on ATMs (Outside Pakistan): Rs. 250/- per transaction.",
+      "fixed_amount": 250,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": null,
+      "percent": null,
+      "service_name": "balance inquiry abroad",
+      "status": "charged"
+    },
+    {
+      "account_type": null,
+      "card_name": "All cards",
+      "condition_note": "settled at interbank rate; if settled at open market rate, difference charged separately",
+      "currency": "PKR",
+      "evidence": "Foreign Transactions: 4.40% of transaction amount or Rs. 120/- whichever is higher on all foreign transactions.",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": 120,
+      "percent": 4.4,
+      "service_name": "foreign purchase (POS / online)",
+      "status": "charged"
+    },
+    {
+      "account_type": null,
+      "card_name": "All cards",
+      "condition_note": "settled at interbank rate; if settled at open market rate, difference charged separately",
+      "currency": "PKR",
+      "evidence": "Decline Transaction charges on ATM (International), POS (International) & E-Commerce (International) due to Insufficient Funds or International Channel Disabled: Rs. 110/- per transaction",
+      "fixed_amount": 110,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": null,
+      "percent": null,
+      "service_name": "declined transaction abroad",
+      "status": "charged"
+    }
+  ]
+}

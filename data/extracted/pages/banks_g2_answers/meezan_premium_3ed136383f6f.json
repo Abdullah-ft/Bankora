@@ -1,0 +1,52 @@
+{
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for Meezan Premium Banking customers. The PDF does not say if the SWIFT charge is also free.",
+      "evidence": "Free Branch Banking Services: 1. Issuance of Foreign Telegraphic Transfer and Foreign Demand Drafts"
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for Meezan Premium Banking customers. The PDF does not say if the SWIFT charge is also free.",
+      "evidence": "Free Branch Banking Services: 1. Issuance of Foreign Telegraphic Transfer and Foreign Demand Drafts"
+    },
+    {
+      "service_name": "foreign demand draft issue",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for Meezan Premium Banking customers. The PDF does not say if the SWIFT charge is also free.",
+      "evidence": "Free Branch Banking Services: 1. Issuance of Foreign Telegraphic Transfer and Foreign Demand Drafts"
+    },
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for Meezan Premium Banking customers. Applies to foreign demand drafts. The PDF does not say if the SWIFT charge is also free.",
+      "evidence": "Free Branch Banking Services: 2. Cancellation of Pay Orders, Demand Drafts and Foreign Demand Drafts"
+    }
+  ]
+}

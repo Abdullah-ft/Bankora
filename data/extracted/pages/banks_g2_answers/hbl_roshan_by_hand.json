@@ -1,0 +1,42 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [outward transfer fee, from PKR account; outward transfer fee, from FCY account] Outward Remittance: Free\nFEE [inward home remittance] Remittance received in Non- Resident Rupee Value Account (NRVA) under 'Free Send Model' through International Money Transfer Operators/ Exchange Companies: Free",
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for the HBL Roshan Digital Account.",
+      "evidence": "Outward Remittance: Free"
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for the HBL Roshan Digital Account.",
+      "evidence": "Outward Remittance: Free"
+    },
+    {
+      "service_name": "inward home remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for the HBL Roshan Digital Account. For money received in a Non-Resident Rupee Value Account (NRVA) under the Free Send Model, through international money transfer operators or exchange companies.",
+      "evidence": "Remittance received in Non- Resident Rupee Value Account (NRVA) under 'Free Send Model' through International Money Transfer Operators/ Exchange Companies: Free"
+    }
+  ]
+}

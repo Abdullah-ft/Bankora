@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [remittance proceeds certificate] E-PRC: Free Free",
+  "rows": [
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "e-PRC for the UBL Freelancer Account, free at any monthly average balance (below and above Rs. 500k).",
+      "evidence": "E-PRC: Free Free"
+    }
+  ]
+}

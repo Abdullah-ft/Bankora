@@ -1,0 +1,76 @@
+{
+ "rows": [
+  {
+   "kind": "document",
+   "group_label": "identity",
+   "need": "all",
+   "text": "Copy of the applicable valid identity document of senior official and/or authorized signatories",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Copy of the applicable valid identity document of senior official and/ or authorized signatories"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Copy of permission letter from relevant authority i.e. Board of Investment",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Copy of permission letter from relevant authority i.e. Board of Investment"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "List of directors on company letterhead or prescribed format under relevant laws/ regulations",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "List of directors on company letterhead or prescribed format under relevant laws/ regulations"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Certified copy of Form 2 – Registration of Document of Foreign Company",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Form 2 – Registration of Document of Foreign Company"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Certified copy of Form 5 – Registration of Alterations in the documents or details of a foreign company",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Form 5- Registration of Alterations in the documents or details of a foreign company"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Letter from Principal Officer of the entity authorizing the person(s) to open and operate the account",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Letter from Principal Officer of the entity authorizing the person(s) to open and operate the account"
+  }
+ ]
+}

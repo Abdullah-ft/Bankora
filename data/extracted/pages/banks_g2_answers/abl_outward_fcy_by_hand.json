@@ -1,0 +1,42 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [outward transfer fee, from FCY account] (b) Remittance abroad through F.C. Account (FTT): a) Flat US$ 5/- per item upto value of US $ 1000 or its equivalent.\nFEE [outward transfer fee, from FCY account] Remittance abroad through F.C. Account (FTT): b) 0.25% per item for value of over US $ 1000 or its equivalent, Minimum US$ 10/-, Maximum US $ 100.\nFEE [outward transfer fee, from FCY account] Remittance abroad through F.C. Account (FTT): Plus Additional Charges @ 0.25%, Minimum US $ 5 (or equivalent currency) to be recovered where remittance is effected within 15 days of cash deposits.\nNOTE Plus applicable Dispatch / Communication Charges as per tariff in Section I.",
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 5.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "For transfers up to US$ 1,000. SWIFT / communication charges are added.",
+      "evidence": "(b) Remittance abroad through F.C. Account (FTT): a) Flat US$ 5/- per item upto value of US $ 1000 or its equivalent."
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 10.0,
+      "max_amount": 100.0,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "For transfers over US$ 1,000. SWIFT / communication charges are added.",
+      "evidence": "Remittance abroad through F.C. Account (FTT): b) 0.25% per item for value of over US $ 1000 or its equivalent, Minimum US$ 10/-, Maximum US $ 100."
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 5.0,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "On top of the normal fee, only when the money is sent within 15 days of a cash deposit.",
+      "evidence": "Remittance abroad through F.C. Account (FTT): Plus Additional Charges @ 0.25%, Minimum US $ 5 (or equivalent currency) to be recovered where remittance is effected within 15 days of cash deposits."
+    }
+  ]
+}

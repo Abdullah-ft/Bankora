@@ -1,0 +1,42 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [remittance proceeds certificate] Issuance of Proceeds Realization Certificate beyond one year: Rs.600/- (Flat)\nFEE [remittance proceeds certificate] Issuance of duplicate Proceeds Realization Certificate: Rs.300/- within one year.\nFEE [remittance proceeds certificate] Issuance of duplicate Proceeds Realization Certificate: Rs.600/- if beyond one year.",
+  "rows": [
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 600.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "New certificate, issued beyond one year.",
+      "evidence": "Issuance of Proceeds Realization Certificate beyond one year: Rs.600/- (Flat)"
+    },
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 300.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Duplicate certificate, within one year.",
+      "evidence": "Issuance of duplicate Proceeds Realization Certificate: Rs.300/- within one year."
+    },
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 600.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Duplicate certificate, beyond one year.",
+      "evidence": "Issuance of duplicate Proceeds Realization Certificate: Rs.600/- if beyond one year."
+    }
+  ]
+}

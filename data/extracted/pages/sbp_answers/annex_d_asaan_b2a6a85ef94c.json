@@ -1,0 +1,88 @@
+{
+ "rows": [
+  {
+   "kind": "eligibility",
+   "group_label": "resident_pakistani",
+   "need": null,
+   "text": "Only resident Pakistanis can open an Asaan Account.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Eligible customer: - Resident Pakistanis"
+  },
+  {
+   "kind": "document",
+   "group_label": "self_declaration",
+   "need": "all",
+   "text": "Self‑declaration regarding residency status, source of income/funds and beneficial ownership is required.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Self-declaration regarding residency status, source of income/ funds and beneficial ownership"
+  },
+  {
+   "kind": "limit",
+   "group_label": "cross_border_restriction",
+   "need": null,
+   "text": "Cross‑border outward transactions are restricted, with limited international card‑based transactions allowed subject to limits.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": "other",
+   "exception_note": null,
+   "evidence": "Restriction for cross border (outward) transactions. However, in case of card-based accounts having international acceptance, the bank may allow international transactions subject to applicable limits"
+  },
+  {
+   "kind": "limit",
+   "group_label": "max_credit_balance",
+   "need": null,
+   "text": "Maximum credit balance is PKR 3,000,000.",
+   "amount": 3000000.0,
+   "currency": "PKR",
+   "period": "balance",
+   "limit_on": "max_balance",
+   "exception_note": "Credit transactions beyond total credit balance limits are allowed for inward remittances after analysis; profit/return on deposit beyond limits also allowed; time‑deposit amounts are added to credit balance.",
+   "evidence": "Max Credit Balance: PKR 3,000,000"
+  },
+  {
+   "kind": "limit",
+   "group_label": "debit_limit",
+   "need": null,
+   "text": "Maximum debit per month is PKR 1,000,000.",
+   "amount": 1000000.0,
+   "currency": "PKR",
+   "period": "month",
+   "limit_on": "debit",
+   "exception_note": "Bank charges, government taxes, levies and legal instructions are not subject to the monthly debit limit.",
+   "evidence": "Debit: PKR 1,000,000/M"
+  },
+  {
+   "kind": "limit",
+   "group_label": "commercial_remittance",
+   "need": null,
+   "text": "No commercial remittance is allowed.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": "remittance_in",
+   "exception_note": null,
+   "evidence": "No commercial remittance allowed"
+  },
+  {
+   "kind": "limit",
+   "group_label": "single_account_per_individual",
+   "need": null,
+   "text": "An individual may open only one Asaan account in a single bank.",
+   "amount": 1.0,
+   "currency": null,
+   "period": null,
+   "limit_on": "other",
+   "exception_note": null,
+   "evidence": "Only one account of an individual shall be allowed"
+  }
+ ]
+}

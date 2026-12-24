@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "service_name": "inward home remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": null,
+      "evidence": "No Charges recovered on Home Remittances routed under SBP Home Remittance Rebate Scheme."
+    },
+    {
+      "service_name": "inward other remittance",
+      "status": "charged",
+      "percent": 0.15,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": 400,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Applies to foreign drafts received, not to home remittances; the fee is 0.15% with a maximum of Rs. 400.",
+      "evidence": "Minimum Charges: 0.15% Upto Rs. 400/-"
+    }
+  ]
+}

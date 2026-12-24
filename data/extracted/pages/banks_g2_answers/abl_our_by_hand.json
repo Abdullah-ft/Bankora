@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [all charges paid by sender (OUR)] a) if charges code is \"OUR\" for any foreign currency, US$40/- (flat) Eqv. in any currency to be recovered from the applicant and amount should be parked in respective Nostro account",
+  "rows": [
+    {
+      "service_name": "all charges paid by sender (OUR)",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 40.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "Added to the transfer fee when the charge code is OUR, for any foreign currency.",
+      "evidence": "a) if charges code is \"OUR\" for any foreign currency, US$40/- (flat) Eqv. in any currency to be recovered from the applicant and amount should be parked in respective Nostro account"
+    }
+  ]
+}

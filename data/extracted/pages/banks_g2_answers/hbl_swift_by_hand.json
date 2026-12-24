@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [SWIFT charge] Issuance of FFT: Plus Swift charges Rs. 500/-\nNOTE (ii) Miscellaneous/ short/correspondance messages (MT-103, MT-202, MT-799, MT-999, MT-499 etc). Rs. 1,000/- Flat",
+  "rows": [
+    {
+      "service_name": "SWIFT charge",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Charge for transfers and drafts on PDF page 5. PDF page 26 lists MT-103 messages at Rs. 1,000, so the PDF does not agree with itself.",
+      "evidence": "Issuance of FFT: Plus Swift charges Rs. 500/-"
+    }
+  ]
+}

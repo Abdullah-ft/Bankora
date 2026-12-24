@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "account_type": null,
+      "card_name": "All cards",
+      "condition_note": null,
+      "currency": "PKR",
+      "evidence": "International Usage Charges: i) ATM Withdrawal, POS & E-commerce Charges (Transaction in any currency): 4.5% of the transaction amount or PKR 175 whichever is higher",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": 175,
+      "percent": 4.5,
+      "service_name": "foreign purchase (POS / online)",
+      "status": "charged"
+    },
+    {
+      "account_type": null,
+      "card_name": "All cards",
+      "condition_note": null,
+      "currency": "PKR",
+      "evidence": "International Usage Charges: i) ATM Withdrawal, POS & E-commerce Charges (Transaction in any currency): 4.5% of the transaction amount or PKR 175 whichever is higher",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": 175,
+      "percent": 4.5,
+      "service_name": "foreign ATM cash withdrawal",
+      "status": "charged"
+    },
+    {
+      "account_type": null,
+      "card_name": "All cards",
+      "condition_note": null,
+      "currency": "PKR",
+      "evidence": "Balance Inquiry: ii) International Transaction: Rs. 250/- per transaction",
+      "fixed_amount": 250,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": null,
+      "percent": null,
+      "service_name": "balance inquiry abroad",
+      "status": "charged"
+    },
+    {
+      "account_type": null,
+      "card_name": "All cards",
+      "condition_note": null,
+      "currency": "PKR",
+      "evidence": "Charges for Declined Transaction: ii)International ATM/POS/E.com - Insufficient Balance or Excess Over Limit: Rs. 55/-",
+      "fixed_amount": 55,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": null,
+      "percent": null,
+      "service_name": "declined transaction abroad",
+      "status": "charged"
+    }
+  ]
+}

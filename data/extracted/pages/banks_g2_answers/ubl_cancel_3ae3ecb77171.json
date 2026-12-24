@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Cancellation of a transfer (FTT) or draft (FDD) is charged per item and additional SWIFT charges apply.",
+      "evidence": "c) i) FDD / FTT cancellation charges: Rs. 500/- per item plus SWIFT charges. Foreign bank charges also apply incase of FDD cancellation"
+    }
+  ]
+}

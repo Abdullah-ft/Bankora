@@ -1,0 +1,28 @@
+{
+ "rows": [
+  {
+   "kind": "document",
+   "group_label": "identity",
+   "need": "all",
+   "text": "Copy of the applicable valid identity document of all partners and authorized signatories",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Copy of the applicable valid identity document of all partners and authorized signatories"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Certified copies of LLP deed/agreement, LLP-Form-III, SECP registration certificate, LLP-Form-V and authority letter signed by all partners authorizing account operation",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "All of the following documents: a) Certified Copies of: i) Limited Liability Partnership (LLP) Deed/ Agreement ii) LLP-Form-III having detail of partners/ designated partner in case of newly incorporated LLP iii) Registration Certificate issued by SECP iv) LLP-Form-V regarding change in partners/ designated partner in case of already incorporated LLP b) Authority letter signed by all partners, authorizing the person(s) to operate LLP account/wallet"
+  }
+ ]
+}

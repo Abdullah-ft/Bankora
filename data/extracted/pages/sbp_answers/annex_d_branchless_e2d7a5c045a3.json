@@ -1,0 +1,64 @@
+{
+ "rows": [
+  {
+   "kind": "eligibility",
+   "group_label": "eligibility",
+   "need": null,
+   "text": "Resident Pakistanis can open a branchless banking account.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": "One individual can open only one branchless banking account with one branchless banking operator.",
+   "evidence": "Eligible customer: - Resident Pakistanis"
+  },
+  {
+   "kind": "document",
+   "group_label": "documents",
+   "need": "all",
+   "text": "Self‑Declaration required for source of income.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Self-Declaration required for source of income"
+  },
+  {
+   "kind": "limit",
+   "group_label": "limits",
+   "need": null,
+   "text": "Credit limit of PKR 100,000 per day.",
+   "amount": 100000.0,
+   "currency": "PKR",
+   "period": "day",
+   "limit_on": "credit",
+   "exception_note": "No per day credit limit in case of Foreign inward remittance. Limits not applicable on credit from employers for salaried persons against proof of employment and payment to trusted merchants.",
+   "evidence": "PKR 100,000/D"
+  },
+  {
+   "kind": "limit",
+   "group_label": "limits",
+   "need": null,
+   "text": "Debit limit of PKR 300,000 per month.",
+   "amount": 300000.0,
+   "currency": "PKR",
+   "period": "month",
+   "limit_on": "debit",
+   "exception_note": null,
+   "evidence": "PKR 300,000/M"
+  },
+  {
+   "kind": "limit",
+   "group_label": "limits",
+   "need": null,
+   "text": "Maximum credit balance of PKR 1,000,000.",
+   "amount": 1000000.0,
+   "currency": "PKR",
+   "period": "balance",
+   "limit_on": "max_balance",
+   "exception_note": "Credit transactions beyond total credit limit may be allowed in cases of profit, return on deposit, and/or foreign inward remittances, subject to risk assessment.",
+   "evidence": "PKR 1,000,000"
+  }
+ ]
+}

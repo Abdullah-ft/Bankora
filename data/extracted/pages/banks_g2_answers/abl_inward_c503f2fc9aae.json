@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "free only if the money is credited to an Allied Bank account; correspondent bank charges are deducted at actual; in other cases DD/PO charges and communication charges are taken.",
+      "evidence": "Other than Home Remittance: No Charges, if the proceeds are credited to an account with any branch of our bank. Correspondent bank charges where applicable are to be deducted at actual. In other cases, DD/PO Charges as well as dispatch / communication charges (as applicable) would be recovered"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [outward transfer fee, from PKR account; foreign demand draft issue] ii) Commission against issuance of FDDs / FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges (REFERS TO: Issuance of FDD / FTT: Saving FCY Accounts: Commission @ 0.25% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$12/-, Max US$60/- or equivalent for other currencies.)",
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 12.0,
+      "max_amount": 60.0,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "From a PKR account. The PDF only points to the FCY account commission, but there are two rates (FCY current and FCY saving account) and it does not say which one applies; this row is the saving account rate. SWIFT charges are added.",
+      "evidence": "ii) Commission against issuance of FDDs / FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges"
+    },
+    {
+      "service_name": "foreign demand draft issue",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 12.0,
+      "max_amount": 60.0,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "From a PKR account. The PDF only points to the FCY account commission, but there are two rates (FCY current and FCY saving account) and it does not say which one applies; this row is the saving account rate. SWIFT charges are added.",
+      "evidence": "ii) Commission against issuance of FDDs / FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges"
+    }
+  ]
+}

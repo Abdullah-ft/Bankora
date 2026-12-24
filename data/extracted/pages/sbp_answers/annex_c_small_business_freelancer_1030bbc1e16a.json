@@ -1,0 +1,28 @@
+{
+ "rows": [
+  {
+   "kind": "document",
+   "group_label": "identity",
+   "need": "all",
+   "text": "Copy of the applicable valid identity document of the account/wallet holder/s",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Copy of the applicable valid identity document of the account/wallet holder/s"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "any_one",
+   "text": "Any one of the following documents: Registration certificate for registered concerns; Sales tax registration or NTN certificate, wherever applicable; Certificate or proof of membership of trade bodies etc., wherever applicable; Proof of source of funds/ income",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": "The requirement of obtaining NTN depends upon availability/ issuance of NTN by tax authorities. The requirement of NTN should not be the reason for refusal of financial services to the customers, especially, where account is a prerequisite for obtaining NTN as per FBR’s criteria.",
+   "evidence": "Any one of the following documents: a) Registration certificate for registered concerns b) Sales tax registration or NTN certificate, wherever applicable c) Certificate or proof of membership of trade bodies etc., wherever applicable d) Proof of source of funds/ income"
+  }
+ ]
+}

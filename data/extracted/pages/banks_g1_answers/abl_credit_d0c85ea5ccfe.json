@@ -1,0 +1,49 @@
+{
+  "rows": [
+    {
+      "account_type": null,
+      "card_name": "All cards",
+      "condition_note": null,
+      "currency": "PKR",
+      "evidence": "Foreign Currency Transactions (International/Cross- Border):: Upto 4% over prevailing interbank or open market rate, whichever is applicable, on the date of settlement on all foreign currency transactions . Any foreign currency transaction other than US Dollars will be first converted into US dollar as per the rate quoted under arrangement with VISA.",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": true,
+      "max_amount": null,
+      "min_amount": null,
+      "percent": 4,
+      "service_name": "foreign purchase (POS / online)",
+      "status": "charged"
+    },
+    {
+      "account_type": null,
+      "card_name": "All cards",
+      "condition_note": "Applies only to dynamic currency conversion transactions",
+      "currency": "PKR",
+      "evidence": "Dynamic Currency Conversion Transactions: Upto 4% over prevailing interbank or open market rate, whichever is applicable, on the date of settlement on all dynamic currency conversion transactions.",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": true,
+      "max_amount": null,
+      "min_amount": null,
+      "percent": 4,
+      "service_name": "currency conversion / cross-border fee",
+      "status": "charged"
+    },
+    {
+      "account_type": null,
+      "card_name": "All cards",
+      "condition_note": null,
+      "currency": "PKR",
+      "evidence": "Cash Advance Fees: Rs.500/- (per transaction) or 3% of the cash transaction amount whichever is higher plus all the charges passed on by the acquiring bank, additionally applicable withholding tax on the sum of all the transactions in a day exceeding Rs.50,000/-",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": 500,
+      "percent": 3,
+      "service_name": "cash advance abroad",
+      "status": "charged"
+    }
+  ]
+}

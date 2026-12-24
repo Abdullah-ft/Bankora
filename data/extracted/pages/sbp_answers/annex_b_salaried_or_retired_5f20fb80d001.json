@@ -1,0 +1,172 @@
+{
+ "rows": [
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Valid Job/ Employee Card",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Valid Job/ Employee Card"
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Employer/ Job Certificate",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Employer/ Job Certificate"
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Employment Contract",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Employment Contract"
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Employer Letter",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Employer Letter"
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Iqama/ Work Permit showing Profession/ Employment Details",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Iqama/ Work Permit showing Profession/ Employment Details"
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Retirement Letter/ Proof of Retirement for retired persons",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "For Retired Persons, a copy of Retirement Letter/ Proof of Retirement"
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Any other document evidencing the profession",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Any other Document evidencing the Profession"
+  },
+  {
+   "kind": "document",
+   "group_label": "source_of_income",
+   "need": "any_one",
+   "text": "Latest Salary Slip",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Latest Salary Slip"
+  },
+  {
+   "kind": "document",
+   "group_label": "source_of_income",
+   "need": "any_one",
+   "text": "Salary Certificate",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Salary Certificate"
+  },
+  {
+   "kind": "document",
+   "group_label": "source_of_income",
+   "need": "any_one",
+   "text": "Payment Slips/ Record",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Payment Slips/ Record"
+  },
+  {
+   "kind": "document",
+   "group_label": "source_of_income",
+   "need": "any_one",
+   "text": "Account Statement",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Account Statement"
+  },
+  {
+   "kind": "document",
+   "group_label": "source_of_income",
+   "need": "any_one",
+   "text": "Tax Statement/ Return/ Certificate",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Tax Statement/ Return/ Certificate"
+  },
+  {
+   "kind": "document",
+   "group_label": "source_of_income",
+   "need": "any_one",
+   "text": "Evidence of Terminal Benefits/ Pension Book for retired persons",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "For Retired Persons, an evidence of Terminal Benefits/ Pension Book etc."
+  },
+  {
+   "kind": "document",
+   "group_label": "source_of_income",
+   "need": "any_one",
+   "text": "Any other document evidencing source of income",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Any other Document evidencing Source of Income"
+  }
+ ]
+}

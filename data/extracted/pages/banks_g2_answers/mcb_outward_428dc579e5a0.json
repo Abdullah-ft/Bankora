@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "charged",
+      "percent": 0.1,
+      "fixed_amount": null,
+      "min_amount": 5,
+      "max_amount": 100,
+      "is_up_to": true,
+      "currency": "USD",
+      "condition_note": "Applies to transfers from a PKR account under general permission or specific SBP approval. SWIFT charges are added on top.",
+      "evidence": "Money transfer under general permission or specific approval of SBP or from Foreign Currency Accounts: Upto 0.1% of value of transaction (Minimum US$ 5/- Maximum US$ 100/- or their equivalent)"
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": 0.1,
+      "fixed_amount": null,
+      "min_amount": 5,
+      "max_amount": 100,
+      "is_up_to": true,
+      "currency": "USD",
+      "condition_note": "Applies to transfers from a foreign currency account. SWIFT charges are added on top.",
+      "evidence": "Money transfer under general permission or specific approval of SBP or from Foreign Currency Accounts: Upto 0.1% of value of transaction (Minimum US$ 5/- Maximum US$ 100/- or their equivalent)"
+    }
+  ]
+}

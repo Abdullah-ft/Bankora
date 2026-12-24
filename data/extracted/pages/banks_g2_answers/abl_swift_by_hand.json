@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [SWIFT charge] (c) All other SWIFT Messages: Rs. 700/- Per Message",
+  "rows": [
+    {
+      "service_name": "SWIFT charge",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 700.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "For all SWIFT messages other than LC and guarantee messages, per message.",
+      "evidence": "(c) All other SWIFT Messages: Rs. 700/- Per Message"
+    }
+  ]
+}

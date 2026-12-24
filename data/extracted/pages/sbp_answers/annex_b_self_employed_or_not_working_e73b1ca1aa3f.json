@@ -1,0 +1,148 @@
+{
+ "rows": [
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Business Registration Document",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Business Registration Document"
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Business/ Proprietor Letter Head",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Business/ Proprietor Letter Head"
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Proof of Self Employment (e.g., Lawyer/Doctor/Consultant/Freelancers/etc.)",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "any other Proof of Self Employment (e.g. Lawyer/ Doctor/ Consultant/ Freelancers/ Grocery Store/ Medical Store/ Labor Work etc.)"
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Partnership/ Business Deed",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Partnership/ Business Deed"
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Student ID Card or Letter from Educational Institute",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Student ID Card/ Letter from Educational Institute"
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Valid Iqama/ Work Permit showing Business/Nature of Work",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Valid Iqama/ Work Permit showing Business/ Nature of Work etc."
+  },
+  {
+   "kind": "document",
+   "group_label": "proof_of_work",
+   "need": "any_one",
+   "text": "Any other document evidencing the profession",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Any other Document evidencing the Profession"
+  },
+  {
+   "kind": "document",
+   "group_label": "source_of_income",
+   "need": "any_one",
+   "text": "Receipt of payment against the work",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Receipt of Payment against the Work"
+  },
+  {
+   "kind": "document",
+   "group_label": "source_of_income",
+   "need": "any_one",
+   "text": "Account statement",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Account Statement"
+  },
+  {
+   "kind": "document",
+   "group_label": "source_of_income",
+   "need": "any_one",
+   "text": "Particulars of income/funds providers (e.g., family members, guardian, stipends, social benefits)",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Particulars of Income/ Funds Providers (e.g. Family Members/ Guardian/ Stipends/ Social Benefits etc.)"
+  },
+  {
+   "kind": "document",
+   "group_label": "source_of_income",
+   "need": "any_one",
+   "text": "Tax statement, return, or certificate",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Tax Statement/ Return/ Certificate"
+  },
+  {
+   "kind": "document",
+   "group_label": "source_of_income",
+   "need": "any_one",
+   "text": "Any other document evidencing source of income",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Any other Document evidencing Source of Income"
+  }
+ ]
+}

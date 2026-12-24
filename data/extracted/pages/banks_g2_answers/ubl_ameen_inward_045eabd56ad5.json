@@ -1,0 +1,52 @@
+{
+  "rows": [
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "This fee is for money credited to a UBL account.",
+      "evidence": "b) Others: Free, if the proceeds are credited to an A/c with UBL."
+    },
+    {
+      "service_name": "inward other remittance",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "This fee is for all other cases.",
+      "evidence": "b) Others: In other cases, flat charges @ Rs.500/- inclusive postage/courier charges."
+    },
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Commission on a foreign SWIFT transfer received in foreign currency.",
+      "evidence": "c) Commission charges on payment of Inward Foreign Remittance/Swift Transfer received in Foreign Currency (Charges our various Nostros.These charges are to be recovered only when TT buying rate is applied.: Free"
+    },
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Fee applies when the certificate is issued beyond one year.",
+      "evidence": "4) Issuance of proceeds certificate beyond one year: Rs.500/- (flat) per certificate"
+    }
+  ]
+}

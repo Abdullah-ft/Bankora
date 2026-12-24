@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "charged",
+      "percent": 0.12,
+      "fixed_amount": null,
+      "min_amount": 6,
+      "max_amount": 30,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "From a PKR account. SWIFT charges are added.",
+      "evidence": "Commission against issuance of FDDs / FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges"
+    },
+    {
+      "service_name": "foreign demand draft issue",
+      "status": "charged",
+      "percent": 0.12,
+      "fixed_amount": null,
+      "min_amount": 6,
+      "max_amount": 30,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "From a PKR account. SWIFT charges are added.",
+      "evidence": "Commission against issuance of FDDs / FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges"
+    }
+  ]
+}

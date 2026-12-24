@@ -1,0 +1,52 @@
+{
+  "rows": [
+    {
+      "service_name": "inward home remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": null,
+      "evidence": "Home Remittance: Nil"
+    },
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Applies to FCY commercial and home remittances.",
+      "evidence": "FCY Commercial/ Home Remittances: Nil"
+    },
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Applies to beneficiaries who have their account with another bank.",
+      "evidence": "Service charges on payment of all Inward Foreign Remittances (other than Home Remittances) to beneficiaries maintaining accounts with other Banks: Nil"
+    },
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Applies when the transaction is older than one year. Digital ePRC issued by the customer are free.",
+      "evidence": "Issuance of Proceeds Realization Certificate, if transaction is older than one year: Rs.500/- Flat per certificate."
+    }
+  ]
+}

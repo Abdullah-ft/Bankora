@@ -1,0 +1,160 @@
+{
+ "rows": [
+  {
+   "kind": "process",
+   "group_label": "identity_verification",
+   "need": null,
+   "text": "SBP REs shall conduct biometric verification (finger/thumb, iris or facial) from NADRA for customers having CNIC, NICOP, POC or ARC Card prior to opening account/wallet.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "SBP REs shall conduct Biometric Verification (BV) (finger/ thumb, iris or facial recognition) from NADRA for customers having CNIC, NICOP, POC or ARC Card prior to establishment of relationship/ opening of account/wallet"
+  },
+  {
+   "kind": "process",
+   "group_label": "identity_verification",
+   "need": null,
+   "text": "Biometric verification may be conducted in-app, in-branch or through other authenticated means.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "BV may be conducted in-app, in-branch or through other authenticated means"
+  },
+  {
+   "kind": "process",
+   "group_label": "entity_customers",
+   "need": null,
+   "text": "For entity customers, biometric verification is required only for natural persons authorized to open or operate the account/wallet.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "For entity customers, BV may only be required for natural persons authorized to open and/ or operate the account/wallet"
+  },
+  {
+   "kind": "process",
+   "group_label": "entity_customers",
+   "need": null,
+   "text": "NADRA Verisys will be conducted for persons associated with the entity other than the authorized persons.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "NADRA Verisys will be conducted for person(s) associated with entity (other than person(s) authorized to open and/ or operate the account/wallet)"
+  },
+  {
+   "kind": "process",
+   "group_label": "alternative_verification",
+   "need": null,
+   "text": "SBP REs may use NADRA Verisys instead of biometric verification for customers with permanent physical disability, senior citizens over 60, or non‑resident Pakistanis/POC holders outside Pakistan.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "SBP REs may utilize NADRA Verisys as an alternate to BV in the following scenarios: a. Customers with permanent physical disability... senior citizens over age of 60 years, etc. b. For non-resident Pakistanis/ POC holders who are outside Pakistan"
+  },
+  {
+   "kind": "process",
+   "group_label": "digital_remote_opening",
+   "need": null,
+   "text": "For digital/remote account opening (except non‑resident Pakistanis/POC outside Pakistan), a tiered approach is used, starting with biometric verification through authenticated means.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "In case of digital/ remote account/wallet opening... following tiered approach shall be used for verification (along with capturing live photo, except for Asaan Mobile Accounts (AMA)): a. Primarily BV shall be conducted through authenticated means"
+  },
+  {
+   "kind": "process",
+   "group_label": "digital_remote_opening",
+   "need": null,
+   "text": "If biometric verification is not possible, Verisys is conducted together with CNIC‑MSISDN pairing and OTP or callback.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "If BV is not possible due to reasons mentioned at (iv) above, Verisys shall be conducted along with verification of CNIC-MSISDN pairing and OTP or call back"
+  },
+  {
+   "kind": "process",
+   "group_label": "digital_remote_opening",
+   "need": null,
+   "text": "If both biometric verification and Verisys fail, the account may be opened after Verisys with a debit block until verification succeeds.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "If identification through (a) and (b) fails, account/wallet may be opened after conducting Verisys with a debit block until (a) or (b) are complied with"
+  },
+  {
+   "kind": "process",
+   "group_label": "digital_remote_opening",
+   "need": null,
+   "text": "If all verification methods fail, the customer is guided to visit the nearest SBP RE branch for face‑to‑face account opening.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "If all of the above fail, customer may be guided to visit the nearest branch of the SBP RE for opening face-to-face account"
+  },
+  {
+   "kind": "process",
+   "group_label": "face_to_face_opening",
+   "need": null,
+   "text": "For face‑to‑face opening, biometric verification is primary; if not possible, NADRA Verisys with a record of “original seen” of the valid ID document is used.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "For face-to-face account opening primarily BV will be conducted. In cases where BV is not possible due to some genuine reasons... alternative verification process will be adopted by conducting NADRA Verisys along with record of confirmation of “original seen” of the valid ID document"
+  },
+  {
+   "kind": "process",
+   "group_label": "digital_banks_without_physical_presence",
+   "need": null,
+   "text": "Digital banks and EMIs without physical presence may conduct a recorded video KYC/interview plus NADRA Verisys, recording reasons for not meeting the biometric requirement.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "For digital banks and EMIs without physical presence, a recorded video KYC/interview of the customer may be conducted along with NADRA Verisys. The digital bank/EMI will also record the reasons for not meeting the BV requirement"
+  },
+  {
+   "kind": "process",
+   "group_label": "asaan_mobile_accounts",
+   "need": null,
+   "text": "Asaan Mobile Accounts opened via USSD are debit‑blocked until successful biometric verification or alternate verification in genuine cases is complied.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "For Asaan Mobile Accounts (AMA), account will be opened through USSD channel and will be debit-blocked until successful BV or alternate verification mechanism in genuine cases be complied"
+  },
+  {
+   "kind": "process",
+   "group_label": "non_resident_onboarding",
+   "need": null,
+   "text": "For digital onboarding of non‑resident individuals, legitimate ID documents are verified through appropriate means, including apostille verification where available.",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "For digital onboarding of non-resident individuals, applicable legitimate and valid IDdocuments shall be verified through appropriate and reliable means including, but not limited to, apostille verification, where applicable and available"
+  }
+ ]
+}

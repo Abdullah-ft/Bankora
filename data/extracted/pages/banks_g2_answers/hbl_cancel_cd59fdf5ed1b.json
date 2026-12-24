@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Cancellation or stop payment per instrument for FFT and FDD costs Rs.500. Plus Swift charges Rs.500 are added on top.",
+      "evidence": "FFT/FDD: Cancellation Charges/ Stop Payment per instrument: Rs.500/- Plus Drawee Bank Charges if any."
+    }
+  ]
+}

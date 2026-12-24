@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 600,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Stop payment of a cheque, TT or DD per instruction for PKR account.",
+      "evidence": "Stop payment charges of Cheque /TT/PO/DD: For PKR. A/c - Rs. 600/- (flat) per instruction"
+    },
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 10,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "Stop payment of a cheque, TT or DD per instruction for USD account. GBP 6 per instruction, EURO 7 per instruction, AED 35 per instruction, SAR 35 per instruction.",
+      "evidence": "Stop payment charges of Cheque /TT/PO/DD: For F.C A/c - US $ 10/- per instruction"
+    }
+  ]
+}

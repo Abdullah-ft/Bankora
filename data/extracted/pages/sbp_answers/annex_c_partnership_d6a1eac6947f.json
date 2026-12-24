@@ -1,0 +1,52 @@
+{
+ "rows": [
+  {
+   "kind": "document",
+   "group_label": "identity",
+   "need": "all",
+   "text": "Copy of the applicable valid identity document of all partners and authorized signatories",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Copy of the applicable valid identity document of all partners and authorized signatories"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Attested copy of ‘Partnership Deed’ duly signed by all partners of the firm",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Attested copy of ‘Partnership Deed’ duly signed by all partners of the firm"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Attested copy of Registration Certificate with Registrar of Firms",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Attested copy of Registration Certificate with Registrar of Firms"
+  },
+  {
+   "kind": "document",
+   "group_label": "business_papers",
+   "need": "all",
+   "text": "Authority letter, in original, signed by all partners for opening and operating the account",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Authority letter, in original, signed by all partners for opening and operating the account"
+  }
+ ]
+}

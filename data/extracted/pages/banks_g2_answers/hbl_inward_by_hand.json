@@ -1,0 +1,42 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [inward other remittance] FCY Commercial/ Home Remittances: Nil\nFEE [inward other remittance] Service charges on payment of all Inward Foreign Remittances (other than Home Remittances) to beneficiaries maintaining accounts with other Banks: Nil Note: Transaction charges will be updated as per SBP directives.\nFEE [remittance proceeds certificate] Issuance of Proceeds Realization Certificate, if transaction is older than one year: Rs.500/- Flat per certificate. Note: ePRC issued digitally by the customer are waived from these charges.",
+  "rows": [
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "For FCY commercial and home remittances.",
+      "evidence": "FCY Commercial/ Home Remittances: Nil"
+    },
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "For beneficiaries who have their account with another bank, not for home remittances.",
+      "evidence": "Service charges on payment of all Inward Foreign Remittances (other than Home Remittances) to beneficiaries maintaining accounts with other Banks: Nil Note: Transaction charges will be updated as per SBP directives."
+    },
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500.0,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only if the transaction is older than one year. An ePRC issued digitally by the customer is free.",
+      "evidence": "Issuance of Proceeds Realization Certificate, if transaction is older than one year: Rs.500/- Flat per certificate. Note: ePRC issued digitally by the customer are waived from these charges."
+    }
+  ]
+}

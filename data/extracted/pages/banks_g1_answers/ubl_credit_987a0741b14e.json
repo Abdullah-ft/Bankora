@@ -1,0 +1,49 @@
+{
+  "rows": [
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "foreign purchase (POS / online)",
+      "status": "charged",
+      "percent": 4.5,
+      "fixed_amount": null,
+      "min_amount": 100,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": "Foreign Transaction Charges apply on purchases made in foreign currency and/or where the merchant is residing outside the country or the settlement currency is other than local currency and processes the transaction in local currency.",
+      "evidence": "International / foreign transaction charges: Rs 100 or 4.5% of the transaction amount (whichever is higher)"
+    },
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "currency conversion / cross-border fee",
+      "status": "at_actual",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": null,
+      "evidence": "Cross border transaction fee will also be charged as per VISA rules."
+    },
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "cash advance abroad",
+      "status": "charged",
+      "percent": 3,
+      "fixed_amount": null,
+      "min_amount": 1200,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": "All the charges passed on by the acquiring bank, additionally applicable withholding tax on the sum of all the transactions in a day exceeding Rs.50,000/-",
+      "evidence": "Cash Advance Fee****: Rs.1,200 or 3% of the transaction amount (whichever is higher)"
+    }
+  ]
+}

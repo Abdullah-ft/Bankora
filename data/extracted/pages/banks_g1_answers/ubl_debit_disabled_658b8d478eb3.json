@@ -1,0 +1,19 @@
+{
+  "rows": [
+    {
+      "account_type": null,
+      "card_name": "All cards",
+      "condition_note": "The fee applies when the transaction channel is disabled.",
+      "currency": "PKR",
+      "evidence": "Charges for Declined Transactions: iii) E-commerce or International Transactions - Channel Disablement: Rs. 100/-",
+      "fixed_amount": 100,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": null,
+      "percent": null,
+      "service_name": "declined transaction abroad",
+      "status": "charged"
+    }
+  ]
+}

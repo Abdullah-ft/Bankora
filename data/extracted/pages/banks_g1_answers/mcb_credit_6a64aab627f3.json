@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "foreign purchase (POS / online)",
+      "status": "charged",
+      "percent": 4,
+      "fixed_amount": null,
+      "min_amount": 120,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": "Open market rate difference will be charged separately in the statement.",
+      "evidence": "Foreign Transaction Charges: Rs. 120/- or 4% whichever is higher"
+    },
+    {
+      "card_name": "All cards",
+      "account_type": null,
+      "service_name": "cash advance abroad",
+      "status": "charged",
+      "percent": 3,
+      "fixed_amount": null,
+      "min_amount": 1200,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "frequency": "per_transaction",
+      "condition_note": null,
+      "evidence": "Cash Advance Facility without installment Channels | ATM | MCB Live-Quick Cash: - Service Fee Markup on Cash Transactions: 3.67% per month (APR of 44%) calculated on daily unpaid balance from date of Transactions - Processing Fee: Rs. 1,200/- (per transaction) or 3% of the transaction amount (whichever is higher)"
+    }
+  ]
+}

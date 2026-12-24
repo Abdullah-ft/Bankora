@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": true,
+      "currency": "USD",
+      "condition_note": "Applies to transfers up to US$10,000 and only when the money is sent within 10 days of a cash deposit in the FCY account.",
+      "evidence": "Remittance from Foreign Currency Account within ten days of FCY deposit in cash: i) Upto US$ 10,000 (or equivalent currency): 0..25%"
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": 0.5,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "Applies to transfers of US$10,001 and above and only when the money is sent within 10 days of a cash deposit in the FCY account.",
+      "evidence": "Remittance from Foreign Currency Account within ten days of FCY deposit in cash: ii) US$ 10,001 (or equivalent currency) and above: 0.50%"
+    }
+  ]
+}

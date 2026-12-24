@@ -1,0 +1,1652 @@
+{
+  "MEEZAN": {
+    "meezan_outward": {
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 35,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "For the transfer, Rs. 750 SWIFT charges are added and the PDF gives one fee and does not say from which account (PKR or FCY).",
+          "evidence": "Foreign Telegraphic Transfer (FTT): US$ 35/- OR equivalent plus Rs.750/- SWIFT charges"
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 35,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "For the transfer, Rs. 750 SWIFT charges are added and the PDF gives one fee and does not say from which account (PKR or FCY).",
+          "evidence": "Foreign Telegraphic Transfer (FTT): US$ 35/- OR equivalent plus Rs.750/- SWIFT charges"
+        },
+        {
+          "service_name": "foreign demand draft issue",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 15,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "For the draft, the Rs. 750 SWIFT charges are already included.",
+          "evidence": "Foreign Demand Draft (FDD): US$ 15/- OR equivalent including Rs.750/- SWIFT charges"
+        }
+      ]
+    },
+    "meezan_swift": {
+      "rows": [
+        {
+          "service_name": "SWIFT charge",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 750,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "It is for foreign SWIFT messages.",
+          "evidence": "SWIFT charges Foreign: Rs. 750/-"
+        }
+      ]
+    },
+    "meezan_other_banks": {
+      "rows": [
+        {
+          "service_name": "other bank charges",
+          "status": "at_actual",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "for remittances received; the PDF does not say it for transfers sent.",
+          "evidence": "Correspondent Bank Charges on Inward Remittances: At Actual"
+        }
+      ]
+    },
+    "meezan_cancel": {
+      "rows": [
+        {
+          "service_name": "cancel or stop transfer or draft",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 10,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "Cancellation of a foreign demand draft. Rs. 750 SWIFT charges are added.",
+          "evidence": "Cancellation Charges of FDD: US$ 10/- OR equivalent Plus Rs.750/- SWIFT charges"
+        },
+        {
+          "service_name": "cancel or stop transfer or draft",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 10,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "Stop payment of a foreign demand draft. Rs. 750 SWIFT charges are added.",
+          "evidence": "Stop Payment Charges of FDD: US$ 10/- OR equivalent Plus Rs.750/- SWIFT charges"
+        }
+      ]
+    },
+    "meezan_certificate": {
+      "rows": [
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Certificate within one year. Free for home remittance customers.",
+          "evidence": "Issuance of Proceeds Realization Certificate (PRC) (Free for Home Remittance Customers): Within one year - FREE"
+        },
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Certificate over one year. Free for home remittance customers.",
+          "evidence": "Issuance of Proceeds Realization Certificate (PRC) (Free for Home Remittance Customers): Over the period one year – Rs.500/-"
+        },
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 700,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Duplicate certificate. Free for home remittance customers.",
+          "evidence": "Issuance of Proceeds Realization Certificate (PRC) (Free for Home Remittance Customers): Duplicate PRC – Rs.700/-"
+        }
+      ]
+    },
+    "meezan_premium": {
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for Meezan Premium Banking customers. The PDF does not say if the SWIFT charge is also free.",
+          "evidence": "Free Branch Banking Services: 1. Issuance of Foreign Telegraphic Transfer and Foreign Demand Drafts"
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for Meezan Premium Banking customers. The PDF does not say if the SWIFT charge is also free.",
+          "evidence": "Free Branch Banking Services: 1. Issuance of Foreign Telegraphic Transfer and Foreign Demand Drafts"
+        },
+        {
+          "service_name": "foreign demand draft issue",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for Meezan Premium Banking customers. The PDF does not say if the SWIFT charge is also free.",
+          "evidence": "Free Branch Banking Services: 1. Issuance of Foreign Telegraphic Transfer and Foreign Demand Drafts"
+        },
+        {
+          "service_name": "cancel or stop transfer or draft",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for Meezan Premium Banking customers. Applies to foreign demand drafts. The PDF does not say if the SWIFT charge is also free.",
+          "evidence": "Free Branch Banking Services: 2. Cancellation of Pay Orders, Demand Drafts and Foreign Demand Drafts"
+        }
+      ]
+    },
+    "meezan_roshan": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from PKR account; outward transfer fee, from FCY account] Outward Foreign Remittances: Free1\nFEE [inward other remittance] Inward Foreign Remittances: (a) Received via SWIFT: Free1\nFEE [inward home remittance] Inward Foreign Remittances: (b) Received via International Money Transfer Operations / Exchange Companies under “Free Send Model” in RDA- PKR account: SAR 20/- (Equivalent amount in PKR)\nNOTE 1 Correspondent banking charges will apply, in case if remittance is being sent through SWIFT",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the Meezan Roshan Digital Account. Correspondent banking charges will apply if the money is sent through SWIFT.",
+          "evidence": "Outward Foreign Remittances: Free1"
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the Meezan Roshan Digital Account. Correspondent banking charges will apply if the money is sent through SWIFT.",
+          "evidence": "Outward Foreign Remittances: Free1"
+        },
+        {
+          "service_name": "inward other remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the Meezan Roshan Digital Account. Correspondent banking charges will apply if the money is sent through SWIFT.",
+          "evidence": "Inward Foreign Remittances: (a) Received via SWIFT: Free1"
+        },
+        {
+          "service_name": "inward home remittance",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 20.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "SAR",
+          "condition_note": "Only for the Meezan Roshan Digital Account. For money sent through money transfer operators or exchange companies under the Free Send Model into the PKR account. The equivalent is taken in PKR.",
+          "evidence": "Inward Foreign Remittances: (b) Received via International Money Transfer Operations / Exchange Companies under “Free Send Model” in RDA- PKR account: SAR 20/- (Equivalent amount in PKR)"
+        }
+      ]
+    }
+  },
+  "MCB": {
+    "mcb_outward": {
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "charged",
+          "percent": 0.1,
+          "fixed_amount": null,
+          "min_amount": 5,
+          "max_amount": 100,
+          "is_up_to": true,
+          "currency": "USD",
+          "condition_note": "This row is for transfers from a PKR account under general permission or specific SBP approval. SWIFT charges are added.",
+          "evidence": "Upto 0.1% of value of transaction (Minimum US$ 5/- Maximum US$ 100/- or their equivalent)"
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": 0.1,
+          "fixed_amount": null,
+          "min_amount": 5,
+          "max_amount": 100,
+          "is_up_to": true,
+          "currency": "USD",
+          "condition_note": "This row is for transfers from a foreign currency account. SWIFT charges are added.",
+          "evidence": "Upto 0.1% of value of transaction (Minimum US$ 5/- Maximum US$ 100/- or their equivalent)"
+        }
+      ]
+    },
+    "mcb_our": {
+      "rows": [
+        {
+          "service_name": "all charges paid by sender (OUR)",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 40,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "It is added to the transfer fee when the charge code is OUR.",
+          "evidence": "Money transfer: In addition to above, if charge code is \"OUR\", $40 or their equivalent to be recovered from applicant."
+        }
+      ]
+    },
+    "mcb_outward_10_days": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from FCY account] (e) Remittance from Foreign Currency Account within ten days of FCY deposit in cash: i) Upto US$ 10,000 (or equivalent currency): 0..25%\nFEE [outward transfer fee, from FCY account] (e) Remittance from Foreign Currency Account within ten days of FCY deposit in cash: ii) US$ 10,001 (or equivalent currency) and above: 0.50%\nNOTE These charges will be applicable only in case of remittance is effected within 10 days of cash deposits",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "For amounts up to US$ 10,000. Applies only when the money is sent within 10 days of a cash deposit in the FCY account. The PDF does not say if this is on top of the normal fee.",
+          "evidence": "(e) Remittance from Foreign Currency Account within ten days of FCY deposit in cash: i) Upto US$ 10,000 (or equivalent currency): 0..25%"
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": 0.5,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "For amounts of US$ 10,001 and above. Applies only when the money is sent within 10 days of a cash deposit in the FCY account. The PDF does not say if this is on top of the normal fee.",
+          "evidence": "(e) Remittance from Foreign Currency Account within ten days of FCY deposit in cash: ii) US$ 10,001 (or equivalent currency) and above: 0.50%"
+        }
+      ]
+    },
+    "mcb_other_banks": {
+      "rows": [
+        {
+          "service_name": "other bank charges",
+          "status": "at_actual",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Charges of correspondent banks are added, if any.",
+          "evidence": "In Addition to above, the commission / correspondent bank charges will be at actual if any."
+        }
+      ]
+    },
+    "mcb_swift": {
+      "rows": [
+        {
+          "service_name": "SWIFT charge",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 1000,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": null,
+          "evidence": "Swift Charges: Rs. 1,000/- Flat"
+        }
+      ]
+    },
+    "mcb_cancel": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [cancel or stop transfer or draft] (a) Banker’s Cheque cancellation charges for i) Foreign Currency Account.: Rs. 500/- per item Applicable Swift / postage charges should not be charged from Pakistan Remittance Initiative (PRI) related foreign exchange arrangement as per SBP instructions. Applicable to previously issued instruments as well.\nFEE [cancel or stop transfer or draft] Banker’s Cheque cancellation charges: ii) Under general permission or specific approval of SBP.: Upto Rs. 350/-",
+      "rows": [
+        {
+          "service_name": "cancel or stop transfer or draft",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Cancellation of a foreign Banker's Cheque (draft) from a foreign currency account, per item. SWIFT / postage charges are added, but not for the Pakistan Remittance Initiative (PRI).",
+          "evidence": "(a) Banker’s Cheque cancellation charges for i) Foreign Currency Account.: Rs. 500/- per item Applicable Swift / postage charges should not be charged from Pakistan Remittance Initiative (PRI) related foreign exchange arrangement as per SBP instructions. Applicable to previously issued instruments as well."
+        },
+        {
+          "service_name": "cancel or stop transfer or draft",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 350.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": true,
+          "currency": "PKR",
+          "condition_note": "Cancellation of a foreign Banker's Cheque (draft) issued under general permission or specific approval of SBP.",
+          "evidence": "Banker’s Cheque cancellation charges: ii) Under general permission or specific approval of SBP.: Upto Rs. 350/-"
+        }
+      ]
+    },
+    "mcb_home": {
+      "rows": [
+        {
+          "service_name": "inward home remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "free for home remittances routed under the SBP Home Remittance Rebate Scheme.",
+          "evidence": "c) Home Remittances: No Charges recovered on Home Remittances routed under SBP Home Remittance Rebate Scheme."
+        }
+      ]
+    },
+    "mcb_inward": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [inward foreign draft] (a) Inward Foreign Draft, where payment made to beneficiary, after payment is received in our Nostro Accounts (other than Home Remittances).: 0.15% Minimum Charges Upto Rs. 400/-",
+      "rows": [
+        {
+          "service_name": "inward foreign draft",
+          "status": "charged",
+          "percent": 0.15,
+          "fixed_amount": null,
+          "min_amount": 400.0,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for a foreign draft received, not a home remittance. The minimum is up to Rs. 400.",
+          "evidence": "(a) Inward Foreign Draft, where payment made to beneficiary, after payment is received in our Nostro Accounts (other than Home Remittances).: 0.15% Minimum Charges Upto Rs. 400/-"
+        }
+      ]
+    },
+    "mcb_certificate": {
+      "rows": [
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "New certificate after 1 year.",
+          "evidence": "Issuance = Rs. 500/-"
+        },
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 1000,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Duplicate certificate of any age.",
+          "evidence": "Issuance = Rs. 1,000/-"
+        }
+      ]
+    },
+    "mcb_freelancer": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from FCY account] Outward Remittance: *Free\nNOTE a) In Addition to above, the commission / correspondent bank charges will be at actual if any. Service charges / recovery of courier / postage / fax / swift charges also be made according to prescribed tariff as mentioned in SoBC wherever applicable.\nNOTE b) *MCB Bank does not levy any processing charges on outward remittance transactions. However, correspondent bank/intermediary bank charges, if applicable, shall be recovered at actual.",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the MCB Freelancer Exporter Special Foreign Currency Account. SWIFT charges are added as per the normal tariff. Charges of correspondent or intermediary banks are recovered at actual.",
+          "evidence": "Outward Remittance: *Free"
+        }
+      ]
+    },
+    "mcb_roshan": {
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the MCB Roshan Digital Account. Correspondent bank charges are recovered at actual.",
+          "evidence": "Outward Foreign Remittance: *Free"
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the MCB Roshan Digital Account. Correspondent bank charges are recovered at actual.",
+          "evidence": "Outward Foreign Remittance: *Free"
+        }
+      ]
+    }
+  },
+  "UBL": {
+    "ubl_outward_fcy": {
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": 0.12,
+          "fixed_amount": null,
+          "min_amount": 6,
+          "max_amount": 30,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "For a current FCY account, commission is calculated per US$1,000 or part thereof. SWIFT message charges and foreign bank charges are added on top.",
+          "evidence": "Issuance of FDD / FTT: Current FCY Accounts: Commission @ 0.12% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$6/-, Max US$30/- or equivalent for other currencies."
+        },
+        {
+          "service_name": "foreign demand draft issue",
+          "status": "charged",
+          "percent": 0.12,
+          "fixed_amount": null,
+          "min_amount": 6,
+          "max_amount": 30,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "For a current FCY account, commission is calculated per US$1,000 or part thereof. SWIFT message charges and foreign bank charges are added on top.",
+          "evidence": "Issuance of FDD / FTT: Current FCY Accounts: Commission @ 0.12% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$6/-, Max US$30/- or equivalent for other currencies."
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 12,
+          "max_amount": 60,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "For a saving FCY account, commission is calculated per US$1,000 or part thereof. SWIFT message charges and foreign bank charges are added on top.",
+          "evidence": "Issuance of FDD / FTT: Saving FCY Accounts: Commission @ 0.25% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$12/-, Max US$60/- or equivalent for other currencies."
+        },
+        {
+          "service_name": "foreign demand draft issue",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 12,
+          "max_amount": 60,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "For a saving FCY account, commission is calculated per US$1,000 or part thereof. SWIFT message charges and foreign bank charges are added on top.",
+          "evidence": "Issuance of FDD / FTT: Saving FCY Accounts: Commission @ 0.25% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$12/-, Max US$60/- or equivalent for other currencies."
+        }
+      ]
+    },
+    "ubl_outward_15_days": {
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 200,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "this is on top of the normal commission, and only when foreign currency notes are surrendered or cash was deposited in the FCY account within the last 15 days.",
+          "evidence": "Remittance against surrender of Foreign Currency notes or cash deposited in Foreign Currency A/c within 15 days from the date of such deposit: Commission mentioned under (a)(i)above, plus service charges @ 0.25% to be recovered Min Rs.200/-"
+        },
+        {
+          "service_name": "foreign demand draft issue",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 200,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "this is on top of the normal commission, and only when foreign currency notes are surrendered or cash was deposited in the FCY account within the last 15 days.",
+          "evidence": "Remittance against surrender of Foreign Currency notes or cash deposited in Foreign Currency A/c within 15 days from the date of such deposit: Commission mentioned under (a)(i)above, plus service charges @ 0.25% to be recovered Min Rs.200/-"
+        }
+      ]
+    },
+    "ubl_outward_pkr_current_rate": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from PKR account; foreign demand draft issue] ii) Commission against issuance of FDDs / FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges (REFERS TO: i) Issuance of FDD / FTT: Current FCY Accounts: Commission @ 0.12% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$6/-, Max US$30/- or equivalent for other currencies.)",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "charged",
+          "percent": 0.12,
+          "fixed_amount": null,
+          "min_amount": 6.0,
+          "max_amount": 30.0,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "From a PKR account. The PDF only points to the FCY account commission, but there are two rates (FCY current and FCY saving account) and it does not say which one applies; this row is the current account rate. SWIFT charges are added.",
+          "evidence": "ii) Commission against issuance of FDDs / FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges"
+        },
+        {
+          "service_name": "foreign demand draft issue",
+          "status": "charged",
+          "percent": 0.12,
+          "fixed_amount": null,
+          "min_amount": 6.0,
+          "max_amount": 30.0,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "From a PKR account. The PDF only points to the FCY account commission, but there are two rates (FCY current and FCY saving account) and it does not say which one applies; this row is the current account rate. SWIFT charges are added.",
+          "evidence": "ii) Commission against issuance of FDDs / FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges"
+        }
+      ]
+    },
+    "ubl_outward_pkr_saving_rate": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from PKR account; foreign demand draft issue] ii) Commission against issuance of FDDs / FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges (REFERS TO: Issuance of FDD / FTT: Saving FCY Accounts: Commission @ 0.25% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$12/-, Max US$60/- or equivalent for other currencies.)",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 12.0,
+          "max_amount": 60.0,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "From a PKR account. The PDF only points to the FCY account commission, but there are two rates (FCY current and FCY saving account) and it does not say which one applies; this row is the saving account rate. SWIFT charges are added.",
+          "evidence": "ii) Commission against issuance of FDDs / FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges"
+        },
+        {
+          "service_name": "foreign demand draft issue",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 12.0,
+          "max_amount": 60.0,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "From a PKR account. The PDF only points to the FCY account commission, but there are two rates (FCY current and FCY saving account) and it does not say which one applies; this row is the saving account rate. SWIFT charges are added.",
+          "evidence": "ii) Commission against issuance of FDDs / FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges"
+        }
+      ]
+    },
+    "ubl_student": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, student] i) Students (for education purpose): Rs. 200/- plus foreign bank charges\nNOTE Whenever SWIFT message is sent, SWIFT/Communication charges will be recovered from customer.",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, student",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 200.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "For students, for education purpose. Foreign bank charges are added. SWIFT charges are taken whenever a SWIFT message is sent.",
+          "evidence": "i) Students (for education purpose): Rs. 200/- plus foreign bank charges"
+        }
+      ]
+    },
+    "ubl_swift": {
+      "rows": [
+        {
+          "service_name": "SWIFT charge",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 1000,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "It is the charge for short and other messages, taken whenever a SWIFT message is sent.",
+          "evidence": "b) Short Text/LC amendment & other messages: Rs.1,000/-flat"
+        }
+      ]
+    },
+    "ubl_other_banks": {
+      "rows": [
+        {
+          "service_name": "other bank charges",
+          "status": "at_actual",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "These are the charges of correspondent (foreign) banks.",
+          "evidence": "Correspondent Banking charges: At Actual"
+        }
+      ]
+    },
+    "ubl_cancel": {
+      "rows": [
+        {
+          "service_name": "cancel or stop transfer or draft",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "cancellation of a transfer (FTT) or draft (FDD), per item; SWIFT charges are added; for a draft, foreign bank charges are added too.",
+          "evidence": "Rs. 500/- per item plus SWIFT charges. Foreign bank charges also apply incase of FDD cancellation"
+        }
+      ]
+    },
+    "ubl_home": {
+      "rows": [
+        {
+          "service_name": "inward home remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": null,
+          "evidence": "Free from all associated charges"
+        }
+      ]
+    },
+    "ubl_inward": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [inward other remittance] b) Others: Free, if the proceeds are credited to an A/c with UBL.\nFEE [inward other remittance] b) Others: In other cases, flat charges @ Rs.500/- inclusive postage/courier charges.\nFEE [inward other remittance] c) Commission charges on payment of Inward Foreign Remittance/Swift Transfer received in Foreign Currency (Charges code SHA/BEN) and cover through our various Nostros.These charges are to be recovered only when TT buying rate is applied.: Free\nFEE [remittance proceeds certificate] 4) Issuance of proceeds certificate beyond one year: Rs.500/- (flat) per certificate",
+      "rows": [
+        {
+          "service_name": "inward other remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only if the money is credited to a UBL account.",
+          "evidence": "b) Others: Free, if the proceeds are credited to an A/c with UBL."
+        },
+        {
+          "service_name": "inward other remittance",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "In all other cases, when the money is not credited to a UBL account. Postage / courier charges are included.",
+          "evidence": "b) Others: In other cases, flat charges @ Rs.500/- inclusive postage/courier charges."
+        },
+        {
+          "service_name": "inward other remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Commission on a foreign SWIFT transfer received in foreign currency with charge code SHA or BEN.",
+          "evidence": "c) Commission charges on payment of Inward Foreign Remittance/Swift Transfer received in Foreign Currency (Charges code SHA/BEN) and cover through our various Nostros.These charges are to be recovered only when TT buying rate is applied.: Free"
+        },
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "For a certificate issued beyond one year.",
+          "evidence": "4) Issuance of proceeds certificate beyond one year: Rs.500/- (flat) per certificate"
+        }
+      ]
+    },
+    "ubl_freelancer": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [remittance proceeds certificate] E-PRC: Free Free",
+      "rows": [
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "e-PRC for the UBL Freelancer Account, free at any monthly average balance (below and above Rs. 500k).",
+          "evidence": "E-PRC: Free Free"
+        }
+      ]
+    },
+    "ubl_ameen_outward_fcy": {
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": 0.12,
+          "fixed_amount": null,
+          "min_amount": 6,
+          "max_amount": 30,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "The commission is per US$1,000 or part thereof; SWIFT message charges and foreign bank charges are added on top.",
+          "evidence": "Issuance of FTT: FCY Accounts: Commission @ 0.12% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$6/-, Max US$30/- or equivalent for other currencies. In addition, SWIFT message charges and foreign bank charges also apply."
+        }
+      ]
+    },
+    "ubl_ameen_outward_15_days": {
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 200,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "this is on top of the normal commission, and only when foreign currency notes are surrendered or cash was deposited in the FCY account within the last 15 days.",
+          "evidence": "Remittance against surrender of Foreign Currency notes or cash deposited in Foreign Currency A/c within 15 days from the date of such deposit: Commission mentioned under (a)(i)above, plus service charges @ 0.25% to be recovered Min Rs.200/-"
+        }
+      ]
+    },
+    "ubl_ameen_outward_pkr": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from PKR account] ii) Commission against issuance of FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges (REFERS TO: i) Issuance of FTT: FCY Accounts: Commission @ 0.12% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$6/-, Max US$30/- or equivalent for other currencies. In addition, SWIFT message charges and foreign bank charges also apply.)",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "charged",
+          "percent": 0.12,
+          "fixed_amount": null,
+          "min_amount": 6.0,
+          "max_amount": 30.0,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "The PDF points to the FCY account commission, which has only one rate (PDF page 88). SWIFT charges are added.",
+          "evidence": "ii) Commission against issuance of FTT from PKR Account (Not Applicable on Advance payment imports): Commission mentioned under (a) (i) above plus SWIFT charges"
+        }
+      ]
+    },
+    "ubl_ameen_student": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, student] i) Students (for education purpose): Rs. 200/- plus foreign bank charges\nNOTE Whenever SWIFT message is sent, SWIFT/Communication charges will be recovered from customer.",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, student",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 200.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "For students, for education purpose. Foreign bank charges are added. SWIFT charges are taken whenever a SWIFT message is sent.",
+          "evidence": "i) Students (for education purpose): Rs. 200/- plus foreign bank charges"
+        }
+      ]
+    },
+    "ubl_ameen_swift": {
+      "rows": [
+        {
+          "service_name": "SWIFT charge",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 1000,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "It is the charge for short and other messages, taken whenever a SWIFT message is sent.",
+          "evidence": "b) Short Text/LC amendment & other messages: Rs.1,000/-flat"
+        }
+      ]
+    },
+    "ubl_ameen_other_banks": {
+      "rows": [
+        {
+          "service_name": "other bank charges",
+          "status": "at_actual",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "These are the charges of correspondent (foreign) banks.",
+          "evidence": "Correspondent Banking charges: At Actual"
+        }
+      ]
+    },
+    "ubl_ameen_cancel": {
+      "rows": [
+        {
+          "service_name": "cancel or stop transfer or draft",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Cancellation of a transfer (FTT) per item. Plus SWIFT charges are added on top.",
+          "evidence": "Rs. 500/- per item plus SWIFT charges."
+        }
+      ]
+    },
+    "ubl_ameen_home": {
+      "rows": [
+        {
+          "service_name": "inward home remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": null,
+          "evidence": "a) Home Remittance: Free from all associated charges"
+        }
+      ]
+    },
+    "ubl_ameen_inward": {
+      "rows": [
+        {
+          "service_name": "inward other remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "This fee is for money credited to a UBL account.",
+          "evidence": "b) Others: Free, if the proceeds are credited to an A/c with UBL."
+        },
+        {
+          "service_name": "inward other remittance",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "This fee is for all other cases.",
+          "evidence": "b) Others: In other cases, flat charges @ Rs.500/- inclusive postage/courier charges."
+        },
+        {
+          "service_name": "inward other remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Commission on a foreign SWIFT transfer received in foreign currency.",
+          "evidence": "c) Commission charges on payment of Inward Foreign Remittance/Swift Transfer received in Foreign Currency (Charges our various Nostros.These charges are to be recovered only when TT buying rate is applied.: Free"
+        },
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Fee applies when the certificate is issued beyond one year.",
+          "evidence": "4) Issuance of proceeds certificate beyond one year: Rs.500/- (flat) per certificate"
+        }
+      ]
+    },
+    "ubl_ameen_freelancer": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [remittance proceeds certificate] E-PRC (Proceed Realization Certificate): Free*\nNOTE Note: Following free services shall be provided on maintaining Rs. 50,000/- or above YTD (year-to-date) average balance in Current/Saving account of UBL Ameen Freelancer Account Segment",
+      "rows": [
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "e-PRC for the UBL Ameen Freelancer Account. A year-to-date average balance of Rs. 50,000 or above in the account is needed.",
+          "evidence": "E-PRC (Proceed Realization Certificate): Free*"
+        }
+      ]
+    }
+  },
+  "ABL": {
+    "abl_outward_fcy": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from FCY account] (b) Remittance abroad through F.C. Account (FTT): a) Flat US$ 5/- per item upto value of US $ 1000 or its equivalent.\nFEE [outward transfer fee, from FCY account] Remittance abroad through F.C. Account (FTT): b) 0.25% per item for value of over US $ 1000 or its equivalent, Minimum US$ 10/-, Maximum US $ 100.\nFEE [outward transfer fee, from FCY account] Remittance abroad through F.C. Account (FTT): Plus Additional Charges @ 0.25%, Minimum US $ 5 (or equivalent currency) to be recovered where remittance is effected within 15 days of cash deposits.\nNOTE Plus applicable Dispatch / Communication Charges as per tariff in Section I.",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 5.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "For transfers up to US$ 1,000. SWIFT / communication charges are added.",
+          "evidence": "(b) Remittance abroad through F.C. Account (FTT): a) Flat US$ 5/- per item upto value of US $ 1000 or its equivalent."
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 10.0,
+          "max_amount": 100.0,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "For transfers over US$ 1,000. SWIFT / communication charges are added.",
+          "evidence": "Remittance abroad through F.C. Account (FTT): b) 0.25% per item for value of over US $ 1000 or its equivalent, Minimum US$ 10/-, Maximum US $ 100."
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 5.0,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "On top of the normal fee, only when the money is sent within 15 days of a cash deposit.",
+          "evidence": "Remittance abroad through F.C. Account (FTT): Plus Additional Charges @ 0.25%, Minimum US $ 5 (or equivalent currency) to be recovered where remittance is effected within 15 days of cash deposits."
+        }
+      ]
+    },
+    "abl_outward_pkr": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from PKR account] (ii) Other Remittances abroad: 0.10% per item. Minimum Rs. 500/-\nNOTE (Correspondent charges to be recovered by the correspondent while paying to beneficiary) Plus applicable Dispatch / Communication Charges as per tariff in Section I.\nNOTE Remittance abroad under specific approval of SBP: Rs. 1500/- flat",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "charged",
+          "percent": 0.1,
+          "fixed_amount": null,
+          "min_amount": 500.0,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "SWIFT / communication charges are added. The correspondent bank takes its charges when it pays the beneficiary. A remittance under specific approval of SBP costs Rs. 1,500 flat instead (PDF page 20).",
+          "evidence": "(ii) Other Remittances abroad: 0.10% per item. Minimum Rs. 500/-"
+        }
+      ]
+    },
+    "abl_student": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, student] (I) To Universities/Educational Institutions on behalf of students (for education purpose): Rs. 400/- Flat\nNOTE (Correspondent charges to be recovered by the correspondent while paying to beneficiary) Plus applicable Dispatch / Communication Charges as per tariff in Section I.",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, student",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 400.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "For payments to universities and educational institutions on behalf of students. SWIFT / communication charges are added. The correspondent bank takes its charges when it pays the beneficiary.",
+          "evidence": "(I) To Universities/Educational Institutions on behalf of students (for education purpose): Rs. 400/- Flat"
+        }
+      ]
+    },
+    "abl_our": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [all charges paid by sender (OUR)] a) if charges code is \"OUR\" for any foreign currency, US$40/- (flat) Eqv. in any currency to be recovered from the applicant and amount should be parked in respective Nostro account",
+      "rows": [
+        {
+          "service_name": "all charges paid by sender (OUR)",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 40.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "Added to the transfer fee when the charge code is OUR, for any foreign currency.",
+          "evidence": "a) if charges code is \"OUR\" for any foreign currency, US$40/- (flat) Eqv. in any currency to be recovered from the applicant and amount should be parked in respective Nostro account"
+        }
+      ]
+    },
+    "abl_swift": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [SWIFT charge] (c) All other SWIFT Messages: Rs. 700/- Per Message",
+      "rows": [
+        {
+          "service_name": "SWIFT charge",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 700.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "For all SWIFT messages other than LC and guarantee messages, per message.",
+          "evidence": "(c) All other SWIFT Messages: Rs. 700/- Per Message"
+        }
+      ]
+    },
+    "abl_other_banks": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [other bank charges] b) Charges of Correspondent Banks at Actual.\nNOTE (Correspondent charges to be recovered by the correspondent while paying to beneficiary)",
+      "rows": [
+        {
+          "service_name": "other bank charges",
+          "status": "at_actual",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "On transfers from a PKR account the correspondent bank takes its charges when it pays the beneficiary.",
+          "evidence": "b) Charges of Correspondent Banks at Actual."
+        }
+      ]
+    },
+    "abl_cancel": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [cancel or stop transfer or draft] (f) FTT Cancellation charges: Flat Rs.500/- Plus applicable Dispatch / Communication Charges as per tariff in Section I.\nFEE [cancel or stop transfer or draft] Stop Payment Instructions: US$ 10/- per instruction for FC Accounts (or equivalent in other Foreign currencies) and FC Cheques / Drafts",
+      "rows": [
+        {
+          "service_name": "cancel or stop transfer or draft",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Cancellation of a transfer (FTT). SWIFT / communication charges are added.",
+          "evidence": "(f) FTT Cancellation charges: Flat Rs.500/- Plus applicable Dispatch / Communication Charges as per tariff in Section I."
+        },
+        {
+          "service_name": "cancel or stop transfer or draft",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 10.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "USD",
+          "condition_note": "Stop payment instruction for FC accounts and FC cheques / drafts, per instruction.",
+          "evidence": "Stop Payment Instructions: US$ 10/- per instruction for FC Accounts (or equivalent in other Foreign currencies) and FC Cheques / Drafts"
+        }
+      ]
+    },
+    "abl_inward": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [inward other remittance] (a) Other than Home Remittance: No Charges, if the proceeds are credited to an account with any branch of our bank. Correspondent bank charges where applicable are to be deducted at actual. In other cases, DD/PO Charges as well as dispatch / communication charges (as applicable) would be recovered",
+      "rows": [
+        {
+          "service_name": "inward other remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Free only if the money is credited to an Allied Bank account. Correspondent bank charges are deducted at actual. In other cases DD/PO charges and communication charges are taken.",
+          "evidence": "(a) Other than Home Remittance: No Charges, if the proceeds are credited to an account with any branch of our bank. Correspondent bank charges where applicable are to be deducted at actual. In other cases, DD/PO Charges as well as dispatch / communication charges (as applicable) would be recovered"
+        }
+      ]
+    },
+    "abl_certificate": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [remittance proceeds certificate] Issuance of Proceeds Realization Certificate beyond one year: Rs.600/- (Flat)\nFEE [remittance proceeds certificate] Issuance of duplicate Proceeds Realization Certificate: Rs.300/- within one year.\nFEE [remittance proceeds certificate] Issuance of duplicate Proceeds Realization Certificate: Rs.600/- if beyond one year.",
+      "rows": [
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 600.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "New certificate, issued beyond one year.",
+          "evidence": "Issuance of Proceeds Realization Certificate beyond one year: Rs.600/- (Flat)"
+        },
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 300.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Duplicate certificate, within one year.",
+          "evidence": "Issuance of duplicate Proceeds Realization Certificate: Rs.300/- within one year."
+        },
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 600.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Duplicate certificate, beyond one year.",
+          "evidence": "Issuance of duplicate Proceeds Realization Certificate: Rs.600/- if beyond one year."
+        }
+      ]
+    },
+    "abl_roshan": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from PKR account; outward transfer fee, from FCY account] Outward Remittances: Free",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the Roshan Digital Account / Simplified-Low Income RDA.",
+          "evidence": "Outward Remittances: Free"
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the Roshan Digital Account / Simplified-Low Income RDA.",
+          "evidence": "Outward Remittances: Free"
+        }
+      ]
+    }
+  },
+  "HBL": {
+    "hbl_outward": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from PKR account; outward transfer fee, from FCY account] Issuance of FFT from FC A/C & against PKR: @ 0.25% Minimum Rs. 750/-\nFEE [foreign demand draft issue] Issuance of FDD from FC A/C & against PKR: @ 0.25% Minimum Rs. 1,000/-\nNOTE Note:- This commission will not be recovered where FC proceeds of Home Remittance are sent as settlement to the beneficiary’s bank.\nNOTE Plus Swift charges Rs. 500/-",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 750.0,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "SWIFT charges of Rs. 500 are added. This commission is not taken when foreign currency proceeds of home remittances are sent as settlement to the beneficiary's bank.",
+          "evidence": "Issuance of FFT from FC A/C & against PKR: @ 0.25% Minimum Rs. 750/-"
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 750.0,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "SWIFT charges of Rs. 500 are added. This commission is not taken when foreign currency proceeds of home remittances are sent as settlement to the beneficiary's bank.",
+          "evidence": "Issuance of FFT from FC A/C & against PKR: @ 0.25% Minimum Rs. 750/-"
+        },
+        {
+          "service_name": "foreign demand draft issue",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 1000.0,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "SWIFT charges of Rs. 500 are added. This commission is not taken when foreign currency proceeds of home remittances are sent as settlement to the beneficiary's bank.",
+          "evidence": "Issuance of FDD from FC A/C & against PKR: @ 0.25% Minimum Rs. 1,000/-"
+        }
+      ]
+    },
+    "hbl_swift": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [SWIFT charge] Issuance of FFT: Plus Swift charges Rs. 500/-\nNOTE (ii) Miscellaneous/ short/correspondance messages (MT-103, MT-202, MT-799, MT-999, MT-499 etc). Rs. 1,000/- Flat",
+      "rows": [
+        {
+          "service_name": "SWIFT charge",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Charge for transfers and drafts on PDF page 5. PDF page 26 lists MT-103 messages at Rs. 1,000, so the PDF does not agree with itself.",
+          "evidence": "Issuance of FFT: Plus Swift charges Rs. 500/-"
+        }
+      ]
+    },
+    "hbl_outward_14_days": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from FCY account; foreign demand draft issue] Remittances, Outward TT Through debit of accounts, Foreign Outward Drafts: Free if the deposit remains in the FC Account for 14 days, otherwise commission @ 0.25% (in FCY or Pak Rupees). Minimum Rs. 300/- Note: These Charges will be applicable only on the amount remitted/ withdrawn within 14 days from the FCN amount deposited in the FC Accounts.",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 300.0,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the amount sent within 14 days of depositing foreign currency notes in the FC account; free if the deposit stays 14 days. The PDF does not say if this is on top of the normal commission.",
+          "evidence": "Remittances, Outward TT Through debit of accounts, Foreign Outward Drafts: Free if the deposit remains in the FC Account for 14 days, otherwise commission @ 0.25% (in FCY or Pak Rupees). Minimum Rs. 300/- Note: These Charges will be applicable only on the amount remitted/ withdrawn within 14 days from the FCN amount deposited in the FC Accounts."
+        },
+        {
+          "service_name": "foreign demand draft issue",
+          "status": "charged",
+          "percent": 0.25,
+          "fixed_amount": null,
+          "min_amount": 300.0,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the amount sent within 14 days of depositing foreign currency notes in the FC account; free if the deposit stays 14 days. The PDF does not say if this is on top of the normal commission.",
+          "evidence": "Remittances, Outward TT Through debit of accounts, Foreign Outward Drafts: Free if the deposit remains in the FC Account for 14 days, otherwise commission @ 0.25% (in FCY or Pak Rupees). Minimum Rs. 300/- Note: These Charges will be applicable only on the amount remitted/ withdrawn within 14 days from the FCN amount deposited in the FC Accounts."
+        }
+      ]
+    },
+    "hbl_other_banks": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [other bank charges] Correspondents’ charges, if any, will be recovered: At actual",
+      "rows": [
+        {
+          "service_name": "other bank charges",
+          "status": "at_actual",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Charges of correspondent banks are recovered, if any.",
+          "evidence": "Correspondents’ charges, if any, will be recovered: At actual"
+        }
+      ]
+    },
+    "hbl_cancel": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [cancel or stop transfer or draft] FFT/FDD: Cancellation Charges/ Stop Payment per instrument: Rs.500/- Plus Drawee Bank Charges if any.\nNOTE Plus Swift charges Rs.500/-",
+      "rows": [
+        {
+          "service_name": "cancel or stop transfer or draft",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Per instrument, for the cancellation or stop payment of a transfer (FFT) or draft (FDD). Drawee bank charges are added, if any. SWIFT charges of Rs. 500 are added.",
+          "evidence": "FFT/FDD: Cancellation Charges/ Stop Payment per instrument: Rs.500/- Plus Drawee Bank Charges if any."
+        }
+      ]
+    },
+    "hbl_home": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [inward home remittance] Home Remittance: Nil",
+      "rows": [
+        {
+          "service_name": "inward home remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": null,
+          "evidence": "Home Remittance: Nil"
+        }
+      ]
+    },
+    "hbl_inward": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [inward other remittance] FCY Commercial/ Home Remittances: Nil\nFEE [inward other remittance] Service charges on payment of all Inward Foreign Remittances (other than Home Remittances) to beneficiaries maintaining accounts with other Banks: Nil Note: Transaction charges will be updated as per SBP directives.\nFEE [remittance proceeds certificate] Issuance of Proceeds Realization Certificate, if transaction is older than one year: Rs.500/- Flat per certificate. Note: ePRC issued digitally by the customer are waived from these charges.",
+      "rows": [
+        {
+          "service_name": "inward other remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "For FCY commercial and home remittances.",
+          "evidence": "FCY Commercial/ Home Remittances: Nil"
+        },
+        {
+          "service_name": "inward other remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "For beneficiaries who have their account with another bank, not for home remittances.",
+          "evidence": "Service charges on payment of all Inward Foreign Remittances (other than Home Remittances) to beneficiaries maintaining accounts with other Banks: Nil Note: Transaction charges will be updated as per SBP directives."
+        },
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "charged",
+          "percent": null,
+          "fixed_amount": 500.0,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only if the transaction is older than one year. An ePRC issued digitally by the customer is free.",
+          "evidence": "Issuance of Proceeds Realization Certificate, if transaction is older than one year: Rs.500/- Flat per certificate. Note: ePRC issued digitally by the customer are waived from these charges."
+        }
+      ]
+    },
+    "hbl_at_work": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from PKR account; outward transfer fee, from FCY account] - Commission Charges are to be waived for HBL @Work Account (Current, Saving & FCY) but SWIFT Charges will apply & should be deducted.\nFEE [foreign demand draft issue] - Free issuance of FDD for HBL @Work Account (Current, Saving & FCY)\nNOTE Note 5: Waivers and exemptions on HBL @Work accounts, as outlined in the SOBC, apply exclusively to salary‐active accounts.",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for salary-active HBL @Work accounts. SWIFT charges still apply.",
+          "evidence": "- Commission Charges are to be waived for HBL @Work Account (Current, Saving & FCY) but SWIFT Charges will apply & should be deducted."
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for salary-active HBL @Work accounts. SWIFT charges still apply.",
+          "evidence": "- Commission Charges are to be waived for HBL @Work Account (Current, Saving & FCY) but SWIFT Charges will apply & should be deducted."
+        },
+        {
+          "service_name": "foreign demand draft issue",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for salary-active HBL @Work accounts. The PDF does not say if SWIFT charges still apply.",
+          "evidence": "- Free issuance of FDD for HBL @Work Account (Current, Saving & FCY)"
+        }
+      ]
+    },
+    "hbl_prestige": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from PKR account; outward transfer fee, from FCY account] Outward Telegraphic Transfers***: Free\nFEE [foreign demand draft issue] Issuance of FCY Demand Draft: Free\nFEE [cancel or stop transfer or draft] Cancellation of FCY Demand Draft: Free\nFEE [inward other remittance] Inward Telegraphic Transfers***: Free\nFEE [remittance proceeds certificate] Issuance of Proceed Realization Certificate (PRC) – HBL: Free\nNOTE *** Excluding Intermediary Bank Charges where applicable.",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for HBL Prestige clients. Intermediary bank charges are not included in the free service.",
+          "evidence": "Outward Telegraphic Transfers***: Free"
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for HBL Prestige clients. Intermediary bank charges are not included in the free service.",
+          "evidence": "Outward Telegraphic Transfers***: Free"
+        },
+        {
+          "service_name": "foreign demand draft issue",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for HBL Prestige clients.",
+          "evidence": "Issuance of FCY Demand Draft: Free"
+        },
+        {
+          "service_name": "cancel or stop transfer or draft",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for HBL Prestige clients. For the cancellation of a foreign currency demand draft.",
+          "evidence": "Cancellation of FCY Demand Draft: Free"
+        },
+        {
+          "service_name": "inward other remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for HBL Prestige clients. Intermediary bank charges are not included in the free service.",
+          "evidence": "Inward Telegraphic Transfers***: Free"
+        },
+        {
+          "service_name": "remittance proceeds certificate",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for HBL Prestige clients.",
+          "evidence": "Issuance of Proceed Realization Certificate (PRC) – HBL: Free"
+        }
+      ]
+    },
+    "hbl_roshan": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from PKR account; outward transfer fee, from FCY account] Outward Remittance: Free\nFEE [inward home remittance] Remittance received in Non- Resident Rupee Value Account (NRVA) under 'Free Send Model' through International Money Transfer Operators/ Exchange Companies: Free",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the HBL Roshan Digital Account.",
+          "evidence": "Outward Remittance: Free"
+        },
+        {
+          "service_name": "outward transfer fee, from FCY account",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the HBL Roshan Digital Account.",
+          "evidence": "Outward Remittance: Free"
+        },
+        {
+          "service_name": "inward home remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "Only for the HBL Roshan Digital Account. For money received in a Non-Resident Rupee Value Account (NRVA) under the Free Send Model, through international money transfer operators or exchange companies.",
+          "evidence": "Remittance received in Non- Resident Rupee Value Account (NRVA) under 'Free Send Model' through International Money Transfer Operators/ Exchange Companies: Free"
+        }
+      ]
+    },
+    "hbl_nran": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from PKR account] Outward Remittance: Not Allowed",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "not_offered",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "This account cannot send money abroad.",
+          "evidence": "Outward Remittance: Not Allowed"
+        }
+      ]
+    },
+    "hbl_sohni_dharti": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [outward transfer fee, from PKR account] Outward Remittance: Not Allowed",
+      "rows": [
+        {
+          "service_name": "outward transfer fee, from PKR account",
+          "status": "not_offered",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "This account cannot send money abroad.",
+          "evidence": "Outward Remittance: Not Allowed"
+        }
+      ]
+    },
+    "hbl_konnect": {
+      "filled_by": "claude-opus-5-6",
+      "source": "FEE [inward home remittance] Receive International Remittance: NIL",
+      "rows": [
+        {
+          "service_name": "inward home remittance",
+          "status": "free",
+          "percent": null,
+          "fixed_amount": null,
+          "min_amount": null,
+          "max_amount": null,
+          "is_up_to": false,
+          "currency": "PKR",
+          "condition_note": "For the HBL Konnect wallet account.",
+          "evidence": "Receive International Remittance: NIL"
+        }
+      ]
+    }
+  }
+}

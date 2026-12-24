@@ -1,0 +1,52 @@
+{
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": 0.12,
+      "fixed_amount": null,
+      "min_amount": 6,
+      "max_amount": 30,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "For a current FCY account, commission is calculated per US$1,000 or part thereof. SWIFT message charges and foreign bank charges are added on top.",
+      "evidence": "Issuance of FDD / FTT: Current FCY Accounts: Commission @ 0.12% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$6/-, Max US$30/- or equivalent for other currencies."
+    },
+    {
+      "service_name": "foreign demand draft issue",
+      "status": "charged",
+      "percent": 0.12,
+      "fixed_amount": null,
+      "min_amount": 6,
+      "max_amount": 30,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "For a current FCY account, commission is calculated per US$1,000 or part thereof. SWIFT message charges and foreign bank charges are added on top.",
+      "evidence": "Issuance of FDD / FTT: Current FCY Accounts: Commission @ 0.12% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$6/-, Max US$30/- or equivalent for other currencies."
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 12,
+      "max_amount": 60,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "For a saving FCY account, commission is calculated per US$1,000 or part thereof. SWIFT message charges and foreign bank charges are added on top.",
+      "evidence": "Issuance of FDD / FTT: Saving FCY Accounts: Commission @ 0.25% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$12/-, Max US$60/- or equivalent for other currencies."
+    },
+    {
+      "service_name": "foreign demand draft issue",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 12,
+      "max_amount": 60,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "For a saving FCY account, commission is calculated per US$1,000 or part thereof. SWIFT message charges and foreign bank charges are added on top.",
+      "evidence": "Issuance of FDD / FTT: Saving FCY Accounts: Commission @ 0.25% per US$1,000/- or part thereof, equivalent for other currencies, Min. US$12/-, Max US$60/- or equivalent for other currencies."
+    }
+  ]
+}

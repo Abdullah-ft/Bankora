@@ -1,0 +1,30 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [outward transfer fee, from FCY account; foreign demand draft issue] Remittances, Outward TT Through debit of accounts, Foreign Outward Drafts: Free if the deposit remains in the FC Account for 14 days, otherwise commission @ 0.25% (in FCY or Pak Rupees). Minimum Rs. 300/- Note: These Charges will be applicable only on the amount remitted/ withdrawn within 14 days from the FCN amount deposited in the FC Accounts.",
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 300.0,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for the amount sent within 14 days of depositing foreign currency notes in the FC account; free if the deposit stays 14 days. The PDF does not say if this is on top of the normal commission.",
+      "evidence": "Remittances, Outward TT Through debit of accounts, Foreign Outward Drafts: Free if the deposit remains in the FC Account for 14 days, otherwise commission @ 0.25% (in FCY or Pak Rupees). Minimum Rs. 300/- Note: These Charges will be applicable only on the amount remitted/ withdrawn within 14 days from the FCN amount deposited in the FC Accounts."
+    },
+    {
+      "service_name": "foreign demand draft issue",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 300.0,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for the amount sent within 14 days of depositing foreign currency notes in the FC account; free if the deposit stays 14 days. The PDF does not say if this is on top of the normal commission.",
+      "evidence": "Remittances, Outward TT Through debit of accounts, Foreign Outward Drafts: Free if the deposit remains in the FC Account for 14 days, otherwise commission @ 0.25% (in FCY or Pak Rupees). Minimum Rs. 300/- Note: These Charges will be applicable only on the amount remitted/ withdrawn within 14 days from the FCN amount deposited in the FC Accounts."
+    }
+  ]
+}

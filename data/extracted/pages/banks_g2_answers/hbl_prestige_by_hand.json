@@ -1,0 +1,78 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [outward transfer fee, from PKR account; outward transfer fee, from FCY account] Outward Telegraphic Transfers***: Free\nFEE [foreign demand draft issue] Issuance of FCY Demand Draft: Free\nFEE [cancel or stop transfer or draft] Cancellation of FCY Demand Draft: Free\nFEE [inward other remittance] Inward Telegraphic Transfers***: Free\nFEE [remittance proceeds certificate] Issuance of Proceed Realization Certificate (PRC) – HBL: Free\nNOTE *** Excluding Intermediary Bank Charges where applicable.",
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for HBL Prestige clients. Intermediary bank charges are not included in the free service.",
+      "evidence": "Outward Telegraphic Transfers***: Free"
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for HBL Prestige clients. Intermediary bank charges are not included in the free service.",
+      "evidence": "Outward Telegraphic Transfers***: Free"
+    },
+    {
+      "service_name": "foreign demand draft issue",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for HBL Prestige clients.",
+      "evidence": "Issuance of FCY Demand Draft: Free"
+    },
+    {
+      "service_name": "cancel or stop transfer or draft",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for HBL Prestige clients. For the cancellation of a foreign currency demand draft.",
+      "evidence": "Cancellation of FCY Demand Draft: Free"
+    },
+    {
+      "service_name": "inward other remittance",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for HBL Prestige clients. Intermediary bank charges are not included in the free service.",
+      "evidence": "Inward Telegraphic Transfers***: Free"
+    },
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for HBL Prestige clients.",
+      "evidence": "Issuance of Proceed Realization Certificate (PRC) – HBL: Free"
+    }
+  ]
+}

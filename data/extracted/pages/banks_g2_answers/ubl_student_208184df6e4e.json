@@ -1,0 +1,16 @@
+{
+  "rows": [
+    {
+      "service_name": "outward transfer fee, student",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 200,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Students are charged for education purpose. Foreign bank charges are added. SWIFT charges are taken whenever a SWIFT message is sent.",
+      "evidence": "Rs. 200/- plus foreign bank charges"
+    }
+  ]
+}

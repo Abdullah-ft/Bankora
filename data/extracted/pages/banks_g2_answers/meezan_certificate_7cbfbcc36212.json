@@ -1,0 +1,40 @@
+{
+  "rows": [
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Within one year.",
+      "evidence": "Issuance of Proceeds Realization Certificate (PRC) (Free for Home Remittance Customers): Within one year - FREE"
+    },
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Over one year. Free for home remittance customers.",
+      "evidence": "Issuance of Proceeds Realization Certificate (PRC) (Free for Home Remittance Customers): Over the period one year – Rs.500/-"
+    },
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 700,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Duplicate certificate. Free for home remittance customers.",
+      "evidence": "Issuance of Proceeds Realization Certificate (PRC) (Free for Home Remittance Customers): Duplicate PRC – Rs.700/-"
+    }
+  ]
+}

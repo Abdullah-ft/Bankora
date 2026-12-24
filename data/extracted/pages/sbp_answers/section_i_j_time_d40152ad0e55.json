@@ -1,0 +1,28 @@
+{
+ "rows": [
+  {
+   "kind": "process",
+   "group_label": "turn_around_time",
+   "need": null,
+   "text": "Decision to accept or decline an individual customer's account/wallet opening request shall be completed within two working days from receipt of complete documents.",
+   "amount": 2.0,
+   "currency": null,
+   "period": "day",
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "the maximum Turn-Around Time (TAT) for a decision to accept or decline an account/wallet opening request by: - an individual customer shall be two (2) working days from the day of receipt of complete account/wallet opening documents"
+  },
+  {
+   "kind": "process",
+   "group_label": "turn_around_time",
+   "need": null,
+   "text": "Decision to accept or decline an entity customer's account/wallet opening request shall be completed within five working days from receipt of complete documents.",
+   "amount": 5.0,
+   "currency": null,
+   "period": "day",
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "the maximum Turn-Around Time (TAT) for a decision to accept or decline an account/wallet opening request by: - an entity customer shall be five (5) working days from the day of receipt of complete account/wallet opening documents"
+  }
+ ]
+}

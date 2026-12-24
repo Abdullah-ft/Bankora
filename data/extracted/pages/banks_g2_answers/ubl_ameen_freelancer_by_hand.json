@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [remittance proceeds certificate] E-PRC (Proceed Realization Certificate): Free*\nNOTE Note: Following free services shall be provided on maintaining Rs. 50,000/- or above YTD (year-to-date) average balance in Current/Saving account of UBL Ameen Freelancer Account Segment",
+  "rows": [
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "e-PRC for the UBL Ameen Freelancer Account. A year-to-date average balance of Rs. 50,000 or above in the account is needed.",
+      "evidence": "E-PRC (Proceed Realization Certificate): Free*"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from PKR account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for salary‑active HBL @Work accounts. SWIFT charges still apply.",
+      "evidence": "Commission Charges are to be waived for HBL @Work Account (Current, Saving & FCY) but SWIFT Charges will apply & should be deducted."
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for salary‑active HBL @Work accounts. SWIFT charges still apply.",
+      "evidence": "Commission Charges are to be waived for HBL @Work Account (Current, Saving & FCY) but SWIFT Charges will apply & should be deducted."
+    },
+    {
+      "service_name": "foreign demand draft issue",
+      "status": "free",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Only for salary‑active HBL @Work accounts.",
+      "evidence": "Free issuance of FDD for HBL @Work Account (Current, Saving & FCY)"
+    }
+  ]
+}

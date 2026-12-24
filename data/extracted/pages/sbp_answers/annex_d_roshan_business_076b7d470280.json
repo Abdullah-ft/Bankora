@@ -1,0 +1,40 @@
+{
+ "rows": [
+  {
+   "kind": "eligibility",
+   "group_label": "account_opening_eligibility",
+   "need": null,
+   "text": "Eligible persons for FCBVA as defined under para 8B(i) of Chapter 6 of the FE Manual and eligible persons for NRBVA as defined under para 8A(I) of chapter 8 of the FE Manual",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Eligible persons for FCBVA as defined under para 8B(i) of Chapter 6 of the FE Manual - Eligible persons for NRBVA as defined under para 8A(I) of chapter 8 of the FE Manual"
+  },
+  {
+   "kind": "process",
+   "group_label": "permission",
+   "need": null,
+   "text": "Banks must seek prior permission from SBP to offer these accounts",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Banks to seek prior permission from SBP to offer these accounts"
+  },
+  {
+   "kind": "limit",
+   "group_label": "account_limits",
+   "need": null,
+   "text": "Limits are specified by the banks as per their risk appetite",
+   "amount": null,
+   "currency": null,
+   "period": null,
+   "limit_on": null,
+   "exception_note": null,
+   "evidence": "Limits to be specified by the banks as per their risk appetite (if required)"
+  }
+ ]
+}

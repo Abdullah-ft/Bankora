@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "account_type": null,
+      "card_name": "HBL CreditCard",
+      "condition_note": null,
+      "currency": "PKR",
+      "evidence": "Foreign Transaction Charges: HBL CreditCard: 4% of transaction amount",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": null,
+      "percent": 4,
+      "service_name": "foreign purchase (POS / online)",
+      "status": "charged"
+    },
+    {
+      "account_type": null,
+      "card_name": "HBL CreditCard",
+      "condition_note": null,
+      "currency": "PKR",
+      "evidence": "Cash Advance Issuance Fee: HBL CreditCard: Rs. 1,200/- or 3% of withdrawn amount, whichever is higher",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": 1200,
+      "percent": 3,
+      "service_name": "cash advance abroad",
+      "status": "charged"
+    },
+    {
+      "account_type": null,
+      "card_name": "HBL FuelSaver",
+      "condition_note": null,
+      "currency": "PKR",
+      "evidence": "Foreign Transaction Charges: HBL FuelSaver: 4% of transaction amount",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": null,
+      "percent": 4,
+      "service_name": "foreign purchase (POS / online)",
+      "status": "charged"
+    },
+    {
+      "account_type": null,
+      "card_name": "HBL FuelSaver",
+      "condition_note": null,
+      "currency": "PKR",
+      "evidence": "Cash Advance Issuance Fee: HBL FuelSaver: Rs. 1,200/- or 3% of withdrawn amount, whichever is higher",
+      "fixed_amount": null,
+      "frequency": "per_transaction",
+      "is_up_to": false,
+      "max_amount": null,
+      "min_amount": 1200,
+      "percent": 3,
+      "service_name": "cash advance abroad",
+      "status": "charged"
+    }
+  ]
+}

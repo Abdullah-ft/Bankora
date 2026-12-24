@@ -1,0 +1,40 @@
+{
+  "rows": [
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 5,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": true,
+      "currency": "USD",
+      "condition_note": "Applies to transfers up to US$1000; communication charges are added on top.",
+      "evidence": "Flat US$ 5/- per item upto value of US $ 1000 or its equivalent."
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 10,
+      "max_amount": 100,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "Applies to transfers with value over US$1000.",
+      "evidence": "0.25% per item for value of over US $ 1000 or its equivalent, Minimum US$ 10/-, Maximum US $ 100."
+    },
+    {
+      "service_name": "outward transfer fee, from FCY account",
+      "status": "charged",
+      "percent": 0.25,
+      "fixed_amount": null,
+      "min_amount": 5,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "USD",
+      "condition_note": "On top of the normal fee when money is sent within 15 days of a cash deposit.",
+      "evidence": "Plus Additional Charges @ 0.25%, Minimum US $ 5 (or equivalent currency) to be recovered where remittance is effected within 15 days of cash deposits."
+    }
+  ]
+}

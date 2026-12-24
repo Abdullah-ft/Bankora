@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 500,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "New certificate after 1 year.",
+      "evidence": "Issuance = Rs. 500/-"
+    },
+    {
+      "service_name": "remittance proceeds certificate",
+      "status": "charged",
+      "percent": null,
+      "fixed_amount": 1000,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "Duplicate certificate of any age.",
+      "evidence": "Issuance = Rs. 1,000/-"
+    }
+  ]
+}
