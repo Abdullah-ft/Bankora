@@ -339,17 +339,28 @@ URDU_WORDS = {"the PDF does not say if tax is included": "PDF mein nahi likha ke
               "not given in the PDF. This does not mean it is free": "PDF mein nahi di gayi. Iska matlab yeh nahi ke yeh free hai"}
 
 
-def _fee_line(f, language):
-    """One fee in full. The condition stays in the words of the list."""
-    who = "; ".join(filter(None, [", ".join(f.get("cards", [])), f.get("kind", "").capitalize(), f.get("account"), f.get("banking")]))
-    text = (f"{who}: " if who else "") + ", ".join(filter(None, [f["fee"], f.get("charged"), f.get("tax")]))
-    if language == "ur":
+def _in_language(text, language):
+    if text and language == "ur":
         text = re.sub(r"tax is extra in (.+), not in (.+)$", lambda m: f"tax {m[1]} mein alag hai, {m[2]} mein nahi".replace(" and ", " aur "), text)
         for english, urdu in URDU_WORDS.items():
             text = re.sub(re.escape(english), urdu, text, flags=re.I)
-    text += f". {f['condition'].rstrip('.')}" if f.get("condition") else ""
-    text += f" (PDF page {f['pdf_page']})" if f.get("pdf_page") else ""
-    return f"- {text}" + (f". {f['note']}" if f.get("note") else "")
+    return text
+
+
+def fee_row(f, language):
+    """One fee in full, as the cells of a table. The condition stays in the words of the list."""
+    who = "; ".join(filter(None, [", ".join(f.get("cards", [])), f.get("kind", "").capitalize(), f.get("account"), f.get("banking")]))
+    return {"who": _in_language(who, language) or None, "fee": _in_language(f["fee"], language), "charged": _in_language(f.get("charged"), language),
+            "tax": _in_language(f.get("tax"), language), "condition": f.get("condition"), "pdf_page": f.get("pdf_page"), "note": f.get("note")}
+
+
+def _fee_line(f, language):
+    """The same as one line of text"""
+    row = fee_row(f, language)
+    text = (f"{row['who']}: " if row["who"] else "") + ", ".join(filter(None, [row["fee"], row["charged"], row["tax"]]))
+    text += f". {row['condition'].rstrip('.')}" if row["condition"] else ""
+    text += f" (PDF page {row['pdf_page']})" if row["pdf_page"] else ""
+    return f"- {text}" + (f". {row['note']}" if row["note"] else "")
 
 
 def names_event(event, view, question):
@@ -382,6 +393,34 @@ def fees_text(views, language):
         if v.get("not_named"):
             notes.append(v["fees"][0]["service"])
     return "\n".join(out + ([say(language, "other fee", names="; ".join(notes))] if notes else []))
+
+
+def fee_tables(views, language):
+    """The same fees as fees_text, as tables: one for each service"""
+    return [{"bank": v["bank"], "service": v["fees"][0]["service"] if v.get("fees") else None, "message": v.get("message"),
+             "rows": [fee_row(f, language) for f in v.get("fees", [])], "other_accounts": v.get("other_accounts_with_their_own_fee", []),
+             "not_named": bool(v.get("not_named"))} for v in views]
+
+
+def cost_table(view, language):
+    """The parts of one cost, as a table. None if there is no total."""
+    if not view.get("parts"):
+        return None
+    return {"bank": view["bank"], "card": view["card"], "purchase": view["purchase"], "region": view["region"], "tax_status": view["tax_status"],
+            "rows": [{"part": p["part"], "rate": _in_language(str(p["rate"]), language), "amount": p.get("amount"), "pdf_pages": p.get("pdf_pages") or []} for p in view["parts"]],
+            "total": view["total_extra_cost_on_top_of_the_price"], "is_maximum": bool(view.get("total_is_a_maximum"))}
+
+
+def cases_table(cases):
+    """The same cases as cases_text, as a table. The names of the taxes can differ from case to case."""
+    rows = []
+    for places, result in cases:
+        fee, on_fee, advance = result["parts"][:3]
+        rows.append({"places": list(places), "tax_status": result["filer"].replace("_", "-"), "bank_fee": _money(fee["amount"]), "tax": on_fee["part"].removesuffix(" on the bank fee"),
+                     "tax_rate": on_fee["rate"], "tax_amount": _money(on_fee["amount"]), "advance": advance["part"].removesuffix(" on the payment"), "advance_rate": advance["rate"],
+                     "advance_amount": _money(advance["amount"]), "total": _money(result["total"])})
+    fee, first = cases[0][1]["parts"][0], cost_view(cases[0][1])
+    return {"bank": first["bank"], "card": first["card"], "purchase": first["purchase"], "fee_rate": fee["rate"], "pdf_pages": fee["pdf_pages"], "rows": rows}
 
 
 def cases_text(cases, unknown, language):
@@ -559,8 +598,8 @@ def documents(used, views, language):
     return "\n".join(out)
 
 
-def sources(used, views, language):
-    """The sentences that the answer is based on, copied from the chunks. A line of a list comes with the line above the list."""
+def source_list(used, views):
+    """[{document, pdf_page, text}]: the sentences that the answer is based on, copied from the chunks. A line of a list comes with the line above the list."""
     out = []
     for t in [t for v in views for t in v.get("texts", [])]:
         lines, wanted = list(t["sentences"].items()), set()
@@ -576,7 +615,12 @@ def sources(used, views, language):
             for n in sorted(wanted):
                 parts += ("" if last is None else " " if n == last + 1 else " [...] ") + lines[n][1]
                 last = n
-            out.append(f"- {t['document']}, PDF page {_page(t)}: \"{parts}\"")
+            out.append({"document": t["document"], "pdf_page": _page(t), "text": parts})
+    return out
+
+
+def sources(used, views, language):
+    out = [f"- {s['document']}, PDF page {s['pdf_page']}: \"{s['text']}\"" for s in source_list(used, views)]
     return "\n".join([say(language, "copied"), *out]) if out else ""
 
 

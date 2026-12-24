@@ -127,7 +127,9 @@ class State(TypedDict, total=False):
     pending: dict | None   # the question we wait for: {"what", "text"}
     views: list        # short tool results
     texts: list        # fixed sentences (not found, not covered, unknown bank)
+    cases: list        # the cost for each case, as tables, if the province or the tax status is not known
     reply: str
+    sections: list     # the reply in its parts, for the website: {"kind", "text", ...}. The texts together are the reply
     log: list          # which model did what, and why an answer was not used
 
 
@@ -417,7 +419,7 @@ def understand(state):
     if turn["route"] == "out_of_scope" and not goes_on:
         known = dict(state.get("known") or {})
 
-    new = {"known": known, "language": turn["language"], "pending": None, "views": [], "texts": [], "log": log, "reply": "",
+    new = {"known": known, "language": turn["language"], "pending": None, "views": [], "texts": [], "cases": [], "log": log, "reply": "", "sections": [],
            "rewrite": turn["rewrite"] or message, "formal": turn.get("formal") or (state.get("formal") if goes_on else None) or "", "several": banks if len(banks) > 1 else [], "foreign": foreign,
            "question": f"{before}\n{message}" if goes_on else message,
            "shown": f"{state['shown']}\n{message}" if goes_on and pending else message}
@@ -654,7 +656,7 @@ def cost(state):
         if set(unknown) <= {"region", "filer or non-filer"} and set(unknown) & set(state["dont_know"]):
             cases = _cases(known, unknown)
             if cases:
-                return {"texts": [answers.cases_text(cases, unknown, language)]}
+                return {"texts": [answers.cases_text(cases, unknown, language)], "cases": [answers.cases_table(cases)]}
         question = None if first["what"] in state["dont_know"] or what in state["dont_know"] else _question(state, what, options, before, key)
         if question:
             question["pending"]["other"] = say(language, "other card") in options
@@ -749,14 +751,23 @@ for the reply to a complaint is not a time limit for a refund, so match is "othe
 LANGUAGES = {"en": "English", "ur": "Roman Urdu (Urdu in Latin letters; simple words, English banking words are fine). No Urdu script, no Hindi words"}
 
 
+def _reply(sections):
+    """The reply is the texts of its sections, so that the two can not differ"""
+    sections = [s for s in sections if s["text"]]
+    return {"reply": "\n".join(s["text"] for s in sections), "sections": sections}
+
+
 def answer(state):
-    language, views, texts, log = state["language"], state.get("views") or [], state.get("texts") or [], list(state["log"])
+    """Sections: "note" (a fixed text, with cases), "fees" (tables), "answer" (the cost and the rules, with costs), "sources" (quotes), "pages", "valid" (lists)"""
+    language, views, log = state["language"], state.get("views") or [], list(state["log"])
+    sections = [{"kind": "note", "text": "\n".join(filter(None, state.get("texts") or [])), "cases": state.get("cases") or []}]
+    valid = {"kind": "valid", "text": answers.last_line(views, language), "lists": list({v["list"]["source"]: v["list"] for v in views if v.get("list")}.values())}
     fees = [view for view in views if view["tool"] == "fee_lookup"]
     if fees:
-        texts = [*texts, answers.fees_text(fees, language)]
+        sections.append({"kind": "fees", "text": answers.fees_text(fees, language), "tables": answers.fee_tables(fees, language)})
     rest = answers.with_ids([view for view in views if view["tool"] != "fee_lookup"])
     if not rest:
-        return {"reply": "\n".join(filter(None, [*texts, answers.last_line(views, language)]))}
+        return _reply([*sections, valid])
     used_tools = {view["tool"] for view in rest}
     prompt = ANSWER.format(language=LANGUAGES[language]) + "".join(
         part for tool, part in (("cost_calculator", COST_PART), ("regs_search", RULES_PART)) if tool in used_tools)
@@ -769,16 +780,19 @@ def answer(state):
     if text:
         if parts and not wrong:  # the tool results that replace a wrong answer have the rates already
             text = "\n".join(filter(None, [text, answers.rates_line(rest, language)]))
-        texts += [text, answers.sources(used, rest, language), answers.pages_line(text, rest, language) if parts and not wrong else ""]
-    return {"reply": "\n".join(filter(None, [*texts, answers.last_line(views, language)])), "log": log}
+        costs = [t for v in rest if v["tool"] == "cost_calculator" and (t := answers.cost_table(v, language))]
+        sections += [{"kind": "answer", "text": text, "costs": costs},
+                     {"kind": "sources", "text": answers.sources(used, rest, language), "quotes": answers.source_list(used, rest)},
+                     {"kind": "pages", "text": answers.pages_line(text, rest, language) if parts and not wrong else ""}]
+    return {**_reply([*sections, valid]), "log": log}
 
 
 def ask(state):
-    return {"reply": state["pending"]["text"]}
+    return _reply([{"kind": "question", "text": state["pending"]["text"]}])
 
 
 def refuse(state):
-    return {"reply": say(state["language"], state["not_covered"] or "out of scope")}
+    return _reply([{"kind": "note", "text": say(state["language"], state["not_covered"] or "out of scope")}])
 
 
 # ---------- the graph ----------
