@@ -9,12 +9,6 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/chat");
 });
 
-test("the site opens with the chat", async ({ page }) => {
-  await page.goto("/");
-  await expect(page).toHaveURL("/chat");
-  await expect(page.getByRole("textbox")).toBeVisible();
-});
-
 test("a question, then a follow-up with a fee table", async ({ page, context }) => {
   await send(page, "What is the annual fee of a debit card?");
   await expect(page.getByText("Which bank: HBL, UBL, MCB, Allied or Meezan?")).toBeVisible();
@@ -111,10 +105,37 @@ test("Enter sends, Shift+Enter begins a line, empty is not sent", async ({ page 
   await expect(page.getByRole("blockquote")).toBeVisible();
 });
 
-test("the page speaks the language of the answer", async ({ page }) => {
+test("the switch sets the language of the page, the question that of the answer", async ({ page }) => {
   await send(page, "urdu");
+  await expect(page.locator("article")).toHaveAttribute("lang", "ur-Latn");
+  await expect(page.getByRole("button", { name: "New chat" })).toBeVisible();
+  await page.getByRole("button", { name: "Roman Urdu" }).click();
   await expect(page.getByRole("button", { name: "Nayi chat" })).toBeVisible();
-  await expect(page.getByText("Apni branch se confirm karein.")).toBeVisible();
+  await expect(page.getByText("Apni branch se confirm karein")).toBeVisible();
+  await send(page, "locker");
+  await expect(page.getByRole("columnheader", { name: "Condition" })).toBeVisible();
+});
+
+test("an example in the empty chat is asked with one click", async ({ page }) => {
+  await page.getByRole("button", { name: "Can a bank refuse my account?" }).click();
+  await expect(page.getByText("You asked")).toBeVisible();
+  await expect(page.getByRole("blockquote")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Can a bank refuse my account?" })).toHaveCount(0);
+});
+
+test("on a phone each fee is a card with all its values", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await send(page, "locker");
+  const rows = page.getByRole("table").getByRole("row");
+  await expect(rows).toHaveCount(3);
+  for (const value of ["Normal locker (not digital)", "PKR 6,000", "yearly", "tax is extra", "Or the actual cost if that is higher.", "5"]) {
+    await expect(rows.nth(1).getByText(value, { exact: true })).toBeVisible();
+  }
+  const [first, second] = [(await rows.nth(1).boundingBox())!, (await rows.nth(2).boundingBox())!];
+  expect(second.y).toBeGreaterThan(first.y + first.height);
+  expect(first.width).toBeLessThanOrEqual(360);
+  const label = rows.nth(1).getByRole("cell").filter({ hasText: "tax is extra" });
+  expect(await label.evaluate((cell) => getComputedStyle(cell, "::before").content)).toContain("Tax");
 });
 
 test("the text of an answer is never read as HTML", async ({ page }) => {
@@ -138,10 +159,13 @@ test("on a phone the page does not scroll sideways, and the notes stay in view",
     await expect(page.getByText("Looking it up...")).toBeHidden();
   }
   await expect(page.getByRole("table")).toHaveCount(3);
+  await send(page, "locker");
+  await expect(page.getByRole("table")).toHaveCount(4);
+  await expect(page.getByText("You asked").last()).toBeInViewport({ ratio: 1 }); // a long answer is read from its beginning
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   expect(await page.locator("main").evaluate((main) => main.scrollWidth - main.clientWidth)).toBeLessThanOrEqual(0);
-  await expect(page.getByText("Fees valid 1 Jan - 30 Jun 2027.").last()).toBeInViewport();
-  await expect(page.getByText("Confirm with your branch.")).toBeInViewport();
+  await expect(page.getByText("Fees valid 1 Jan - 30 Jun 2027", { exact: true })).toBeInViewport();
+  await expect(page.getByText("Confirm with your branch", { exact: true })).toBeInViewport();
   await expect(page.getByRole("button", { name: "Send" })).toBeInViewport();
   await page.screenshot({ path: "test-results/phone.png" });
   await page.setViewportSize({ width: 1100, height: 900 });

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { takeQuestion } from "./examples";
 import { both } from "./text";
-import type { Answer, ChatMessage, Failure, Language } from "./types";
+import type { Answer, ChatMessage, Failure } from "./types";
 
 const STORE = "bankora-messages"; // the messages stay when the page is loaded again, until the tab is closed
 
@@ -37,7 +38,12 @@ export function useChat() {
   const ready = useRef(false);
 
   useEffect(() => {
-    if (ready.current) sessionStorage.setItem(STORE, JSON.stringify(messages));
+    if (!ready.current) return;
+    try {
+      sessionStorage.setItem(STORE, JSON.stringify(messages));
+    } catch {
+      // storage is full or switched off: the chat goes on without it
+    }
   }, [messages]);
 
   useEffect(() => {
@@ -62,8 +68,12 @@ export function useChat() {
     setLoading(false);
   }
 
-  // The page speaks the language of the last answer
-  const last = messages.findLast((m) => m.from === "bankora");
-  const language: Language = last ? last.answer.language : "en";
-  return { messages, loading, language, send, startNew };
+  // A question that was clicked on the home page. If an answer is still on its way, it waits for that.
+  useEffect(() => {
+    const question = loading ? null : takeQuestion();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the server does not know what is stored in the browser
+    if (question) void send(question);
+  }, [loading]);
+
+  return { messages, loading, send, startNew };
 }

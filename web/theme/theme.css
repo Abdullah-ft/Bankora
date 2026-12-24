@@ -2,44 +2,59 @@
    Colors come in pairs: "primary" is the area, "primary-foreground" the text on it.
    --radius sets how round all corners are. The fonts are in fonts.ts. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --radius: 0.625rem;
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #0c1220;
+  --card: #ffffff;
+  --card-foreground: #0c1220;
+  --popover: #ffffff;
+  --popover-foreground: #0c1220;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #e6f4f2;
+  --secondary-foreground: #0b5a54;
+  --muted: #f3f7f7;
+  --muted-foreground: #52606d;
+  /* "accent" is the name that shadcn/ui gives to the area under the mouse. The orange of the logo is "highlight". */
+  --accent: #e6f4f2;
+  --accent-foreground: #0b5a54;
+  --destructive: #b42318;
+  --border: #dce5e6;
+  --input: #c5d2d4;
+  --ring: #0f766e;
+  --radius: 0.5rem;
+
+  /* Orange: small marks only, never text, buttons or the notice bar */
+  --highlight: #ff9800;
+  /* The bar "Fees valid ...": blue, so that nobody takes it for a highlight */
+  --notice: #e8eef9;
+  --notice-foreground: #243b63;
+  /* The torn receipt of the home page, the same in light and dark like the logo */
+  --receipt: #0f766e;
+  --receipt-foreground: #ffffff;
+  --receipt-line: #2dd4bf;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  color-scheme: dark;
+  --background: #0c1220;
+  --foreground: #e8edf4;
+  --card: #131b2c;
+  --card-foreground: #e8edf4;
+  --popover: #131b2c;
+  --popover-foreground: #e8edf4;
+  --primary: #2dd4bf;
+  --primary-foreground: #0c1220;
+  --secondary: #12302f;
+  --secondary-foreground: #8ce9dc;
+  --muted: #1a2437;
+  --muted-foreground: #9dabbe;
+  --accent: #1a2a3a;
+  --accent-foreground: #8ce9dc;
+  --destructive: #ff9a8f;
+  --border: #263247;
+  --input: #3a4860;
+  --ring: #2dd4bf;
+  --notice: #1b2946;
+  --notice-foreground: #bcd0f2;
 }

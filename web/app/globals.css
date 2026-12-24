@@ -10,6 +10,12 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body);
     --font-heading: var(--font-title);
+  --color-highlight: var(--highlight);
+  --color-notice: var(--notice);
+  --color-notice-foreground: var(--notice-foreground);
+  --color-receipt: var(--receipt);
+  --color-receipt-foreground: var(--receipt-foreground);
+  --color-receipt-line: var(--receipt-line);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -44,5 +50,21 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* The torn lower edge of a receipt, as in the logo */
+@utility torn {
+  --tooth: 1.5rem;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+}
+
+/* The page in Roman Urdu waits for its texts (lib/restore.ts). Without scripts it appears after one second. */
+html[data-wait] body {
+  animation: appear 0s 1s both;
+}
+@keyframes appear {
+  from {
+    visibility: hidden;
   }
 }

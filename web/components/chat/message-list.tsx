@@ -2,32 +2,40 @@
 
 import { useEffect, useRef } from "react";
 import { AnswerView } from "@/components/answer/answer-view";
+import { Examples } from "@/components/examples";
 import { text } from "@/lib/text";
 import type { ChatMessage, Language } from "@/lib/types";
 import { Loading } from "./loading";
 import { Notice } from "./notice";
 import { VisitorMessage } from "./visitor-message";
 
-type Props = { messages: ChatMessage[]; loading: boolean; language: Language };
+type Props = { messages: ChatMessage[]; loading: boolean; language: Language; onAsk: (question: string) => void };
 
-export function MessageList({ messages, loading, language }: Props) {
-  const end = useRef<HTMLDivElement>(null);
+export function MessageList({ messages, loading, language, onAsk }: Props) {
+  const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    // The last question goes to the top, with its answer below it: a long answer is read from its beginning
+    list.current?.querySelector(":scope > [data-question]:nth-last-child(1 of [data-question])")?.scrollIntoView({ block: "start" });
   }, [messages, loading]);
 
   return (
-    <main className="min-h-0 flex-1 overflow-y-auto p-3">
-      <div className="flex flex-col gap-4" role="log" aria-live="polite" aria-busy={loading}>
-        {!messages.length && <p className="text-muted-foreground">{text("welcome", language)}</p>}
-        {messages.map((message, n) => {
-          if (message.from === "visitor") return <VisitorMessage key={n}>{message.text}</VisitorMessage>;
-          if (message.from === "error") return <Notice key={n} bad>{message.message[language]}</Notice>;
-          return <AnswerView key={n} answer={message.answer} />;
-        })}
-        {loading && <Loading language={language} />}
+    <main className="min-h-0 flex-1 overflow-y-auto border-t">
+      <div className="mx-auto w-full max-w-4xl px-3 py-4 sm:px-6">
+        {!messages.length && (
+          <div className="flex flex-col gap-6">
+            <p className="max-w-prose text-muted-foreground">{text("welcome", language)}</p>
+            <Examples disabled={loading} onAsk={onAsk} />
+          </div>
+        )}
+        <div ref={list} className="flex flex-col gap-3" role="log" aria-live="polite" aria-busy={loading}>
+          {messages.map((message, n) => {
+            if (message.from === "visitor") return <VisitorMessage key={n} language={language}>{message.text}</VisitorMessage>;
+            if (message.from === "error") return <Notice key={n} bad>{message.message[language]}</Notice>;
+            return <AnswerView key={n} answer={message.answer} />;
+          })}
+          {loading && <Loading language={language} />}
+        </div>
       </div>
-      <div ref={end} />
     </main>
   );
 }

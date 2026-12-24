@@ -19,7 +19,7 @@ export function ChatInput({ language, disabled, onSend }: { language: Language; 
 
   return (
     <form
-      className="flex items-end gap-2 border-t p-3"
+      className="mx-auto flex w-full max-w-4xl items-end gap-2 px-3 pt-2 pb-3 sm:px-6 sm:pb-5"
       onSubmit={(event) => {
         event.preventDefault();
         send();
@@ -28,7 +28,7 @@ export function ChatInput({ language, disabled, onSend }: { language: Language; 
       <Textarea
         aria-label={text("placeholder", language)}
         placeholder={text("placeholder", language)}
-        className="max-h-40 min-h-10 text-base"
+        className="max-h-40 min-h-11 resize-none bg-card py-2.5 text-base md:text-base"
         rows={1}
         maxLength={MAX_LENGTH}
         value={value}
@@ -41,7 +41,7 @@ export function ChatInput({ language, disabled, onSend }: { language: Language; 
           }
         }}
       />
-      <Button type="submit" className="h-10" disabled={disabled || !value.trim()}>
+      <Button type="submit" className="h-11 px-4 text-base" disabled={disabled || !value.trim()}>
         {text("send", language)}
       </Button>
     </form>

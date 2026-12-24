@@ -7,7 +7,10 @@ import { SectionView } from "./section-view";
 export function AnswerView({ answer }: { answer: Answer }) {
   const { language } = answer;
   return (
-    <article className="flex flex-col gap-3 rounded-lg border bg-card p-3 text-card-foreground">
+    <article
+      lang={language === "ur" ? "ur-Latn" : "en"}
+      className="@container flex flex-col gap-4 rounded-lg border bg-card p-4 text-card-foreground"
+    >
       {answer.expired && <Notice>{text("expired", language)}</Notice>}
       {answer.notice && <Notice>{answer.notice[language]}</Notice>}
       {answer.sections.map((section, n) => (
