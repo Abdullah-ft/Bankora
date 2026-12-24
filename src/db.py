@@ -1,5 +1,7 @@
 """Connection to the Supabase database, for search.py and the tools. Rows come back as dicts."""
 import os
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 import psycopg
@@ -8,6 +10,7 @@ from psycopg.rows import dict_row
 
 ROOT = Path(__file__).resolve().parents[1]
 _conn = None
+_kept = ContextVar("kept", default=None)
 
 
 def connect(**options):
@@ -36,5 +39,25 @@ def run(work):
                 raise RuntimeError("The database did not answer") from None
 
 
+@contextmanager
+def remember():
+    """Inside this block the same question to the database is asked only once. For one message of a customer: comparing five banks repeats many."""
+    token = _kept.set({})
+    try:
+        yield
+    finally:
+        _kept.reset(token)
+
+
+def once(key, work):
+    """work(), or what it gave before in this remember() block. The caller must not change the result."""
+    kept = _kept.get()
+    if kept is None:
+        return work()
+    if key not in kept:
+        kept[key] = work()
+    return kept[key]
+
+
 def ask(sql, values=None):
-    return run(lambda conn: conn.execute(sql, values).fetchall())
+    return once((sql, repr(values)), lambda: run(lambda conn: conn.execute(sql, values).fetchall()))

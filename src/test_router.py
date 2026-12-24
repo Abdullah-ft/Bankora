@@ -2,7 +2,7 @@
 
     python src/test_router.py                # all
     python src/test_router.py offline        # no LLM: number check, fallbacks, questions (fake models)
-    python src/test_router.py offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures) or 5 (their causes)
+    python src/test_router.py offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures), 5 (their causes) or 6 (questions of real users)
     python src/test_router.py live 1 3       # part 1 of 3 of the cases with the real models
     python src/test_router.py live 1 3 --show    # also prints the answers
     python src/test_router.py live --cases 4,24  # only these cases
@@ -19,6 +19,7 @@ import time
 from collections import Counter
 
 import answers
+import compare
 import llm
 import router
 from db import ROOT
@@ -35,11 +36,13 @@ ABL_LATE = ["- 10% of the yearly locker rent, tax is extra. Normal locker: 10% o
 # The tax of a cheque book at HBL depends on the region (PDF page 18)
 HBL_LEAF = "PKR 40, per leaf, tax is extra in Sindh, Punjab, Balochistan and KPK, not in Islamabad, AJK and Gilgit-Baltistan. A Conventional Current Account pays nothing with a " \
            "monthly average balance of PKR 50,000 or above (PDF page 18)"
+ONE_CALL = ["!one bank at a time", "!which bank do you", "!kaunse bank"]  # said by the old program; the number of LLM calls is checked in test_users
 RAW = ["!Here is the data from my tools", "!Yeh mere tools ka data hai"]  # the fallback; it must never carry texts that were only found
 # (name, [(message, expected route, [parts of the reply])]). "ask:..." = the reply must be this question.
 CASES = [
     ("fee, English", [("What does HBL charge for a cheque book?", "fee", ["HBL, cheque book:\n- " + HBL_LEAF])]),
-    ("fee, one detail at a time", [("What is the annual fee of a debit card?", "fee", ["ask:bank"]), ("Meezan", "fee", ["ask:card", "!debit card or a credit card"]),
+    ("fee, one detail at a time", [("What is the annual fee of a debit card?", "fee", ["Bank | card annual fee", "HBL: ", "UBL: ", "MCB: ", "Allied Bank: ", "PayPak: PKR 2,500", "PDF page 14", *ONE_CALL]),
+                                   ("Meezan", "fee", ["Visa Classic Card (debit): PKR 3,500", "PayPak (debit): PKR 2,500", "PDF page 14", "!?"]),
                                    ("Visa Classic", "fee", ["3,500|3500", "14"])]),
     ("fee, Roman Urdu", [("Meezan bank ke ATM se dusre bank ke ATM par paise nikalne ki fee kitni hai?", "fee", ["Meezan", "Source"])]),
     ("fee, Roman Urdu 2", [("MCB mein online dusre bank ko paise bhejne ki kya fee lagti hai?", "fee", MCB_IBFT)]),
@@ -49,15 +52,15 @@ CASES = [
     ("fee, remittance", [("Is there a fee at HBL for receiving a home remittance from Saudi Arabia?", "fee", ["HBL"])]),
     ("cost, all given", [("I will buy shoes for 30,000 rupees on Amazon with my HBL debit card. I live in Karachi and I am a filer. What is the total extra cost?",
                           "cost", ["PKR 1,530", "Rates: bank fee 4% (PDF page 21, 30); sales tax on services on the bank fee 15%; advance tax 236Y on the payment 0.5%.", "not published", "does not apply to a PayPak-only card", "!other HBL cards", "!Prestige"])]),
-    ("cost, follow-ups", [("How much extra will I pay for a 30000 rupee purchase in London with an MCB debit card?", "cost", ["ask:region"]),
-                          ("Lahore", "cost", ["ask:filer or non-filer"]), ("filer", "cost", ["MCB", "Rates: bank fee 4.4%, minimum PKR 120 (PDF page 24); sales tax on services on the bank fee 16%; advance tax 236Y on the payment 0.5%.", "PKR 1,320", "PKR 211.20", "PKR 150", "PKR 1,681.20", "24", "not published|publish nahi", "Source"]),
+    ("cost, follow-ups", [("How much extra will I pay for a 30000 rupee purchase in London with an MCB debit card?", "cost", ["= PKR 1,668", "= PKR 1,818", "= PKR 1,681.20", "= PKR 1,831.20", "PDF page 24", "!?"]),
+                          ("Lahore", "cost", ["= PKR 1,681.20", "= PKR 1,831.20", "!1,668", "!1,818", "!?"]), ("filer", "cost", ["MCB", "Rates: bank fee 4.4%, minimum PKR 120 (PDF page 24); sales tax on services on the bank fee 16%; advance tax 236Y on the payment 0.5%.", "PKR 1,320", "PKR 211.20", "PKR 150", "PKR 1,681.20", "24", "not published|publish nahi", "Source"]),
                           ("and if I am a non-filer?", "cost", ["MCB", "Rates: bank fee 4.4%, minimum PKR 120 (PDF page 24); sales tax on services on the bank fee 16%; advance tax 236Y on the payment 1%.", "PKR 1,320", "PKR 211.20", "PKR 300", "PKR 1,831.20", "24", "!1,681.20", "Source"])]),
     ("cost, Roman Urdu", [("Mere paas Meezan ka debit card hai, 50 hazar ki khareedari bahar ki website se karni hai, kul kitna kharcha hoga? Sindh, filer", "cost",
                            ["PKR 2,550", "Rates: bank fee 4% (PDF page 14); sales tax on services on the bank fee 15%; advance tax 236Y on the payment 0.5%."])]),
     ("cost, PayPak-only", [("HBL PayPak card se 20000 ki cheez Amazon se loon to total kitna lagega? Punjab, filer", "cost", ["Nil", "PDF page 21", "confirm", "!Total extra"])]),
-    ("cost, dollars", [("I want to pay 100 dollars on Netflix with my UBL conventional Visa debit card. Sindh, filer. Total?", "cost", ["ask:card"]),
+    ("cost, dollars", [("I want to pay 100 dollars on Netflix with my UBL conventional Visa debit card. Sindh, filer. Total?", "cost", ["ask:amount in other money", "4.5%", "PDF page 40"]),
                        ("normal card", "cost", ["ask:amount in other money"]), ("28000", "cost", ["UBL", "PKR 1,589", "bank fee 4.5%, minimum PKR 175 (PDF page 40", "sales tax on services on the bank fee 15%; advance tax 236Y on the payment 0.5%.", "Source"])]),
-    ("cost, does not know", [("Total cost of a foreign purchase of 10000 with an Allied debit card?", "cost", ["ask:region"]),
+    ("cost, does not know", [("Total cost of a foreign purchase of 10000 with an Allied debit card?", "cost", ["= PKR 567.50", "= PKR 617.50", "= PKR 572", "= PKR 622", "PDF page 12", "!?"]),
                              ("I don't know", "cost", ["4.5%", "PDF page 12", "filer: bank fee PKR 450 ", "(15%) PKR 67.50", "(16%) PKR 72", "(0.5%) PKR 50 = PKR 567.50", "(1%) PKR 100 = PKR 617.50",
                                                       "= PKR 572", "= PKR 622", "changes the tax on the bank fee", "changes the advance tax"])]),
     ("rules, SBP", [("According to SBP, can a bank open an account without a visit to the branch?", "rules", ["page|PDF"])]),
@@ -66,7 +69,7 @@ CASES = [
     ("both", [("What is the HBL fee for stopping a cheque, and what are the rules for it?", "both",
                ["stop payment of a cheque:\n- PKR 1,000, per instruction, tax is extra. Rupee account", "- USD 15, per instruction, tax is extra. Foreign currency account",
                 "PDF page 18", "per instruction per account", "!could not find", "!banker's cheque", *RAW])]),
-    ("both 2", [("What does Allied charge for a locker per year, and what happens if I pay late or lose the key?", "both", ["ask:current or saving account"]),
+    ("both 2", [("What does Allied charge for a locker per year, and what happens if I pay late or lose the key?", "both", ["Small locker, current account", "Small locker, saving account", "PKR 9,000, yearly", *ABL_LATE, *ABL_BREAK]),
                 ("saving", "both", ["PKR 9,000, yearly", "PKR 11,000, yearly", "PKR 14,500, yearly", "PKR 18,000, yearly", "PKR 30,000, yearly", "PKR 35,000, yearly", "PKR 40,000, yearly",
                                     "Normal locker (not digital): PKR 9,000", "Normal locker (not digital): PKR 18,000", "!Normal locker (not digital): PKR 30,000",
                                     *ABL_LATE, *ABL_BREAK, *RAW, "~" + NOTE + ": locker breaking charge", "!case: locker annual", "!case: late"])]),
@@ -78,9 +81,9 @@ CASES = [
     ("not covered, account benefits", [("What are the benefits of the HBL Freedom account?", None, ["not covered yet"])]),
     ("not covered, credit card", [("MCB credit card ka markup kitna hai?", None, ["abhi shamil nahi"])]),
     ("remembers the bank", [("HBL pay order fee?", "fee", ["HBL"]), ("And what does closing the account cost?", "fee", ["HBL"])]),
-    ("changes the bank", [("Allied ki SMS alerts ki fee kya hai?", "fee", ["ask:current or saving account"]), ("saving", "fee", ["Allied", "425"]),
+    ("changes the bank", [("Allied ki SMS alerts ki fee kya hai?", "fee", ["PKR 250, monthly", "PKR 425, monthly", "PDF page 16"]), ("saving", "fee", ["Allied", "425", "!PKR 250"]),
                            ("aur Meezan mein?", "fee", ["Meezan", "250"])]),
-    ("two banks", [("Which is cheaper for a pay order, HBL or UBL?", "fee", ["ask:bank"])]),
+    ("two banks", [("Which is cheaper for a pay order, HBL or UBL?", "fee", ["Free: UBL", "HBL: PKR 750, per item", "UBL: free, per item", "PDF page 7", "PDF page 9, 62", *ONE_CALL])]),
 ]
 # Written after the program was finished, to see how it does with questions that it was not corrected on
 # SBP framework PDF page 9: "3. In case of decline of account/wallet opening request, specific reason will be communicated to the customer in writing."
@@ -90,13 +93,14 @@ NEW = [
                  ["locker annual fee:\n- PKR 8,000, yearly, tax is extra. Small locker, option 1. A security deposit is also taken (PDF page 15)",
                   "- PKR 16,000, one time, tax is extra. Small locker, option 1: security deposit next to the annual fee",
                   "- PKR 80,000, one time, tax is extra. Small locker, option 2: no annual fee, only an initial rent of Rs. 1", "!Medium", "!Large", "!PKR 10,000", "!PKR 12,000"])]),
-    ("new fee, Roman Urdu", [("Allied bank mein cheque bounce ho jaye to kitna charge lagta hai?", "fee", ["ask:current or saving account"]),
-                             ("current", "fee", ["PKR 1,000, per cheque, tax alag hai. Current account", "USD 5, per cheque", "PKR 650, per cheque", "USD 6, per cheque",
+    ("new fee, Roman Urdu", [("Allied bank mein cheque bounce ho jaye to kitna charge lagta hai?", "fee", ["PKR 1,000, per cheque", "PKR 1,300, per cheque", "PDF page 14"]),
+                             ("current", "fee", ["PKR 1,000, per cheque, tax alag hai. Current account", "USD 5, per cheque", "PKR 650, per cheque", "USD 6, per cheque", "!PKR 1,300",
                                                  "cheque return, at the cash counter:\n- free, per cheque (PDF page 14)"])]),
     ("new fee, account", [("I have an HBL Freedom account. What do I pay for a cheque book?", "fee", ["HBL Freedom Account: free, per leaf", HBL_LEAF, "!does not say"])]),
     ("new cost", [("Agar main 15,000 ka software foreign website se MCB debit card par loon, non-filer hoon, Quetta mein rehta hoon, total extra kitna?", "cost", ["MCB", "Rates: bank fee 4.4%, kam az kam PKR 120 (PDF page 24); sales tax on services on the bank fee 15%; advance tax 236Y on the payment 1%.", "PKR 660", "PKR 99", "PKR 150", "PKR 909", "24", "Source"])]),
-    ("new cost, follow-ups", [("I paid 80k at a shop in Istanbul with my card. What will it cost me in total?", "cost", ["ask:bank"]), ("Allied", "cost", ["?"]),
-                              ("debit card", "cost", ["ask:region"]), ("Peshawar", "cost", ["ask:filer or non-filer"]), ("non filer", "cost", ["Allied", "Rates: bank fee 4.5%, minimum PKR 100 (PDF page 12); sales tax on services on the bank fee 15%; advance tax 236Y on the payment 1%.", "PKR 3,600", "PKR 540", "PKR 800", "PKR 4,940", "12", "Source"])]),
+    ("new cost, follow-ups", [("I paid 80k at a shop in Istanbul with my card. What will it cost me in total?", "cost", ["HBL: PKR 3,200 = 4%", "Allied Bank, debit card: PKR 3,600 = 4.5%", "UBL, credit card, Ameen: not found in PDF", "PKR 4,540", *ONE_CALL]),
+                              ("Allied", "cost", ["= PKR 4,540", "= PKR 4,080", "up to 4%", "are a maximum", "!?"]), ("debit card", "cost", ["= PKR 4,540", "= PKR 4,940", "= PKR 4,576", "= PKR 4,976", "!4,080"]),
+                              ("Peshawar", "cost", ["= PKR 4,540", "= PKR 4,940", "!4,576", "!?"]), ("non filer", "cost", ["Allied", "Rates: bank fee 4.5%, minimum PKR 100 (PDF page 12); sales tax on services on the bank fee 15%; advance tax 236Y on the payment 1%.", "PKR 3,600", "PKR 540", "PKR 800", "PKR 4,940", "12", "Source"])]),
     ("new rules", [("How long does a bank have to open my account after I give all documents?", "rules",
                     ["accept or decline", "Source text, copied", "!to open your account within", "!opened within"])]),
     ("documents for a child", [("What documents are needed to open an account for my child?", "rules",
@@ -111,9 +115,38 @@ NEW = [
     ("transfer, side not said", [("MCB app se paise bhejne ki fee kitni hai?", "fee", ["ask:where"]), ("Pakistan ke andar, dusre bank mein", "fee", MCB_IBFT)]),
     ("transfer, other country", [("What does HBL charge to send money from my rupee account to my brother in Dubai?", "fee", ["outward transfer fee, from PKR account:\n- 0.25%, minimum PKR 750, per transaction, tax is extra",
                                    "SWIFT charge:\n- PKR 500, per transaction, no tax", "PDF page 5", "!IBFT", "!Raast", "!not offered"])]),
-    ("cost, not sure about filer", [("Total extra cost of a 10,000 rupee purchase on Amazon with an Allied debit card? I live in Lahore", "cost", ["ask:filer or non-filer"]),
+    ("cost, not sure about filer", [("Total extra cost of a 10,000 rupee purchase on Amazon with an Allied debit card? I live in Lahore", "cost", ["= PKR 572", "= PKR 622", "!567.50", "!?"]),
                                     ("mujhe nahi pata", "cost", ["4.5%, minimum PKR 100 (PDF page 12)", "(0.5%) PKR 50", "(1%) PKR 100", "filer: bank fee PKR 450 ", "(16%) PKR 72", "= PKR 572", "= PKR 622", "!567.50", "!province changes"])]),
     ("new out of scope", [("Mujhe biryani ki recipe do", "out_of_scope", ["Main sirf"])]),
+]
+
+# Questions of real users that failed on the terminal. A cell of a table is written "Bank: cell" (see _flat). Each amount and page was read in the PDFs.
+CARDS_MEEZAN = ["9 debit cards", "Visa Classic Card: PKR 3,500 | PKR 3,500 | 14", "Visa Gold Card: PKR 4,500 | PKR 4,500 | 14", "Visa Platinum Card: PKR 12,000 | PKR 12,000 | 14", "Mastercard Titanium Card: PKR 5,000 | PKR 5,000 | 14",
+                "FCY Debit Card: US$15 | US$15 | 14", "PayPak: PKR 2,500 | PKR 2,500 | 14", "PKR 50,000. Only issued with", "PKR 30,000. Only issued with", "Source: Meezan", *ONE_CALL]
+CARDS_HBL = ["10 debit card", "PayPak Chip: PKR 2,200 | 20", "Visa Chip: PKR 3,250 | 20", "MasterCard Standard: PKR 3,250 | 20", "MasterCard Gold: PKR 3,800 | 20", "UnionPay & PayPak Co-Badge: PKR 3,000 | 20",
+             "UnionPay Chip: PKR 2,700 | 20", "UnionPay Chip Gold: PKR 3,500 | 20", "Visa Chip USD: US$15 | 20", "MasterCard Titanium: PKR 3,000 | 20", "MasterCard World: PKR 22,000 | 20", "Issuance fee: ", "Source: HBL", *ONE_CALL]
+CHEQUE_BOOKS = ["Free: UBL", "Meezan Bank (Current account)", "HBL: PKR 40, per leaf", "50,000 or above (PDF page 18)", "UBL: free, per leaf", "PDF page 9, 62", "MCB: PKR 24, per leaf. Current account (PDF page 15)", "PKR 38, per leaf",
+                "Allied Bank: PKR 35, per leaf", "PKR 45, per leaf", "Meezan Bank: free, per leaf. Current account (PDF page 12)", "PKR 25, per leaf", *ONE_CALL]
+USERS = [
+    ("users, remittance", [("send 15,000 rupees to UAE, what would each bank cost me?", "fee",
+                            ["Lowest total in rupees: Allied Bank, PKR 1,200", "HBL: 0.25% (min PKR 750)", "| PKR 1,250", "0.12% (min US$6, max US$30)", "SWIFT extra, amount not stated", "PDF page 55, 88",
+                             "MCB: up to 0.1% (min US$5, max US$100)", "PDF page 39", "PKR 1,000, per transaction (PDF page 40)", "Allied Bank: 0.1% (min PKR 500)", "PKR 700, per transaction", "| PKR 1,200", "Meezan Bank: US$35",
+                             "PKR 750, per transaction", "no total: fee is in US$", *ONE_CALL])]),
+    ("users, two banks", [("compare HBL and UBL debit card annual fee", "fee", ["Lowest of the fees in rupees: UBL (PayPak Debit Card), PKR 2,000", "HBL: PayPak Chip: PKR 2,200", "MasterCard World: PKR 22,000", "PDF page 20", "UBL: VISA Premium Plus Debit Card: PKR 4,000",
+                                                                              "UnionPay Debit Card (conventional): PKR 2,500", "PDF page 41, 81", "!issuance", "!MCB", "!Meezan", *ONE_CALL])]),
+    ("users, foreign website", [("paid Rs 30,000 to a foreign website by debit card, which bank charges least?", "cost",
+                                 ["Lowest: HBL; Meezan Bank, bank fee PKR 1,200", "HBL: PKR 1,200 = 4% (PDF page 21, 30) | PKR 1,530 | PKR 1,680 | PKR 1,542 | PKR 1,692", "UBL: PKR 1,350 = 4.5% (min PKR 175) (PDF page 40, 81) | PKR 1,702.50 | PKR 1,852.50 | PKR 1,716 | PKR 1,866",
+                                  "MCB: PKR 1,320 = 4.4% (min PKR 120) (PDF page 24) | PKR 1,668 | PKR 1,818 | PKR 1,681.20 | PKR 1,831.20", "Allied Bank: PKR 1,350 = 4.5% (min PKR 100) (PDF page 12) | PKR 1,702.50 | PKR 1,852.50 | PKR 1,716 | PKR 1,866",
+                                  "Meezan Bank: PKR 1,200 = 4% (PDF page 14) | PKR 1,530 | PKR 1,680 | PKR 1,542 | PKR 1,692", *ONE_CALL])]),
+    ("users, SMS", [("SMS alert charges of all banks", "fee", ["HBL: free, monthly. SMS alerts of the debit card (PDF page 21) | PKR 325, monthly", "UBL: free, monthly", "| PKR 250, monthly. Taken every month", "PDF page 42, 82", "MCB: free, monthly (PDF page 15) | PKR 250, monthly (PDF page 15)",
+                                                               "Allied Bank: not found in PDF | PKR 250, monthly. Current account (PDF page 16)", "PKR 425, monthly. Saving account (PDF page 16)", "Meezan Bank: free, monthly", "US$0.70, monthly", *ONE_CALL])]),
+    ("users, free cheque book", [("which banks give free cheque book?", "fee", CHEQUE_BOOKS)]),
+    ("users, cheque book, Roman Urdu", [("kis bank ka cheque book sasta hai?", "fee", CHEQUE_BOOKS)]),
+    ("users, card list", [("what debit cards does Meezan offer?", "fee", CARDS_MEEZAN)]),
+    ("users, card list, Roman Urdu", [("HBL ke kitne debit card hain?", "fee", CARDS_HBL)]),
+    ("users, locker key", [("MCB locker fee and what if I lose the key?", None,
+                            ["locker annual fee:\n- PKR 8,000, yearly", "- PKR 10,000, yearly", "- PKR 12,000, yearly", "- PKR 16,000, yearly", "PDF page 15", "locker breaking charge:\n- actual cost", "locker key replacement: not found in PDF",
+                             "only the list for MCB Privilege Banking has it: PKR 1, per facility (PDF page 41)", "!?", *RAW])]),
 ]
 
 failed = done = 0
@@ -131,8 +164,14 @@ def _asks(state, key):
     return pending.get("what") in ({key, "one bank"} if key == "bank" else {key})
 
 
+def _flat(state):
+    """The tables of a comparison with each row on one line, because the terminal breaks long cells: "Bank: cell | cell" """
+    tables = [t for s in state.get("sections", []) for t in s.get("compare", [])]
+    return "".join(f"\n{' | '.join([t['first'], *t['columns']])}" + "".join(f"\n{r['name']}: {' | '.join(compare.cell_text(c) for c in r['cells'])}" for r in t["rows"]) for t in tables)
+
+
 def _fits(state, part):
-    reply = state["reply"].lower()
+    reply = (state["reply"] + _flat(state)).lower()
     if part.startswith("ask:"):
         return _asks(state, part[4:])
     if part.startswith("!"):
@@ -150,7 +189,7 @@ def _fits(state, part):
 def live(part, parts, show_all, cases=None, pause=0):
     routes = right = 0
     models, not_run, stopped = Counter(), [], False
-    for n, (name, chat) in enumerate(CASES + NEW):
+    for n, (name, chat) in enumerate(CASES + NEW + USERS):
         if n + 1 not in cases if cases else n % parts != part - 1:
             continue
         for i, (message, route, needs) in enumerate(chat):
@@ -286,7 +325,7 @@ def test_failures():
         """Plays the chat of a case. Checks the last reply."""
         name, chat = names[n]
         for i, values in enumerate(turns):
-            state, _ = play(f"again {n}", chat[i][0], turn(**values), *(answer if i == len(turns) - 1 else ()))
+            state, _ = play(f"again {n}", chat[i][0], turn(**values), *(answer if i == len(turns) - 1 else (None,)))
         missing = [p for p in chat[len(turns) - 1][2] if not _fits(state, p)]
         show(not missing, f"{n}.{len(turns)} {name}", f"missing {missing}\n{state['reply']}\n{state['log']}")
         return state
@@ -386,6 +425,39 @@ def test_causes():
     show("no checked answer" in got and "1.00 M" not in got and "lakh" not in got, "no part is right: a fixed sentence and no raw text", got)
 
 
+def test_users():
+    """The questions of real users, with what an LLM takes from them. A comparison and a list use one LLM call."""
+    sms, card = ["SMS alerts, branch transactions", "SMS alerts, digital transactions"], ["card annual fee", "card issuance fee"]
+    locker = dict(route="both", banks=["MCB"], happened=["key lost"], rewrite="What is the MCB locker fee and what happens if the locker key is lost?")
+    ways = [  # what the LLM can take: more than one way for a question must give the same answer
+        [dict(route="fee", services=["outward transfer fee, from PKR account"], amount=15000, abroad="UAE"), dict(route="fee", services=["outward transfer fee, from PKR account", "SWIFT charge"], amount=15000, currency="PKR", abroad="UAE")],
+        [dict(route="fee", services=card[:1], banks=["HBL", "UBL"], card="debit card")],
+        [dict(route="cost", services=[router.PURCHASE], amount=30000, card="debit card"), dict(route="fee", services=[router.PURCHASE], amount=30000, card="debit card")],
+        [dict(route="fee", services=sms), dict(route="fee", services=sms[:1]), dict(route="fee", services=sms[1:])],
+        [dict(route="fee", services=["cheque book"])],
+        [dict(route="fee", services=["cheque book"], language="ur")],
+        [dict(route="fee", services=card, banks=["Meezan"], card="debit card"), dict(route="fee", services=card[:1], banks=["Meezan"], card="debit card"), dict(route="out_of_scope", banks=["Meezan"], card="debit card")],
+        [dict(route="fee", services=card, banks=["HBL"], card="debit card", language="ur"), dict(route="out_of_scope", banks=["HBL"], card="debit card", language="ur")],
+        [dict(services=["locker annual fee", "locker key replacement"], **locker), dict(services=["locker annual fee"], **locker)],
+    ]
+    for n, ((name, [(message, route, needs)]), takes) in enumerate(zip(USERS, ways, strict=True)):
+        for i, values in enumerate(takes):
+            state, fake = play(f"u{n}.{i}", message, turn(**values), None)
+            missing = [p for p in needs if not _fits(state, p)]
+            show(not missing and (route is None or state["route"] == route), f"{message} ({i + 1})", f"route {state['route']}; missing {missing}\n{state['reply']}")
+            if route:
+                show(len(fake.seen) == 1 and not state.get("pending"), "    one LLM call and no question back", str(len(fake.seen)))
+    state, _ = play("u20", USERS[0][1][0][0], turn(**ways[0][0]))
+    total = _flat(state).split("\nUBL: ")[1].split("\nMCB: ")[0].split(" | ")[-1]
+    show(total.startswith("no total") and "amount not stated" in total and "PKR" not in total, "UBL: SWIFT is extra without an amount, and not in a total", total)
+    state, _ = play("u21", "MCB ka debit card ka issuance aur annual fee?", turn("fee", services=card, banks=["MCB"], card="Visa Gold debit card"))
+    show("PKR 4,500" in state["reply"] and "nahi mili" not in state["reply"] and state["reply"].count("PKR 4,500") == 1, "one fee for issuance and per year: one line, no 'not found'", state["reply"])
+    state, _ = play("u22", "Compare Faysal Bank and HBL cheque book fee", turn("fee", services=["cheque book"], banks=["Faysal Bank", "HBL"]))
+    show("Faysal" in state["reply"] and "PKR 40" in state["reply"], "a bank without data next to one with data: says so, and still gives the fee", state["reply"])
+    wide = [line for s in state["sections"] if s["kind"] == "table" for line in compare.grid(s["compare"][0]).split("\n") if len(line) > compare.WIDTH]
+    show(not wide, "no line of a table is wider than the terminal", str(wide[:1]))
+
+
 def test_size():
     """Each call must stay well under the 8,000 tokens per minute of Groq. 3 characters are never less than one token here (measured: about 4)."""
     longest = "x" * 300
@@ -410,6 +482,8 @@ def offline(part=0):
         test_failures()
     if part in (0, 5):
         test_causes()
+    if part in (0, 6):
+        test_users()
 
 
 def test_texts():
@@ -443,9 +517,9 @@ def test_program():
 
     cost = turn("cost", banks=["HBL"], card="debit card", amount=30000)
     state, _ = play("o6", "30000 foreign purchase, HBL debit card, cost?", cost)
-    show(_asks(state, "region") and state["reply"].count("?") == 1, "one question at a time: region first")
+    show(all(f"= PKR {t}" in state["reply"] for t in ("1,530", "1,680", "1,542", "1,692")) and "?" not in state["reply"], "region and tax status are not known: all cases, and no question", state["reply"])
     state, _ = play("o6", "Karachi", turn("cost", continues=True, region="Karachi"))
-    show(_asks(state, "filer or non-filer") and state["known"]["region"] == "Sindh", "Karachi is Sindh; then filer")
+    show("= PKR 1,530" in state["reply"] and "= PKR 1,680" in state["reply"] and "1,542" not in state["reply"] and state["known"]["region"] == "Sindh", "Karachi is Sindh; then only its two cases", state["reply"])
     good = "HBL: bank fee PKR 1,200 (PDF page 21), tax PKR 180, advance tax PKR 150. Total PKR 1,530."
     full = {**cost, "region": "Sindh", "filer": "filer"}
     for text, why in ((good.replace("1,200", "1,300"), "a wrong amount"), (good.replace("PKR 180", "21 rupees"), "a page number used as an amount"),
@@ -460,7 +534,7 @@ def test_program():
     state, _ = play("o7", "30000 foreign purchase, HBL debit card, Sindh, filer", {**cost, "region": "Sindh", "filer": "filer"}, "HBL: bank fee PKR 1,200 (PDF page 21).", sources=["C1"])
     show("PKR 1,530" in state["reply"], "an answer without the total is caught")
     state, _ = play("o8", "foreign purchase cost with a debit card?", {**cost, "region": "Sindh", "filer": "filer"})
-    show(_asks(state, "bank") and state["known"] == {"card": "debit card"}, "bank, amount, region and filer that the LLM guessed are not used", str(state["known"]))
+    show(state["known"] == {"card": "debit card"} and "PKR 1,200" not in state["reply"] and "HBL" in state["reply"] and "Meezan" in state["reply"], "bank, amount, region and filer that the LLM guessed are not used", str(state["known"]))
     state, _ = play("o9", "MCB: destroy my old cheques, fee?", turn("fee", services=["cheque book safekeeping and destruction"], banks=["MCB"]))
     show("not mean it is free" in state["reply"], "a service that the bank does not list: not found, not free", state["reply"])
     state, _ = play("o10", "HBL Platinum Infinite Plus card annual fee", turn("fee", services=["card annual fee"], banks=["HBL"], card="Platinum Infinite Plus card"))
@@ -480,7 +554,7 @@ def test_program():
     services = set(router.service_groups())
     show(services >= {router.PURCHASE, *router.CHEQUE_RETURN}, "the service names in the program are in the database")
     state, _ = play("o13", "Allied cheque bounce fee?", turn("fee", services=[router.CHEQUE_RETURN[1]], banks=["Allied"]))
-    show(state["services"] == router.CHEQUE_RETURN and _asks(state, "current or saving account"), "a bounced cheque can be both kinds: both fees", state["reply"])
+    show(state["services"] == router.CHEQUE_RETURN and all(t in state["reply"] for t in ("PKR 1,000, per cheque", "PKR 1,300, per cheque", "PKR 650, per cheque")), "a bounced cheque can be both kinds: both fees, for current and saving accounts", state["reply"])
     state, _ = play("o14", "100 dollars on Netflix, HBL debit card, Sindh, filer", {**cost, "amount": 100, "currency": "USD", "region": "Sindh", "filer": "filer"})
     show(_asks(state, "amount in other money"), "dollars: asks for rupees", state["reply"])
     state, _ = play("o14", "28000", turn("cost", continues=True, currency="USD"), None)
@@ -516,7 +590,7 @@ def test_program():
     show(state["services"] == ["card annual fee"] and "3,250" in state["reply"], "a new bank and card do not change which fee was asked", state["reply"])
     play("o17", "HBL Visa Chip, 80,000 rupees at a shop in Istanbul, total cost?", turn("cost", banks=["HBL"], card="Visa Chip", amount=80000), None)
     state, _ = play("o17", "Peshawar", turn("out_of_scope"))
-    show(_asks(state, "filer or non-filer") and state["known"]["region"] == "KP", "a city is an answer to our question, also if the LLM does not see it", state["reply"])
+    show("= PKR 4,080" in state["reply"] and "= PKR 4,480" in state["reply"] and "4,112" not in state["reply"] and state["known"]["region"] == "KP", "a city is an answer to our question, also if the LLM does not see it", state["reply"])
     state, _ = play("o17", "non filer", turn("out_of_scope"), None)
     show(state["route"] == "cost" and state["known"]["filer"] == "non-filer", "so is non filer", state["reply"])
     papers = [{"text": "A copy.", "asked_kind": "document", "source_kind": "document"}, {"text": "A name.", "asked_kind": "document", "source_kind": "information"}]

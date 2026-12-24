@@ -532,7 +532,7 @@ show(not any(len(v) > 1 for v in clash.values()), "Two fees for the same thing a
 
 # 4. The loaded groups
 loaded = {name: json.loads((OUT / f"structured_banks_{name}.json").read_text(encoding="utf-8"))["rows"] for name in ("g1", "g2", "partA")}
-show([len(v) for v in loaded.values()] == [98, 124, 1172], "The loaded groups have 98, 124 and 1172 rows", str({k: len(v) for k, v in loaded.items()}))
+show([len(v) for v in loaded.values()] == [98, 124, 1174], "The loaded groups have 98, 124 and 1174 rows", str({k: len(v) for k, v in loaded.items()}))
 again = {r["service_name"] for v in loaded.values() for r in v} & {r["service_name"] for r in rows}
 show(not again, "No service of groups 1, 2 or Part A is used again", str(again))
 

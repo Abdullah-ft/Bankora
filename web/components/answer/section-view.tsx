@@ -1,5 +1,6 @@
 import type { Language, Section } from "@/lib/types";
 import { CasesTable } from "./cases-table";
+import { CompareTable } from "./compare-table";
 import { CostTable } from "./cost-table";
 import { FeeTable } from "./fee-table";
 import { PlainText } from "./plain-text";
@@ -7,7 +8,7 @@ import { Sources } from "./sources";
 
 /** A section as tables if it has them, else as text. A kind that this page does not know is shown as text. */
 export function SectionView({ section, language }: { section: Section; language: Language }) {
-  const { kind, text, tables, costs, cases, quotes } = section;
+  const { kind, text, tables, costs, cases, quotes, compare, before, after } = section;
 
   if (kind === "fees" && tables?.length) {
     // The note about fees that may not apply is the last line of the text
@@ -18,6 +19,19 @@ export function SectionView({ section, language }: { section: Section; language:
           <FeeTable key={n} table={table} language={language} />
         ))}
         {note && <PlainText>{note}</PlainText>}
+      </>
+    );
+  }
+  if (compare?.length) {
+    return (
+      <>
+        {before?.length ? (
+          <p className="border-l-4 border-highlight pl-3 font-medium whitespace-pre-line">{before.join("\n")}</p>
+        ) : null}
+        {compare.map((table, n) => (
+          <CompareTable key={n} table={table} language={language} />
+        ))}
+        {after?.length ? <PlainText small>{after.join("\n")}</PlainText> : null}
       </>
     );
   }

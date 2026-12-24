@@ -6,6 +6,8 @@
 understand (LLM call 1) -> fee | cost | rules | refuse -> [rules, for "both"] -> answer (the program writes the fees; LLM call 2 for the cost and the
                                        |     rules, then the check of the numbers)
                                        \\-> ask: one short question, the next message continues from there
+If a detail is missing, all cases are shown together, and the next message can choose one. It is only asked for if there is no useful answer without it.
+Several banks, or no bank: one table with all of them (compare.py), written by the program.
 """
 import difflib
 import json
@@ -19,14 +21,15 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 
 import answers
+import compare
 import llm
 from answers import BANK_NAMES, say
 from db import ask as query
-from db import run
+from db import remember, run
 from tools import tax
-from tools.common import ALL_CARDS, CARD_TYPES, PAYPAK_NOTE, find_bank, terms, words
+from tools.common import ALL_CARDS, CARD_TYPES, FILLERS, PAYPAK_NOTE, find_bank, words
 from tools.cost_calculator import PURCHASE, cost_calculator
-from tools.fee_lookup import KINDS, _kind, fee_lookup
+from tools.fee_lookup import KINDS, fee_lookup
 from tools.regs_search import regs_search
 
 ROUTES = {"fee", "cost", "rules", "both", "out_of_scope"}
@@ -59,6 +62,23 @@ SAYS_OUTSIDE = r"(?i)\babroad|foreign|overseas|international|(other|another|diff
 SAYS_INSIDE = r"(?i)\bpakistan|domestic|\blocal|\bandar\b|\bibft\b|\braast\b|\brtgs\b|\bcnic\b|(other|another|different|same|own) (local )?banks?\b" \
               r"|\bd(u|oo)s?s?r[aeiy]+ banks?\b|\bapn[aei]\b|easypaisa|jazzcash|nayapay|sadapay"
 DONT_KNOW = r"(?i)\b(do ?n.?t|do not|not) (know|sure)|\bno idea|\bnot sure|(pata|maloom|pta) (nahi|nahin|nhi)|(nahi|nahin|nhi) (pata|maloom|pta)"
+ALL_BANKS = ["HBL", "UBL", "MCB", "Allied Bank", "Meezan Bank"]
+SAYS_ALL_BANKS = r"(?i)\b(?:all|each|every|which|compare|five|5|har|sab|sabhi|saa?r[aei]|tamam|kis|kin|kaun ?s[aei]|kon ?s[aei]|cheapest|lowest|sast[aei])" \
+                 r"(?: of| the| these| five| 5| pakistani| se)* banks?\b|\bbanks? (?:mein|me) se\b"
+SAYS_COMPARE = r"(?i)\bcompar|\bvs\b|versus|\bthan\b|cheap|sast[aei]|lowest|least|muqabl"
+ISSUE, ANNUAL = "card issuance fee", "card annual fee"
+SAYS_ISSUE = r"(?i)\bissu|joining|\bnew\b|\bnay[aie]\b|banwa|\bapply|lagwa"
+# "What debit cards does Meezan offer?", "HBL ke kitne debit card hain?"
+ASKS_WHICH_CARDS = r"(?i)\b(what|which|list|names?|kitn[aei]|kaun ?s[aei]|kon ?s[aei]|how many|all|sab|types?|kinds?|show)\b[^?.]*\bcards?\b"
+SAYS_HAS = r"(?i)\b(offers?|ha(ve|s|i|in)|available|provides?|gives?|list|det[aei]|milt[aei]|types?|kinds?)\b"
+SAYS_OFFER = r"(?i)\boffer|available|how many|\blist of|kitn[aei] (debit |credit )?cards?\b"
+OTHER_THAN_LIST = r"(?i)\b(lost|lose|stolen|replace\w*|limit|abroad|foreign|international|bahar|block\w*|atm|best|behtar|ach[aeih]+|benefits?|discounts?|lounge|documents?|my|mer[aie]|use|gum|chori)\b"
+SAYS_FEE = r"(?i)fee|charge|cost|price|annual|free|waiv|cheap|sast|lowest|kharch"
+SAYS_SEND = r"(?i)\b(send|sending|remit|transfer|bhej\w*)\b"
+# What a short message may say besides small words, to choose one of the cases that were shown
+DETAIL_WORDS = set("debit credit current saving pls bachat filer non not conventional islamic ameen i am in main hoon live from".split()) | {
+    w for places in CITIES.values() for w in places.split()} | {r.lower() for r in CITIES}
+ASK_WORDS = set("fee charge cost price what how much kya kitna kitni kitne why kyun".split())
 SAME_AT_ALL_BANKS = KINDS | {"asaan", "salary", "roshan", "digital", "business", "freelancer", "senior", "citizen", "women", "youth"}
 
 PROMPT = """You read one message of a customer for an assistant in Pakistan. It knows the fees of five banks (HBL, UBL, MCB, Allied, Meezan), \
@@ -73,6 +93,8 @@ route:
   "cost" = the total cost in rupees of one card PURCHASE abroad or on a foreign website or app (Amazon, Netflix). Cash from an ATM abroad is "fee".
   "rules" = rules, conditions, documents, rights, time limits, complaints, how something works
   A question that asks if a bank may do something, or has to do something, is "rules".
+  A question about all banks, or which bank is cheapest or gives something free, has the same route as for one bank ("fee" or "cost"). banks is then [].
+  A question which debit cards a bank has or offers is "fee", with the services "card annual fee" and "card issuance fee". not_covered is then null.
   "both" = the message asks for a fee or a cost AND ALSO for a rule or condition, or it asks what happens at a bank after something went wrong \
 (lost, late, refused, damaged), because that can cost a fee and can have a rule
   "out_of_scope" = everything else: loans, investment tips, weather, greetings, other topics. A fee question about another bank is still "fee".
@@ -117,7 +139,9 @@ class State(TypedDict, total=False):
     not_covered: str | None
     services: list
     sbp: bool          # the customer asks about SBP
-    several: list      # the message names more than one bank
+    compare: list      # the banks to put side by side, in the customer's words. Empty: one bank, known["bank"]
+    listing: bool      # the customer asks which cards a bank has
+    open: dict         # {what: options}: details that change the answer. All cases were shown, and the next message can choose one
     happened: list     # what happened to the customer ("key lost"): brings the other fees on the subject, and a note if the list does not link them
     unclear: bool      # a transfer, and the customer did not say if it stays in Pakistan
     foreign: bool      # the amount is not in rupees
@@ -126,7 +150,10 @@ class State(TypedDict, total=False):
     asked: list        # what we have asked for this question. Nothing is asked twice
     pending: dict | None   # the question we wait for: {"what", "text"}
     views: list        # short tool results
-    texts: list        # fixed sentences (not found, not covered, unknown bank)
+    texts: list        # fixed sentences (not covered, unknown bank)
+    missing: list      # what the PDF does not give: said last, and only for what the customer asked
+    tables: list       # finished sections of compare.py
+    valid: dict        # the source line of these tables: {"text", "lists"}
     cases: list        # the cost for each case, as tables, if the province or the tax status is not known
     reply: str
     sections: list     # the reply in its parts, for the website: {"kind", "text", ...}. The texts together are the reply
@@ -314,6 +341,40 @@ def _named(what, message):
     return None
 
 
+def _detail(message, opened, known):
+    """What a short message chooses from the cases that the last reply has shown ("Lahore", "saving", "Visa Classic", "Meezan"). {} if nothing."""
+    said, found = set(words(message)), {}
+    if not opened or len(words(message)) > 6 or said & ASK_WORDS:
+        return {}
+    given = said - SMALL_WORDS - FILLERS
+    if not given - DETAIL_WORDS:
+        for what in opened:
+            found |= {k: v for k, v in (_named(what, message) or {}).items() if v}
+        banks = {find_bank(w)[0]: w for w in said & {"hbl", "ubl", "mcb", "allied", "abl", "meezan"}}
+        if len(banks) == 1 or "ameen" in said:
+            found["banks"] = ["UBL Ameen"] if "ameen" in said else list(banks.values())
+    if "card" in opened and given and given <= {"other", "normal", "ordinary", "koi", "aur", "aam", "debit", "credit"} and given - CARD_TYPES:
+        return found | {"card": "credit card" if "credit" in said | set(words(known.get("card"))) else "debit card"}
+    for what in ("card", "account"):
+        if not found and given and any(given <= set(words(o)) for o in opened.get(what, [])):
+            found[what] = message
+    return found
+
+
+def _which_banks(message, banks, known, before):
+    """The banks to put side by side, or []. before = those of the question that goes on"""
+    if len(banks) > 1:
+        return banks
+    if re.search(SAYS_ALL_BANKS, message) and (not banks or re.search(SAYS_COMPARE, message)):
+        return ALL_BANKS
+    return [] if banks else before or ([] if known.get("bank") else ALL_BANKS)
+
+
+def _asks_which_cards(message):
+    return bool(re.search(ASKS_WHICH_CARDS, message) and re.search(SAYS_HAS, message) and not re.search(OTHER_THAN_LIST, message)
+                and (not re.search(SAYS_FEE, message) or re.search(SAYS_OFFER, message)))
+
+
 def _transfers(services, question, where):
     """(services, unclear). A transfer inside Pakistan never gets the fees of a transfer to another country, and the other way round. The side comes
     from the customer's words, not from the LLM. Not said: unclear, so we ask."""
@@ -361,13 +422,25 @@ def understand(state):
         turn["not_covered"] = "credit card basics"  # group 8 is not in the database
     if turn["route"] in ("fee", "both") and not turn["services"] and not turn["not_covered"]:
         turn["services"] = services_in(f"{message} {turn['rewrite'] or ''}")
+    if turn["route"] in ("fee", "cost") and not turn["services"] and re.search(SAYS_SEND, message):  # which transfer it is: see _transfers
+        turn["services"] = [OUTWARD[0]]
     if turn["route"] == "cost" and turn["services"] and PURCHASE not in turn["services"]:  # cash from an ATM is not a purchase
         turn["route"] = "fee"
+    lists_cards = _asks_which_cards(message)
+    if lists_cards:
+        credit = re.search(r"(?i)\bcredit", message) and not re.search(r"(?i)\bdebit", message)
+        turn |= {"route": "fee", "services": [ANNUAL, ISSUE], "not_covered": "credit card basics" if credit else None}
     turn["services"] = _complete(turn["services"], message)
     what = pending and pending["what"]
     value = _checked(turn, message, what)
-    if what and re.search(DONT_KNOW, message) and len(words(message)) <= 10:  # an answer to our question, whatever the LLM makes of it
+    opened = before and state.get("open") or {}
+    if (what or opened) and re.search(DONT_KNOW, message) and len(words(message)) <= 10:  # an answer to our question, whatever the LLM makes of it
         turn |= {"continues": True, "dont_know": True}
+    detail = {} if lists_cards else _detail(message, opened, known)
+    chosen = bool(detail) or bool(opened) and turn["dont_know"]
+    if detail:
+        value |= detail
+        turn["continues"] = True
     named = what and _named(what, message)
     if what == "card" and pending.get("other") and re.search(r"(?i)\b(other|normal|ordinary|koi aur|aam)\b", message):
         named = {"card": "credit card" if "credit" in words(known.get("card")) else "debit card", "account": None}
@@ -390,6 +463,10 @@ def understand(state):
         known.pop("where", None)
     if named and "where" in named:
         known["where"] = named["where"]
+    if len(banks) > 1 and any(s.startswith(INSIDE) or s in OUTSIDE for s in turn["services"]):  # "from HBL to UBL": HBL takes the fee
+        first, second = sorted(banks, key=lambda b: message.lower().find(b.lower()))[:2]
+        if re.search(rf"(?i){re.escape(first)}[\w' ]{{0,20}}\b(to|se)\b[\w' ]{{0,20}}{re.escape(second)}", message):
+            banks = [first]
     if len(banks) == 1:
         if known.get("bank") and find_bank(known["bank"])[0] != find_bank(banks[0])[0]:  # names of cards and accounts belong to one bank
             if not set(words(known.get("card"))) <= CARD_TYPES | {"card"}:
@@ -420,10 +497,11 @@ def understand(state):
         known = dict(state.get("known") or {})
 
     new = {"known": known, "language": turn["language"], "pending": None, "views": [], "texts": [], "cases": [], "log": log, "reply": "", "sections": [],
-           "rewrite": turn["rewrite"] or message, "formal": turn.get("formal") or (state.get("formal") if goes_on else None) or "", "several": banks if len(banks) > 1 else [], "foreign": foreign,
+           "rewrite": turn["rewrite"] or message, "formal": turn.get("formal") or (state.get("formal") if goes_on else None) or "", "foreign": foreign,
+           "compare": _which_banks(message, banks, known, goes_on and state.get("compare")), "missing": [], "tables": [], "valid": {}, "open": {},
            "question": f"{before}\n{message}" if goes_on else message,
-           "shown": f"{state['shown']}\n{message}" if goes_on and pending else message}
-    if goes_on and pending:  # an answer to our question does not change what was asked
+           "shown": f"{state['shown']}\n{message}" if goes_on and (pending or chosen) else message}
+    if goes_on and (pending or chosen):  # an answer to our question does not change what was asked
         new |= {"route": state["route"], "not_covered": state.get("not_covered"), "services": state.get("services") or [], "sbp": state.get("sbp", False)}
         if what == "service":
             new["services"] = turn["services"]
@@ -437,6 +515,9 @@ def understand(state):
             turn["route"] = state["route"]  # "and for a non-filer?" changes a detail and does not ask for a rule
         new |= {"route": turn["route"], "not_covered": turn["not_covered"], "sbp": sbp, "asked": [], "dont_know": state.get("dont_know") or [] if goes_on else [],
                 "services": turn["services"] or (state.get("services") or [] if goes_on else [])}
+    new["listing"] = lists_cards or goes_on and bool(state.get("listing")) and set(new["services"]) == {ISSUE, ANNUAL}
+    if new["compare"] and new["route"] == "fee" and PURCHASE in new["services"] and known.get("amount"):  # "paid 30,000 by card, which bank is cheapest?"
+        new["route"] = "cost"
     new["happened"] = turn["happened"] or (state.get("happened") or [] if goes_on else [])
     if new["route"] == "rules" and new["happened"] and new["services"] and known.get("bank"):  # what happened can cost a fee
         new["route"] = "both"
@@ -478,17 +559,12 @@ def _question(state, what, options=(), before="", key=None):
     return {"pending": {"what": what, "text": before + say(state["language"], what, options=shown)}, "asked": [*(state.get("asked") or []), mark]}
 
 
-def _bank(state):
-    """A question or a fixed text if the bank is missing or unknown, else None"""
+def _unknown_bank(state):
+    """A fixed text if the bank is not in the data, else None"""
     bank = state["known"].get("bank")
-    if state["several"]:
-        return _question(state, "one bank", state["several"], key="bank") or {"texts": [say(state["language"], "one bank", options=", ".join(state["several"]))]}
-    if not bank:
-        options = answers.BANKS[state["language"]]
-        return _question(state, "bank", [options]) or {"texts": [say(state["language"], "bank", options=options)]}
-    if not find_bank(bank)[0]:
-        return {"texts": [say(state["language"], "unknown bank", name=bank)], "known": {k: v for k, v in state["known"].items() if k != "bank"}}
-    return None
+    if find_bank(bank)[0]:
+        return None
+    return {"texts": [say(state["language"], "unknown bank", name=bank)], "known": {k: v for k, v in state["known"].items() if k != "bank"}}
 
 
 def _look_up(state, service):
@@ -501,50 +577,34 @@ def _look_up(state, service):
     return answers.of_size(tried, state["question"])
 
 
-def _matters(rows, field):
-    """The answer changes the fee. field = a function: the answer that a row belongs to, None = a row for every answer."""
-    fees = {}
-    for r in rows:
-        fees.setdefault(field(r), set()).add(terms(r))
-    everybody = fees.pop(None, set())
-    sets = list(fees.values())
-    return any(s != sets[0] for s in sets) if len(sets) > 1 else bool(sets) and not sets[0] <= everybody
+OPEN = ("debit or credit card", "conventional or Islamic banking", "card", "account", "current or saving account")
 
 
-def _what_to_ask(state, result):
-    """The first question whose answer changes the fee. Special accounts alone are no reason to ask: they are only named in the answer."""
-    rows = result["rows"]
-    if result["same_fee"] or len(rows) < 2:
-        return None
-    asks = {q["what"]: q["options"] for q in result["ask"]}
-    for what in ("debit or credit card", "conventional or Islamic banking", "card", "account", "current or saving account"):
-        if what not in asks:
-            continue
-        options = asks[what]
-        if what == "account":
-            options = sorted({r["account"] or "" for r in rows} - {""})
-            if len({r["account"] for r in rows}) < 2:
-                continue
-        if what == "conventional or Islamic banking" and not _matters(rows, lambda r: r["product_line"]):
-            continue
-        if what == "current or saving account" and not _matters(rows, _kind):
-            continue
-        found = _question(state, what, options)
-        if found:
-            return found
-    return None
+def _left_open(result):
+    """{what: options}: details that the customer has not given and that can change the fee. All rows are shown, and the next message can choose."""
+    return {} if result.get("same_fee") else {q["what"]: q["options"] for q in result.get("ask", []) if q["what"] in OPEN}
+
+
+def _not_found(state, service, result):
+    """The texts for a fee that the PDF does not give to normal customers. If only one or two special accounts have it, they are named."""
+    language, code = state["language"], find_bank(state["known"]["bank"])[0]
+    special = [r for r in result.get("other_rows", []) if r["account"] and r["status"] in ("charged", "free")]
+    return [say(language, "not found", bank=BANK_NAMES[code], service=service),
+            *(say(language, "only for", service=service, account=r["account"], fee=", ".join(filter(None, [compare.short_fee(r, language), r["period"] and r["period"].replace("_", " ")])), page=r["pdf_page"]) for r in special if len(special) <= 2)]
 
 
 def _related_views(state, chosen):
-    """The fees of these services, if the bank has them. Nothing is asked for them."""
-    views = []
+    """(the fees of these services, if the bank has them; texts for a fee that is exactly for what happened, but not in the PDF)"""
+    views, missing = [], []
     for service in _related(state, chosen):
         result = _look_up(state, service)
         if result.get("guess"):
             result = _look_up({**state, "known": {k: v for k, v in state["known"].items() if k != "account"}}, service)
         rows = [r for r in result.get("rows", []) if r["status"] != "not_found"]
         if rows:
-            views.append(answers.fee_view({**result, "rows": rows, "other_rows": []}))
+            views.append(answers.one_line(answers.fee_view({**result, "rows": rows, "other_rows": []}), state["language"]))
+        elif result.get("rows") and any({w[:4] for w in words(e)} & {w[:4] for w in words(service)} - {w[:4] for w in answers.subjects()} for e in state.get("happened") or []):
+            missing += _not_found(state, service, result)
     # "Option 1" says nothing without the other option: the rows of the same subject that also name an option
     if any(re.search(OPTION, f.get("condition", "")) for v in chosen for f in v.get("fees", [])):
         have = {f["service"] for v in [*chosen, *views] for f in v.get("fees", [])}
@@ -553,17 +613,107 @@ def _related_views(state, chosen):
             result = _look_up(state, service)
             rows = [r for r in result.get("rows", []) if re.search(OPTION, r["condition_note"] or "")]
             if rows:
-                views.append(answers.fee_view({**result, "rows": rows, "other_rows": []}))
-    return views
+                views.append(answers.one_line(answers.fee_view({**result, "rows": rows, "other_rows": []}), state["language"]))
+    return views, missing
+
+
+def _one_card_fee(state, views, missing):
+    """A card that costs the same for issuance and per year needs one line, and a missing issuance fee is only said if the customer asked for it"""
+    of = {v["fees"][0]["service"]: v for v in views if v.get("fees")}
+    if ANNUAL not in of:
+        return views, missing
+    if not re.search(SAYS_ISSUE, state["question"]):
+        missing = [m for m in missing if ISSUE not in m]
+
+    def pairs(view):
+        return {(card, f["fee"]) for f in view["fees"] for card in f.get("cards", [None])}
+    if ISSUE in of and pairs(of[ISSUE]) <= pairs(of[ANNUAL]):
+        views = [v for v in views if v is not of[ISSUE]]
+        for f in of[ANNUAL]["fees"]:
+            f["service"] = say(state["language"], "same fee")
+    return views, missing
+
+
+def _for_question(state):
+    """What is known, with only the card and the account that this question names: another one can come from a question about another bank"""
+    said = set(words(state["question"]))
+    return {k: v for k, v in state["known"].items() if k not in ("bank", "card", "account") or k != "bank" and set(words(v)) & said}
+
+
+def _each_bank(state):
+    """([(name, known values for this bank)], texts for banks without data)"""
+    banks, texts = {}, []
+    for bank in state["compare"]:
+        code, line = find_bank(bank)
+        if code:
+            banks.setdefault((code, line), (compare.bank_name(code, line), {**_for_question(state), "bank": bank}))
+        else:
+            texts.append(say(state["language"], "unknown bank", name=bank))
+    return list(banks.values()), texts
+
+
+def _valid(rows, language):
+    text, lists = compare.valid(rows, language)
+    return {"text": text, "lists": lists}
+
+
+def _side_by_side(state):
+    """The fees of several banks in one table. Nothing is asked: all cases are shown."""
+    language, question = state["language"], state["question"]
+    banks, texts = _each_bank(state)
+    amount = None if state["foreign"] else state["known"].get("amount")
+    services = [s for s in state["services"] if not (s == ISSUE and ANNUAL in state["services"] and not re.search(SAYS_ISSUE, question))]
+    if amount and set(OUTWARD) <= set(services):  # rupees are sent from a rupee account
+        services.remove(OUTWARD[1])
+    if set(services) & set(OUTWARD) and "SWIFT charge" not in services:
+        services.append("SWIFT charge")
+    if not banks:
+        return {"texts": texts}
+    if any("credit" in words(known.get("card")) for _, known in banks) and all(service_groups()[s] == "card" for s in services):
+        return {"texts": [say(language, "credit card basics")]}
+    found, opened = [], {"bank": ALL_BANKS}
+    for name, known in banks:
+        results = {}
+        for s in services:
+            result = _look_up({**state, "known": known}, s)
+            if result.get("guess") or result["status"] == "unknown_name" and known.get("account"):  # never the fee of a special account because a few words fit
+                result = _look_up({**state, "known": {k: v for k, v in known.items() if k != "account"}}, s)
+            opened |= _left_open(result)
+            results[s] = say(language, "no card", bank=name, name=known.get("card") or known.get("account")).strip() if result["status"] == "unknown_name" else result
+        found.append((name, results))
+    summed = [s for s in services if s in (OUTWARD[0], "SWIFT charge")]
+    table = compare.fees(found, services, language, amount, summed if len(summed) == 2 else ())
+    rows = [r for _, results in found for result in results.values() if isinstance(result, dict) for r in [*result.get("rows", []), *result.get("other_rows", [])]]
+    unsure = [s for s in services if answers.not_named(state.get("happened"), {"fees": [{"service": s, "condition": r["condition_note"] or ""} for r in rows if r["service"] == s] or [{"service": s}]}, question)]
+    return {"texts": texts, "tables": [table], "valid": _valid([[r] for r in rows], language), "open": {k: v for k, v in opened.items() if k not in ("card", "account")},
+            "missing": [say(language, "other fee", names="; ".join(unsure))] if unsure else []}
+
+
+def _cards(state):
+    """Which cards a bank has: names, annual fee, issuance fee and page"""
+    language, tables, rows = state["language"], [], []
+    banks, texts = _each_bank({**state, "compare": state["compare"] or [state["known"]["bank"]]})
+    kind = "debit" if re.search(r"(?i)\bdebit", state["question"]) else ""
+    for name, known in banks:
+        issue, annual = (fee_lookup(known["bank"], s, f"{kind} card" if kind else None) for s in (ISSUE, ANNUAL))
+        table = compare.cards(name, issue, annual, kind, language)
+        if table:
+            tables.append(table)
+            rows += [[r] for r in annual["rows"]]
+        else:
+            texts.append(say(language, "not found", bank=name, service=ANNUAL))
+    return {"texts": texts, "tables": tables, "valid": _valid(rows, language),
+            "open": {"bank": ALL_BANKS, "card": [r["name"] for t in tables for c in t["compare"] for r in c["rows"]]}}
 
 
 def fee(state):
     language, known = state["language"], state["known"]
     if state["not_covered"]:
         return {"texts": [say(language, state["not_covered"])]}
-    stop = _bank(state)
-    if stop:
+    if not state["compare"] and (stop := _unknown_bank(state)):
         return stop
+    if state.get("listing"):
+        return _cards(state)
     if not state["services"]:
         return _question(state, "service") or {"texts": [say(language, "no service")]}
     if state.get("unclear"):
@@ -571,8 +721,10 @@ def fee(state):
         if question:
             return question
         state = {**state, "services": list(dict.fromkeys([*state["services"], f"{IBFT}, app or internet", *OUTWARD]))}  # the customer can not say: both
+    if state["compare"]:
+        return _side_by_side(state)
     code, _ = find_bank(known["bank"])
-    views, texts = [], []
+    views, texts, missing, opened = [], [], [], {"bank": ALL_BANKS}
     for service in state["services"]:
         result = _look_up(state, service)
         if result["status"] == "unknown_name":
@@ -589,7 +741,7 @@ def fee(state):
             continue
         general = [r for r in result.get("other_rows", []) if not r["account_type"]] if result["status"] == "no_own_fee" else []
         if all(r["status"] == "not_found" for r in [*result.get("rows", []), *general]):
-            texts.append(say(language, "not found", bank=BANK_NAMES[code], service=service))
+            missing += _not_found(state, service, result)
             continue
         if result.get("guess"):  # never tell the fee of a special account because a few words fit
             question = _question(state, "account", [*result["guess"], say(language, "normal account")], key="account sure")
@@ -597,26 +749,26 @@ def fee(state):
                 question["pending"]["sure"] = result["guess"]
                 return question
             result = _look_up({**state, "known": {k: v for k, v in known.items() if k != "account"}}, service)
-        question = _what_to_ask(state, result)
-        if question:
-            return question
+        opened |= _left_open(result)
         if known.get("account") and all(r["status"] == "free" and "balance" in (r["condition_note"] or "").lower() for r in result["rows"]):
             general = general or [r for r in result["other_rows"] if not r["account_type"]]  # what is paid without this balance
         if result["message"] == PAYPAK_NOTE:
             texts.append(say(language, "paypak warning"))
         views.append(answers.fee_view(result, general))
-    views += _related_views(state, views) if views else []
+    if views:
+        related, not_there = _related_views(state, views)
+        views, missing = _one_card_fee(state, views + related, missing + [m for m in not_there if m not in missing])
     for view in views:
         view["not_named"] = bool(view.get("fees")) and answers.not_named(state.get("happened"), view, state["question"])
-    return {"views": views, "texts": texts}
+    return {"views": views, "texts": texts, "missing": missing, "open": opened}
 
 
-def _cases(known, unknown):
-    """[(provinces, cost result)] for each province and tax status that the customer can not tell us. Provinces with the same tax are one case.
+def _cases(known, card, unknown):
+    """[(provinces, cost result)] for each province and tax status that we do not know. Provinces with the same tax are one case.
     [] if there is no total."""
     places = run(tax.regions) if "region" in unknown else [known["region"]]
     def of(place, filer):
-        return cost_calculator(known["bank"], known.get("card"), known.get("amount"), place, filer)
+        return cost_calculator(known["bank"], card, known.get("amount"), place, filer)
     filers = ["filer", "non-filer"] if "filer or non-filer" in unknown else [known["filer"]]
     first = of(places[0], filers[0])
     if first["status"] != "ok":
@@ -627,47 +779,102 @@ def _cases(known, unknown):
     return [(group, first if group[0] == places[0] and filer == filers[0] else of(group[0], filer)) for group in groups.values() for filer in filers]
 
 
+def _card_options(question):
+    """[(name, card for the calculator)]: one for each fee that the bank takes. question = what cost_calculator asks about the card"""
+    fees, options = {}, []
+    for option in question["options"]:
+        kind, name, rest = option.split(" | ")
+        options.append((kind, name, *rest.split(": ", 1)))
+    for kind, name, line, fee in options:
+        label = f"{kind} card" if name == ALL_CARDS else name if kind in name.lower() else f"{name} ({kind})"
+        both = any(o[:2] == (kind, name) and o[3] != fee for o in options)  # UBL and UBL Ameen do not take the same
+        fees.setdefault((kind, fee), (label + (f", {compare.LINES[line]}" if both else ""), f"{'' if name == ALL_CARDS else name} {kind} card" + (f" {line}" if both else "")))
+    return list(fees.values())
+
+
+def _costs_of(state, known, unknown):
+    """[(name of the card, its cases, or a text why there is no total)] for one bank"""
+    language, card = state["language"], known.get("card") or "card"  # "card" = any card of the bank
+    result = cost_calculator(known["bank"], card, known["amount"], known.get("region"), known.get("filer"))
+    question = next((q for q in result.get("ask", []) if q["what"] == "card"), None) if result["status"] == "ask" else None
+    if question and "has no card" in question.get("why", ""):
+        return [(card, say(language, "no card", bank=BANK_NAMES[find_bank(known["bank"])[0]], name=card).strip())]
+    out = []
+    for label, name in _card_options(question) if question else [(card, card)]:
+        cases = _cases(known, name, unknown)
+        if not cases:
+            why = cost_calculator(known["bank"], name, known["amount"], known.get("region") or "Sindh", known.get("filer") or "filer")
+            rows = why.get("fee_rows") or []
+            cases = answers.paypak_text(why, language) if why["status"] == "may_not_work" else compare.short_fee(rows[0], language) if rows else say(language, "missing")
+        out.append((label, cases))
+    return out
+
+
+def _compare_costs(state, unknown):
+    """What a purchase abroad costs at several banks"""
+    language, found = state["language"], []
+    banks, texts = _each_bank(state)
+    for name, known in banks:
+        options = _costs_of(state, known, unknown)
+        found += [(name if len(options) == 1 else f"{name}, {label}", cases) for label, cases in options]
+    card = next((k["card"] for _, k in banks if set(words(k.get("card"))) - FILLERS), "debit card / credit card")
+    if not found:
+        return {"texts": texts}
+    table, rows = compare.costs(found, known["amount"], card, language)
+    return {"texts": texts, "tables": [table], "valid": _valid(rows, language), "open": {"bank": ALL_BANKS, "debit or credit card": [], **{u: [] for u in unknown}}}
+
+
+def _rates(state, question):
+    """Without an amount there is no total: the rate of the bank, or of each bank, and then the question for the amount"""
+    known = state["known"]
+    if state["compare"]:
+        return {**_side_by_side({**state, "services": [PURCHASE], "happened": []}), **(question or {})}
+    shown = fee_lookup(known["bank"], PURCHASE, known.get("card"))
+    if not shown.get("rows"):
+        shown = fee_lookup(known["bank"], PURCHASE)
+    view = answers.fee_view(shown)
+    return {"views": [view if question else {**view, "message": "No total: this is not known: amount in rupees."}], "open": _left_open(shown), **(question or {})}
+
+
 def cost(state):
     language, known = state["language"], state["known"]
-    stop = _bank(state)
-    if stop:
+    if not state["compare"] and (stop := _unknown_bank(state)):
         return stop
-    result = cost_calculator(known["bank"], known.get("card"), known.get("amount"), known.get("region"), known.get("filer"))
-    if result["status"] == "may_not_work":
-        return {"texts": [answers.paypak_text(result, language)]}
-    if result["status"] == "ask":
-        first = result["ask"][0]
-        what, options, before, key = first["what"], first["options"], "", None
-        if what == "card":
-            why = first.get("why", "")
-            if "has no card" in why:
-                before, key = say(language, "no card", bank=BANK_NAMES[find_bank(known["bank"])[0]], name=known["card"]), "unknown card"
-            elif not why:
-                what = "any card"
-            elif first["differ"] == "card":
-                names = [o.split(" | ")[1] for o in options]
-                options = [n for n in names if n != ALL_CARDS] + [say(language, "other card")] * (ALL_CARDS in names)
-            else:
-                what = first["differ"]
-        elif what == "amount in rupees" and state["foreign"]:
-            key, before = "amount in other money", ""
-            what = "amount in other money"
-        unknown = [q["what"] for q in result["ask"]]
-        if set(unknown) <= {"region", "filer or non-filer"} and set(unknown) & set(state["dont_know"]):
-            cases = _cases(known, unknown)
-            if cases:
-                return {"texts": [answers.cases_text(cases, unknown, language)], "cases": [answers.cases_table(cases)]}
-        question = None if first["what"] in state["dont_know"] or what in state["dont_know"] else _question(state, what, options, before, key)
-        if question:
-            question["pending"]["other"] = say(language, "other card") in options
-            return question
-        # the customer can not tell us this: show the bank's fee, without a total
-        shown = fee_lookup(known["bank"], PURCHASE, known.get("card"))
-        if not shown.get("rows"):
-            shown = fee_lookup(known["bank"], PURCHASE)
-        view = answers.fee_view(shown)
-        return {"views": [{**view, "message": f"No total: this is not known: {first['what']}."}]}
-    return {"views": [answers.cost_view(result)]}
+    unknown = [what for what, key in (("region", "region"), ("filer or non-filer", "filer")) if not known.get(key)]
+    if state["compare"] and known.get("amount"):
+        return _compare_costs(state, unknown)
+    if not state["compare"]:
+        result = cost_calculator(known["bank"], known.get("card"), known.get("amount"), known.get("region"), known.get("filer"))
+        if result["status"] == "may_not_work":
+            return {"texts": [answers.paypak_text(result, language)]}
+        if result["status"] != "ask":
+            return {"views": [answers.cost_view(result)], "open": {"bank": ALL_BANKS, "region": [], "filer or non-filer": []}}
+        first = next((q for q in result["ask"] if q["what"] == "card"), {})
+        if "has no card" in first.get("why", ""):
+            before = say(language, "no card", bank=BANK_NAMES[find_bank(known["bank"])[0]], name=known["card"])
+            question = _question(state, "card", first["options"], before, "unknown card")
+            if question:
+                return question
+            known = {k: v for k, v in known.items() if k != "card"}
+            state = {**state, "known": known}
+    if not known.get("amount"):
+        what = "amount in other money" if state["foreign"] else "amount in rupees"
+        # asked once for each bank and card: who then tells the card still has to tell the amount
+        asked = None if state["dont_know"] else _question(state, what, key=f"{what}, {known.get('bank')}, {known.get('card')}")
+        return _rates(state, asked)
+    texts, cases, last, sources = [], [], [], []
+    options = _costs_of(state, known, unknown)
+    for label, found in options:
+        if isinstance(found, str):
+            texts.append(f"{BANK_NAMES[find_bank(known['bank'])[0]]}, {label}: {found}")
+            continue
+        label = label if len(options) > 1 else None
+        body, tail, source = answers.cases_text(found, unknown, language, label)
+        sources.append(source)
+        texts.append(body)
+        cases.append(answers.cases_table(found, label))
+        last += [line for line in tail if line not in last]
+    return {"texts": [*texts, *last, *dict.fromkeys("\n".join(sources).split("\n"))], "cases": cases, "open": {"bank": ALL_BANKS, **{u: [] for u in unknown}, **({"debit or credit card": [], "card": [label for label, _ in options]} if len(options) > 1 else {})}}
 
 
 def _search(state, bank, k):
@@ -693,7 +900,7 @@ def _search(state, bank, k):
 
 def rules(state):
     """The rules of SBP, and first those in the PDF of the bank if the customer named one"""
-    bank = state["known"].get("bank")
+    bank = None if state.get("compare") else state["known"].get("bank")
     views, texts = list(state.get("views") or []), list(state.get("texts") or [])
     if bank and not find_bank(bank)[0]:
         if not texts:
@@ -757,21 +964,32 @@ def _reply(sections):
     return {"reply": "\n".join(s["text"] for s in sections), "sections": sections}
 
 
-def answer(state):
-    """Sections: "note" (a fixed text, with cases), "fees" (tables), "answer" (the cost and the rules, with costs), "sources" (quotes), "pages", "valid" (lists)"""
-    language, views, log = state["language"], state.get("views") or [], list(state["log"])
-    sections = [{"kind": "note", "text": "\n".join(filter(None, state.get("texts") or [])), "cases": state.get("cases") or []}]
-    valid = {"kind": "valid", "text": answers.last_line(views, language), "lists": list({v["list"]["source"]: v["list"] for v in views if v.get("list")}.values())}
+def _facts(state):
+    """(the sections that the program writes, the section with the sources)"""
+    language, views, tables = state["language"], state.get("views") or [], state.get("tables") or []
+    sections = [{"kind": "note", "text": "\n".join(filter(None, state.get("texts") or [])), "cases": state.get("cases") or []}, *tables]
     fees = [view for view in views if view["tool"] == "fee_lookup"]
     if fees:
         sections.append({"kind": "fees", "text": answers.fees_text(fees, language), "tables": answers.fee_tables(fees, language)})
+    sections.append({"kind": "note", "text": "\n".join(dict.fromkeys(state.get("missing") or [])), "cases": []})
+    lists = {v["source"]: v for v in [*(state.get("valid") or {}).get("lists", []), *(v["list"] for v in views if v.get("list"))]}
+    text = "\n".join(filter(None, [(state.get("valid") or {}).get("text"), answers.last_line(views, language)]))
+    return sections, {"kind": "valid", "text": text, "lists": list(lists.values())}
+
+
+def answer(state):
+    """Sections: "note" (a fixed text, with cases), "table" (compare), "fees" (tables), "answer" (the cost and the rules, with costs), "sources" (quotes),
+    "pages", "valid" (lists)"""
+    language, views, log = state["language"], state.get("views") or [], list(state["log"])
+    sections, valid = _facts(state)
+    fees = [view for view in views if view["tool"] == "fee_lookup"]
     rest = answers.with_ids([view for view in views if view["tool"] != "fee_lookup"])
     if not rest:
         return _reply([*sections, valid])
     used_tools = {view["tool"] for view in rest}
     prompt = ANSWER.format(language=LANGUAGES[language]) + "".join(
         part for tool, part in (("cost_calculator", COST_PART), ("regs_search", RULES_PART)) if tool in used_tools)
-    printed = [view["fees"][0]["service"] for view in fees if view.get("fees")]
+    printed = [view["fees"][0]["service"] for view in fees if view.get("fees")] + (state["services"] if state.get("tables") else [])
     data = {"question": state["shown"], **({"fees_already_printed": printed} if printed else {}), "tool_results": [answers.for_llm(view) for view in rest]}
     parts, tries = llm.complete(prompt, json.dumps(data, ensure_ascii=False), as_json=True, read=answers.read_parts, effort="medium")
     log += [f"answer, {line}" for line in tries]
@@ -788,7 +1006,9 @@ def answer(state):
 
 
 def ask(state):
-    return _reply([{"kind": "question", "text": state["pending"]["text"]}])
+    """The question comes last, after what can be said without the answer"""
+    sections, valid = _facts(state)
+    return _reply([*sections, valid, {"kind": "question", "text": state["pending"]["text"]}])
 
 
 def refuse(state):
@@ -832,4 +1052,5 @@ def reply(message, chat):
     """The state after this message: reply, route, known, pending, log ... Chats are kept in memory until the program ends."""
     if not (message or "").strip():
         raise ValueError("The message is empty")
-    return app().invoke({"message": message.strip()[:2000]}, {"configurable": {"thread_id": chat}})
+    with remember():
+        return app().invoke({"message": message.strip()[:2000]}, {"configurable": {"thread_id": chat}})

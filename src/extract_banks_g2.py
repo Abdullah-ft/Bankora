@@ -270,11 +270,12 @@ def make_blocks(bank, doc):
             note(56, cut.text(56, r"^Whenever SWIFT", r"^In addition to above", 60, 560)),
         ], "In condition_note write three points: for students, for education purpose; foreign bank charges are added; SWIFT "
            "charges are taken whenever a SWIFT message is sent.")
+        # PDF page 59 has Rs. 1,000 for "Short Text/LC amendment & other messages". It does not name transfers, so it is not used here.
         block("swift", [
-            table(59, 60, 309, 460)(r"^b\) Short Text", r"^IMPORTANT", SWIFT,
-                                    review="the PDF does not name transfers; they fall under 'other messages'"),
+            p55(r"^In addition, SWIFT", r"^ii\) Remittance", SWIFT,
+                review="the outward remittance pages give no SWIFT amount; page 59 has Rs. 1,000 for 'other messages', but does not name transfers"),
             note(56, cut.text(56, r"^Whenever SWIFT", r"^In addition to above", 60, 560)),
-        ], "In condition_note write that it is the charge for short and other messages, taken whenever a SWIFT message is sent.")
+        ], "Status is at_actual. In condition_note write that SWIFT charges are extra and that the PDF does not state the amount for transfers.")
         block("other_banks", [p57(r"^1\) Correspondent", r"^2\) Foreign", OTHER_BANKS)],
               "condition_note says that these are the charges of correspondent (foreign) banks.")
         # Stop payment of cheque / TT / PO / DD (PDF pages 11 and 73) is left for group 7.
@@ -313,11 +314,12 @@ def make_blocks(bank, doc):
             note(90, cut.text(90, r"^Whenever SWIFT", r"^In addition to above", 60, 560)),
         ], "In condition_note write three points: for students, for education purpose; foreign bank charges are added; SWIFT "
            "charges are taken whenever a SWIFT message is sent.", "islamic")
+        # The same Rs. 1,000 for "other messages" is on PDF page 92
         block("ameen_swift", [
-            table(92, 65, 296, 460)(r"^b\) Short Text", r"^IMPORTANT", SWIFT,
-                                    review="the PDF does not name transfers; they fall under 'other messages'"),
+            p88(r"^In addition, SWIFT", r"^ii\) Remittance", SWIFT,
+                review="the outward remittance pages give no SWIFT amount; page 92 has Rs. 1,000 for 'other messages', but does not name transfers"),
             note(90, cut.text(90, r"^Whenever SWIFT", r"^In addition to above", 60, 560)),
-        ], "In condition_note write that it is the charge for short and other messages, taken whenever a SWIFT message is sent.",
+        ], "Status is at_actual. In condition_note write that SWIFT charges are extra and that the PDF does not state the amount for transfers.",
               "islamic")
         block("ameen_other_banks", [p90(r"^1\) Correspondent", r"^2\) Foreign", OTHER_BANKS)],
               "condition_note says that these are the charges of correspondent (foreign) banks.", "islamic")
@@ -601,7 +603,7 @@ def problems(r, b):
     else:
         if numbers or r["is_up_to"]:
             bad.append(f"{r['status']} with a number")
-        words = {"free": r"\b(nil|free\d?|waived|no charges?)\b", "at_actual": r"\bat actual\b",
+        words = {"free": r"\b(nil|free\d?|waived|no charges?)\b", "at_actual": r"\bat actual\b|\bcharges also apply\b",
                  "not_offered": r"\bnot allowed\b"}
         if not re.search(words[r["status"]], text):
             bad.append(f"{r['status']} does not fit the text")

@@ -10,7 +10,7 @@ import sys
 from collections import Counter, defaultdict
 
 from banks_partA_rows import (ANNUAL, APP, BALANCE, BENEFITS, BOOK, BOOK_KEEP, BOOK_SEND, BREAK, CARD_SERVICES,
-                              CERTIFICATE, CLOSE, COPY, CORE, COUNTER, DELIVERY, DISPUTE, DUPLICATE, ISSUE, KEY, LIMIT,
+                              CERTIFICATE, CLOSE, COPY, CORE, COUNTER, DELIVERY, DISPUTE, DUPLICATE, ISSUE, KEY, KEY_NEW, LIMIT,
                               LOCKER, LOW, MAINTAIN, MEMBER, NEW_ACCOUNT_TYPES, OPERATOR, PERK, REPLACE, SECURITY, SERVICE,
                               SHOP, SMS, SMS_DIGITAL, STANDING, STATEMENT, SUPP, SUPP_REPLACE, TOKEN, UPKEEP_SERVICES,
                               WAKE)
@@ -67,7 +67,7 @@ GENERAL = {
         KEY: ["16000", "20000", "24000", "32000"], SECURITY: ["80000", "100000", "140000", "190000"], BREAK: ["actual"],
         DUPLICATE: ["35"], BOOK: ["24", "38"], SMS_DIGITAL: ["free"], SMS: ["250"], SERVICE: ["free"], BALANCE: ["350"],
         MAINTAIN: ["350"], CLOSE: ["free"], STANDING: ["240", "USD 6"], COPY: ["250"], COUNTER: ["300"],
-        CERTIFICATE: ["1200"], (SHOP, "All cards"): ["none"]},
+        CERTIFICATE: ["1200"], KEY_NEW: ["none"], (SHOP, "All cards"): ["none"]},
     ("UBL", CON): {
         **grid({"UBL VISA Premium Plus Debit Card": "4000 4000 2000 2500", "UBL Mastercard Premium Debit Card": "3000 3000 2000 1500",
                 "UBL VISA Premium Debit Card": "3000 3000 2000 1500", "UBL UnionPay Debit Card": "2500 2500 2000 1500",
@@ -127,7 +127,7 @@ short = {"issue": ISSUE, "annual": ANNUAL, "replace": REPLACE, "supp": SUPP, "lo
          "limit": LIMIT, "perk": PERK, "service": SERVICE, "member": MEMBER, "benefits": BENEFITS, "counter": COUNTER,
          "close": CLOSE, "wake": WAKE, "sms": SMS, "digital": SMS_DIGITAL, "book": BOOK, "send": BOOK_SEND, "keep": BOOK_KEEP,
          "duplicate": DUPLICATE, "statement": STATEMENT, "balance": BALANCE, "maintain": MAINTAIN, "certificate": CERTIFICATE,
-         "standing": STANDING, "copy": COPY, "locker": LOCKER, "key": KEY, "break": BREAK}
+         "standing": STANDING, "copy": COPY, "locker": LOCKER, "key": KEY, "newkey": KEY_NEW, "break": BREAK}
 UBL_FCY = ("issue: USD_15 GBP_12 EUR_14 AED_56 SAR_57 CNY_75; annual: USD_15 GBP_12 EUR_14 AED_56 SAR_57 CNY_75; "
            "replace: USD_10 GBP_10 EUR_10 AED_35 SAR_35 CNY_45")
 SENIORS = "book: 12 19; locker: 4000; issue: 1750 2250; annual: 1750 2250"
@@ -187,7 +187,7 @@ SPECIAL = {
     ("MCB", CON, "asaan", "MCB Direct Asaan Digital Accounts"): "issue: free",
     ("MCB", CON, "premium", "MCB Privilege Banking"):
         "book: 1@2000000; sms: 1@2000000; duplicate: 1@2000000; standing: 1@2000000; maintain: 1@2000000; balance: 1@2000000; "
-        "locker: 1@2000000; issue: 1@2000000; annual: 1@2000000; replace: 1@2000000; low: 12000",
+        "locker: 1@2000000; newkey: 1@2000000; issue: 1@2000000; annual: 1@2000000; replace: 1@2000000; low: 12000",
     ("MCB", CON, "asaan", "MCB Asaan Remittance Account"): "issue: freex2; annual: freex2",
     ("MCB", CON, "named_account", "MCB Motherland Accounts"): "book: 1; annual: 1",
     ("UBL", CON, "premium", "UBL VISA Infinite card holders"): "issue: 45000; annual: 45000; replace: 2000; supp: 45000",
@@ -358,11 +358,12 @@ MUST_SAY = [
     ("HBL", MEMBER, "Prestige", None, r"5 million|5,000,000|5 M"),
 ]
 # not_found needs silence: these words must not be on these pages (None = every page of that line, second list = pages
-# that were read and are about something else: MCB 24 purchase abroad, 25 shops; UBL 38 shops, 40 declined payment,
+# that were read and are about something else: MCB 41 Privilege Banking, 24 purchase abroad, 25 shops; UBL 38 shops, 40 declined payment,
 # 43 loan, 47 credit card, 12 15 22 77 named accounts; HBL 15 credit card, 28 heading, 29 32 33 special accounts).
 SILENCE = {
     ("MEEZAN", ISL, SERVICE): (r"(?i)account maintenance (fee|charge)|minimum balance charge|below minimum balance|non[- ]maintenance", []),
     ("MCB", CON, SHOP): (r"(?i)\bPOS\b|point of sale|e-?commerce", [24, 25]),
+    ("MCB", CON, KEY_NEW): (r"(?i)key replacement|(lost|loss of|duplicate|new) (locker )?key|key (is )?lost", [41]),
     ("UBL", CON, DISPUTE): (r"(?i)arbitration|charge ?back", [38, 47]),
     ("UBL", ISL, DISPUTE): (r"(?i)arbitration|charge ?back", []),
     ("UBL", CON, SHOP): (r"(?i)(domestic|local) (POS|purchase|e-?commerce)", [40]),

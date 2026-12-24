@@ -48,16 +48,28 @@ export type CasesTableData = {
     total: string;
   }[];
 };
+/** Several banks (or cards) next to each other. A cell has one block for each different condition. */
+export type CompareBlock = { fees: { who: string | null; fee: string }[]; more: string | null; note: string | null; page: string | null };
+export type CompareTableData = {
+  over: string;
+  title: string;
+  first: string;
+  columns: string[];
+  rows: { name: string; cells: CompareBlock[][] }[];
+};
 export type Quote = { document: string; pdf_page: string; text: string };
 
 // "text" is always the whole section as plain text. The other fields are the same facts as tables.
 export type Section = {
-  kind: "question" | "note" | "fees" | "answer" | "sources" | "pages" | "valid";
+  kind: "question" | "note" | "fees" | "answer" | "sources" | "pages" | "valid" | "table";
   text: string;
   tables?: FeeTableData[];
   costs?: CostTableData[];
   cases?: CasesTableData[];
   quotes?: Quote[];
+  compare?: CompareTableData[];
+  before?: string[];
+  after?: string[];
 };
 
 export type Answer = {

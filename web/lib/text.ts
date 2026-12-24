@@ -53,8 +53,8 @@ const TEXT = {
   },
   how: { en: "How an answer is made", ur: "Jawab kaise banta hai" },
   how1: {
-    en: "A language model reads your question. If a detail is missing, such as the bank or the card, Bankora asks for it.",
-    ur: "Language model aap ka sawal parhta hai. Agar koi detail na ho, jaise bank ya card, to Bankora poochta hai.",
+    en: "A language model reads your question. If you do not name a bank or a card, you see all of them together. Bankora asks only if it can not answer without a detail.",
+    ur: "Language model aap ka sawal parhta hai. Agar aap bank ya card na likhein, to sab aik saath nazar aate hain. Bankora sirf tab poochta hai jab us detail ke baghair jawab mumkin na ho.",
   },
   how2: {
     en: "The fees are copied from the bank's list, not written by the model. Totals are calculated by the program.",

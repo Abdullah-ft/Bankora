@@ -50,6 +50,19 @@ test("all cases as a table, and no line of the text is lost", async ({ page }) =
   await expect(page.getByText("= PKR 572")).toHaveCount(0);
 });
 
+test("all banks side by side, also on a phone", async ({ page }) => {
+  await send(page, "SMS alert charges of all banks");
+  const table = page.getByRole("table");
+  await expect(table.getByRole("row")).toHaveCount(3);
+  await expect(table.getByRole("row").nth(1)).toHaveText("HBLfreemonthlyPDF page 21PKR 325monthlyNothing with a balance of PKR 50,000 or abovePDF page 19");
+  await expect(table.getByRole("row").nth(2)).toHaveText("Allied Banknot found in PDFCurrent account: PKR 250Saving account: PKR 425monthlyPDF page 16");
+  await expect(page.getByText("Free: HBL; UBL.")).toBeVisible();
+  await expect(page.getByText("does not mean free")).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(table.getByText("PKR 425")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test("a rule with its source text and page", async ({ page }) => {
   await send(page, "rule");
   await expect(page.getByRole("blockquote")).toContainText("specific reason will be communicated in writing");

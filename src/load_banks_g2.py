@@ -17,7 +17,7 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[1]
 FILE = ROOT / "data/extracted/structured_banks_g2.json"
 CATEGORY = "remittance"
-OTHER_ROWS = 98  # fee_item rows of all other groups. Only group 1 for now; change it when group 3 is loaded.
+OTHER_ROWS = 2096  # fee_item rows of all other groups: 98 pay_abroad + 1174 of part A + 824 of part B. Change it when a group is added.
 COLUMNS = ["bank_product_name", "card_type", "card_name", "product_line", "service_name", "status", "percent",
            "fixed_amount", "min_amount", "max_amount", "is_up_to", "currency", "frequency", "tax_included",
            "tax_note", "condition_note", "pdf_page", "printed_page", "original_text"]

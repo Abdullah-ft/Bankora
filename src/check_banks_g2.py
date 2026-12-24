@@ -60,7 +60,7 @@ FACTS = {
     ("UBL", CON, None, DRAFT): [pct(0.12, 6, 30, "USD"), pct(0.25, 12, 60, "USD"), pct(0.25, 200),
                                 pct(0.12, 6, 30, "USD"), pct(0.25, 12, 60, "USD")],
     ("UBL", CON, None, STUDENT): [flat(200)],
-    ("UBL", CON, None, SWIFT): [flat(1000)],
+    ("UBL", CON, None, SWIFT): [ACTUAL],
     ("UBL", CON, None, OUR): [NOT_FOUND],
     ("UBL", CON, None, OTHER_BANKS): [ACTUAL],
     ("UBL", CON, None, CANCEL): [flat(500)],  # stop payment (pages 11 and 73) is left for group 7
@@ -72,7 +72,7 @@ FACTS = {
     ("UBL", ISL, None, FCY): [pct(0.12, 6, 30, "USD"), pct(0.25, 200)],
     ("UBL", ISL, None, DRAFT): [NOT_FOUND],
     ("UBL", ISL, None, STUDENT): [flat(200)],
-    ("UBL", ISL, None, SWIFT): [flat(1000)],
+    ("UBL", ISL, None, SWIFT): [ACTUAL],
     ("UBL", ISL, None, OUR): [NOT_FOUND],
     ("UBL", ISL, None, OTHER_BANKS): [ACTUAL],
     ("UBL", ISL, None, CANCEL): [flat(500)],
@@ -145,6 +145,8 @@ MUST_SAY = [
     (("HBL", CON, SALARY, DRAFT), None, r"salary.*does not say"),
     *[(("HBL", CON, PREMIUM, s), None, r"intermediary") for s in (PKR, FCY, INWARD)],
     (("UBL", CON, None, PKR), None, r"does not say which.*SWIFT"),
+    (("UBL", CON, None, SWIFT), None, r"^SWIFT extra, amount not stated"),  # the Rs. 1,000 of page 59 does not name transfers
+    (("UBL", ISL, None, SWIFT), None, r"^SWIFT extra, amount not stated"),
     (("UBL", CON, None, DRAFT), pct(0.12, 6, 30, "USD"), r"current.*SWIFT"),
     (("UBL", CON, None, DRAFT), pct(0.25, 12, 60, "USD"), r"saving.*SWIFT"),
     (("UBL", CON, None, CANCEL), flat(500), r"SWIFT.*foreign bank"),

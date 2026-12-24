@@ -32,15 +32,18 @@ COPY = "copy of paid cheque or old record"
 APP = "mobile or WhatsApp banking subscription"
 LOCKER, KEY, SECURITY = "locker annual fee", "locker key deposit", "locker security deposit instead of annual fee"
 BREAK, OPERATOR = "locker breaking charge", "locker operator change"
+KEY_NEW = "locker key replacement"
 
 CARD_SERVICES = [ISSUE, ANNUAL, REPLACE, SUPP, SUPP_REPLACE, LOW, DELIVERY, DISPUTE, SHOP, LIMIT, TOKEN, PERK]
 UPKEEP_SERVICES = [SERVICE, MEMBER, BENEFITS, COUNTER, CLOSE, WAKE, SMS, SMS_DIGITAL, BOOK, BOOK_SEND, BOOK_KEEP,
                    DUPLICATE, STATEMENT, BALANCE, MAINTAIN, CERTIFICATE, STANDING, COPY, APP, LOCKER, KEY, SECURITY,
-                   BREAK, OPERATOR]
+                   BREAK, OPERATOR, KEY_NEW]
 # Every bank must have an answer for these: a general row, or a not_found row made by the program.
 CORE = {**{s: "card" for s in (ISSUE, ANNUAL, REPLACE, SUPP, DISPUTE, SHOP)},
         **{s: "upkeep" for s in (SERVICE, CLOSE, SMS, SMS_DIGITAL, BOOK, DUPLICATE, BALANCE, MAINTAIN, STANDING,
                                  LOCKER, KEY, BREAK)}}
+# Only this bank gets a not_found row, because its PDF gives the fee for a special account only.
+CORE_OF_BANK = {"MCB": {KEY_NEW: "upkeep"}}
 # Why a not_found row deserves a look.
 WHY = {
     ("HBL", ISSUE): "PDF pages 20-21 only have an annual fee; the notes speak of issuance charges but give no amount",
@@ -48,6 +51,7 @@ WHY = {
     ("HBL", MAINTAIN): "PDF page 18 has a bank certificate for visa etc. (Rs. 470), and Prestige clients get this one free",
     ("UBL", "conventional", DISPUTE): "PDF page 47 has it only for credit cards (USD 500)",
     ("UBL", SERVICE): "the PDF only says zero minimum balance charges for some named accounts",
+    ("MCB", KEY_NEW): "PDF page 41 has it only on the free list for Privilege Banking",
     ("ABL", SMS_DIGITAL): "PDF page 16 only has SMS alerts for counter transactions",
 }
 
@@ -71,7 +75,7 @@ FREQUENCY = {ISSUE: "one_time", ANNUAL: "yearly", REPLACE: "per_card", SUPP: "ye
              DUPLICATE: "per_statement", STATEMENT: "per_statement", BALANCE: "per_certificate",
              MAINTAIN: "per_certificate", CERTIFICATE: "per_certificate", STANDING: "per_transaction",
              COPY: "per_item", APP: "monthly", LOCKER: "yearly", KEY: "one_time", SECURITY: "one_time",
-             BREAK: "one_time", OPERATOR: "one_time"}
+             BREAK: "one_time", OPERATOR: "one_time", KEY_NEW: "per_item"}
 
 rows, now = [], {}
 
@@ -596,7 +600,7 @@ def mcb():
     look = "the PDF says 'Free' in the heading and Rs. 1 in the footnote"
     for service, label, card in ((BOOK, "Cheque book Issuance", None), (SMS, "SMS Alert", None), (DUPLICATE, "Duplicate Statements", None),
                                  (STANDING, "Standing Instructions", None), (MAINTAIN, "Account Maintenance Certificate", None),
-                                 (BALANCE, "Balance Confirmation Certificate", None), (LOCKER, "Locker Facility", None),
+                                 (BALANCE, "Balance Confirmation Certificate", None), (LOCKER, "Locker Facility", None), (KEY_NEW, "Locker Key Replacement", None),
                                  *((s, "**MCB Visa Signature Debit Card (Issuance / Renewal / Replacement)", "Visa Signature")
                                    for s in (ISSUE, ANNUAL, REPLACE))):
         add(41, service, "1", f"^Free Banking Facilities* | {one} | {label}", note, card, 2_000_000, freq="per_facility", look=look)

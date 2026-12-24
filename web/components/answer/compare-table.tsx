@@ -1,0 +1,35 @@
+import { text } from "@/lib/text";
+import type { CompareBlock, CompareTableData, Language } from "@/lib/types";
+import { DataTable, type Column } from "./data-table";
+
+function Block({ block, language }: { block: CompareBlock; language: Language }) {
+  const small = [block.more, block.note, block.page && `${text("page", language)} ${block.page}`].filter(Boolean);
+  return (
+    <span className="block not-first:mt-2">
+      {block.fees.map(({ who, fee }, n) => (
+        <span key={n} className="block">
+          {who && `${who}: `}
+          <strong>{fee}</strong>
+        </span>
+      ))}
+      {small.map((line, n) => (
+        <span key={n} className="block text-sm text-muted-foreground">
+          {line}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Banks or cards next to each other. On a phone each bank is a card. */
+export function CompareTable({ table, language }: { table: CompareTableData; language: Language }) {
+  const columns: Column<CompareTableData["rows"][number]>[] = [
+    { head: table.first, cell: (row) => <span className="font-medium">{row.name}</span>, card: "name" },
+    ...table.columns.map((head, n) => ({
+      head,
+      cell: (row: CompareTableData["rows"][number]) =>
+        row.cells[n]?.length ? row.cells[n].map((block, i) => <Block key={i} block={block} language={language} />) : null,
+    })),
+  ];
+  return <DataTable over={table.over} title={table.title} columns={columns} rows={table.rows} />;
+}

@@ -13,7 +13,13 @@ const table = (more) => ({ bank: "Meezan Bank", service: "card annual fee", mess
   other_accounts: [], not_named: false, ...more });
 const CASE = { places: ["Punjab"], bank_fee: "PKR 450", tax: "sales tax on services", tax_rate: "16%", tax_amount: "PKR 72", advance: "advance tax 236Y" };
 
+const block = (fee, page, more = {}) => ({ fees: [{ who: null, fee }], more: "monthly", note: null, page, ...more });
+
 const ANSWERS = {
+  "SMS alert charges of all banks": () => answer([{ kind: "table", text: "...", before: ["Free: HBL; UBL."], after: ['"Not found in PDF" does not mean free.'],
+    compare: [{ over: "HBL, Allied Bank", title: "SMS alerts", first: "Bank", columns: ["SMS alerts, digital transactions", "SMS alerts, branch transactions"], rows: [
+      { name: "HBL", cells: [[block("free", "21")], [block("PKR 325", "19", { note: "Nothing with a balance of PKR 50,000 or above" })]] },
+      { name: "Allied Bank", cells: [[block("not found in PDF", null, { more: null })], [block("PKR 250", "16", { fees: [{ who: "Current account", fee: "PKR 250" }, { who: "Saving account", fee: "PKR 425" }] })]] }] }] }, VALID]),
   "What is the annual fee of a debit card?": () => question("Which bank: HBL, UBL, MCB, Allied or Meezan?"),
   locker: () => answer([{ kind: "fees", text: "Allied Bank, locker breaking charge:\n- ...\nNote: the list does not say if you pay this in your case.",
     tables: [table({ bank: "Allied Bank", service: "locker breaking charge", not_named: true, other_accounts: ["Allied Express Account"],

@@ -283,7 +283,7 @@ def line_of(bank, page):
 
 
 def build(bank, pages):
-    from banks_partA_rows import CORE, WHY, rows_of  # the answers
+    from banks_partA_rows import CORE, CORE_OF_BANK, WHY, rows_of  # the answers
 
     prove_tax(bank, pages)
     out = []
@@ -316,7 +316,7 @@ def build(bank, pages):
         out.append(row)
 
     for line in sorted({line_of(bank, n) for n in ([50, 70] if bank == "UBL" else [1])}):
-        for service, category in CORE.items():
+        for service, category in {**CORE, **CORE_OF_BANK.get(bank, {})}.items():
             if not any(r["service_name"] == service and r["product_line"] == line and not r["account_type"] for r in out):
                 row = dict.fromkeys(COLUMNS)
                 why = WHY.get((bank, line, service)) or WHY.get((bank, service))

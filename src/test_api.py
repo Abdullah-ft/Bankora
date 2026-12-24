@@ -70,9 +70,10 @@ def test_answers():
 
     client = fresh()
     body = say(client, "Total cost of a foreign purchase of 10000 with an Allied debit card?", COST)[1]
-    show(body["question"] and kinds(body) == ["question"] and "Sindh, Punjab" in body["reply"] and body["new_conversation"], "a missing detail: one question", str(body))
+    cases = body["sections"][0].get("cases")
+    show(not body["question"] and "question" not in kinds(body) and cases and len(cases[0]["rows"]) == 6 and body["new_conversation"], "missing details: a table with all cases, and no question", str(body))
     body = say(client, "Lahore", turn("cost", continues=True, region="Lahore"))[1]
-    show(body["question"] and "filer" in body["reply"] and not body["new_conversation"], "a follow-up answer is understood", str(body))
+    show("= PKR 572" in body["reply"] and "567.50" not in body["reply"] and not body["new_conversation"], "a follow-up answer is understood", str(body))
     body = say(client, "I don't know", turn("out_of_scope"))[1]
     cases = body["sections"][0].get("cases")
     show(cases and [(r["places"], r["tax_status"], r["total"]) for r in cases[0]["rows"]] == [(["Punjab"], "filer", "PKR 572"), (["Punjab"], "non-filer", "PKR 622")]
@@ -82,6 +83,10 @@ def test_answers():
     show(costs and costs[0]["total"] == "PKR 572" and [r["rate"] for r in costs[0]["rows"]][:3] == ["4.5%, minimum PKR 100", "16%", "0.5%"] and costs[0]["rows"][0]["pdf_pages"] == [12],
          "a cost has a table with rates, amounts and page", str(body))
 
+    body = say(fresh(), "compare HBL and UBL debit card annual fee", turn("fee", services=["card annual fee"], banks=["HBL", "UBL"], card="debit card"))[1]
+    table = next((s for s in body["sections"] if s["kind"] == "table"), {}).get("compare")
+    show(table and [r["name"] for r in table[0]["rows"]] == ["HBL", "UBL"] and table[0]["rows"][0]["cells"][0][0]["fees"][0] == {"who": "PayPak Chip", "fee": "PKR 2,200"}
+         and table[0]["rows"][0]["cells"][0][0]["page"] == "20" and "\n".join(s["text"] for s in body["sections"]) == body["reply"], "two banks: one table with the fee, the card and the page", str(body))
     body = say(fresh(), "Can a bank refuse my account?", turn("rules", rewrite="Can a bank refuse to open an account?", formal="decline account opening request"),
                lambda data: {"parts": [{"text": "The bank tells you the reason in writing.", "match": "same",
                                         "sources": [next(s for v in data["tool_results"] for t in v["texts"] for s, line in t["sentences"].items() if "specific reason will be" in line)]}]})[1]

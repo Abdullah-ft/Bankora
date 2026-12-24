@@ -1,14 +1,18 @@
 """Tax rates from public.tax_rate. A rate is never written in the program. Works with any psycopg connection."""
 from psycopg.rows import tuple_row
 
+from db import once
+
 ABROAD = "advance tax 236Y"
 BANKING = "banking services"
 VALID = "effective_from <= %s and (effective_to is null or effective_to >= %s)"
 
 
 def _rows(conn, sql, values):
-    with conn.cursor(row_factory=tuple_row) as cur:
-        return cur.execute(sql, values).fetchall()
+    def work():
+        with conn.cursor(row_factory=tuple_row) as cur:
+            return cur.execute(sql, values).fetchall()
+    return once((sql, repr(values)), work)
 
 
 def rate(conn, tax, filer="any", region=None, day=None):

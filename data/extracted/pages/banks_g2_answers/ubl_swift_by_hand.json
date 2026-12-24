@@ -1,0 +1,18 @@
+{
+  "filled_by": "claude-opus-5-6",
+  "source": "FEE [SWIFT charge] In addition, SWIFT message charges and foreign bank charges also apply.\nNOTE Whenever SWIFT message is sent, SWIFT/Communication charges will be recovered from customer.",
+  "rows": [
+    {
+      "service_name": "SWIFT charge",
+      "status": "at_actual",
+      "percent": null,
+      "fixed_amount": null,
+      "min_amount": null,
+      "max_amount": null,
+      "is_up_to": false,
+      "currency": "PKR",
+      "condition_note": "SWIFT extra, amount not stated. The pages for outward transfers say that SWIFT charges are added, but give no amount.",
+      "evidence": "In addition, SWIFT message charges and foreign bank charges also apply."
+    }
+  ]
+}

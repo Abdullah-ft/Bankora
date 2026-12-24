@@ -85,7 +85,7 @@ TESTS = [
     ("I pay my son's university abroad through Allied. What is the fee?", ask("ABL", STUDENT), [flat(400)]),
     ("Same at UBL?", ask("UBL", STUDENT), [flat(200)]),
     ("What is the SWIFT charge at HBL?", ask("HBL", SWIFT), [flat(500)]),
-    ("And at UBL?", ask("UBL", SWIFT), [flat(1000)]),
+    ("And at UBL? (extra, but the PDF gives no amount for transfers)", ask("UBL", SWIFT), [no_number("at_actual")]),
     ("And at MCB?", ask("MCB", SWIFT), [flat(1000)]),
     ("And at Allied?", ask("ABL", SWIFT), [flat(700)]),
     ("And at Meezan?", ask("MEEZAN", SWIFT, ISL), [flat(750)]),

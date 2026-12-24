@@ -8,6 +8,7 @@ from functools import lru_cache
 from db import ask
 from tools.common import MCB_FREE, words
 
+MAX_ACCOUNTS = 6  # special accounts that are named below a fee
 MAX_CARDS = 12  # card names in the message that there is no fee for a card
 MAX_TEXT = 8000  # characters of rule texts in one LLM call: about 2,200 tokens
 BANK_NAMES = {"HBL": "HBL", "UBL": "UBL", "MCB": "MCB", "ABL": "Allied Bank", "MEEZAN": "Meezan Bank", "SBP": "State Bank of Pakistan (SBP)"}
@@ -15,8 +16,6 @@ BANKS = {"en": "HBL, UBL, MCB, Allied or Meezan", "ur": "HBL, UBL, MCB, Allied y
 
 TEXT = {
     "en": {
-        "bank": "Which bank: {options}?",
-        "one bank": "I can look at one bank at a time. Which one first: {options}?",
         "service": "Which fee do you mean? For example: cheque book, ATM withdrawal, bank transfer or card annual fee.",
         "debit or credit card": "Is it a debit card or a credit card?",
         "card": "Which card is it? For example: {options}.",
@@ -30,7 +29,7 @@ TEXT = {
         "filer or non-filer": "Are you a tax filer or a non-filer?",
         "no card": "{bank} has no {name!r} in its list. ",
         "unknown bank": "I have no data for {name}. I only have " + BANKS["en"].replace(" or ", " and ") + ".",
-        "not found": "I could not find a fee for this in the {bank} list: {service}. That does not mean it is free. Please ask the bank.",
+        "not found": "{bank}, {service}: not found in PDF. I could not find this fee, and that does not mean it is free. Please ask the bank.",
         "no service": "I could not find this fee in my data. That does not mean it is free. Please ask the bank.",
         "account benefits": "Account benefits and account types are not covered yet. I can only answer about fees, card costs abroad and rules.",
         "credit card basics": "Credit card basics (credit card annual fee, markup, late payment, limit) are not covered yet. For credit cards I only have the fees for use abroad.",
@@ -64,10 +63,36 @@ TEXT = {
         "left out": "A part about the rules is left out, because it did not pass my check. Please ask the bank.",
         "condition": "Condition in the PDF: {clauses}.",
         "word for word": "The PDF says, word for word:",
+        "missing": "not found in PDF",
+        "not free": "\"Not found in PDF\" does not mean free.",
+        "tax extra": "Tax on the fees is extra, if nothing else is said.",
+        "mcb free": "MCB: free means Rs. 1 plus tax, unless SBP has ordered it to be free (PDF page 5).",
+        "free at": "Free: {banks}.",
+        "lowest": "Lowest: {banks}, {fee}.",
+        "lowest rupees": "Lowest of the fees in rupees: {banks}, {fee}.",
+        "lowest total": "Lowest total in rupees: {banks}, {fee}. Not compared, because there is no total in rupees: {others}.",
+        "lowest cost": "Lowest: {banks}, bank fee {fee}.",
+        "own fees": "Some accounts have their own fee: {names}.",
+        "and more": "{names} and {n} more",
+        "total for": "Total for {amount}, before tax",
+        "no total": "no total: {why}",
+        "in dollars": "fee is in {currency}, the bank publishes no exchange rate",
+        "bank fee": "Bank fee",
+        "total case": "Extra cost: {case}",
+        "comparison": "Comparison of the banks",
+        "purchase abroad": "Purchase of {amount} abroad or on a foreign website, by {card}",
+        "cards title": "{bank} has {n} {kind}s in its fee list",
+        "card column": "Card", "bank column": "Bank", "annual": "Annual fee", "issuance": "Issuance fee", "page column": "PDF page",
+        "all have": "{what}, all cards: {text}.",
+        "all": "All of these: {text}",
+        "free with": "Free with a condition, see the table: {banks}.",
+        "special cards": "Only for special accounts: {names}.",
+        "column missing": "{what}: not found in PDF. This does not mean it is free.",
+        "case head": "{bank}, {card}: the extra cost of a purchase of {amount}:",
+        "same fee": "card annual fee (the issuance fee is the same)",
+        "only for": "{service}: only the list for {account} has it: {fee} (PDF page {page}).",
     },
     "ur": {
-        "bank": "Kaunsa bank: {options}?",
-        "one bank": "Main ek waqt mein ek bank dekh sakta hoon. Pehle kaunsa: {options}?",
         "service": "Aap kaunsi fee pooch rahe hain? Maslan: cheque book, ATM withdrawal, bank transfer ya card ki annual fee.",
         "debit or credit card": "Yeh debit card hai ya credit card?",
         "card": "Kaunsa card hai? Maslan: {options}.",
@@ -81,7 +106,7 @@ TEXT = {
         "filer or non-filer": "Aap tax filer hain ya non-filer?",
         "no card": "{bank} ki list mein {name!r} nahi hai. ",
         "unknown bank": "Mere paas {name} ka data nahi hai. Sirf " + BANKS["ur"].replace(" ya ", " aur ") + " ka data hai.",
-        "not found": "{bank} ki list mein iski fee nahi mili: {service}. Iska matlab yeh nahi ke yeh free hai. Bank se pooch lein.",
+        "not found": "{bank}, {service}: PDF mein nahi mili. Iska matlab yeh nahi ke yeh free hai. Bank se pooch lein.",
         "no service": "Mere data mein yeh fee nahi mili. Iska matlab yeh nahi ke yeh free hai. Bank se pooch lein.",
         "account benefits": "Account ke faide aur account types abhi shamil nahi hain. Main sirf fees, bahar card ke kharch aur rules bata sakta hoon.",
         "credit card basics": "Credit card ki basic maloomat (annual fee, markup, late payment, limit) abhi shamil nahi hain. Credit card ke liye sirf bahar istemal ki fees hain.",
@@ -115,6 +140,34 @@ TEXT = {
         "left out": "Rules ka ek hissa shamil nahi kiya, kyunke woh meri jaanch mein pass nahi hua. Bank se pooch lein.",
         "condition": "PDF mein shart: {clauses}.",
         "word for word": "PDF mein lafz ba lafz yeh likha hai:",
+        "missing": "PDF mein nahi mili",
+        "not free": "\"PDF mein nahi mili\" ka matlab free nahi hai.",
+        "tax extra": "Fees par tax alag hai, agar kuch aur na likha ho.",
+        "mcb free": "MCB: free ka matlab Rs. 1 aur tax hai, siwaye jab SBP ne free karne ka hukm diya ho (PDF page 5).",
+        "free at": "Free: {banks}.",
+        "lowest": "Sab se kam: {banks}, {fee}.",
+        "lowest rupees": "Rupay wali fees mein sab se kam: {banks}, {fee}.",
+        "lowest total": "Rupay mein sab se kam total: {banks}, {fee}. In ka muqabla nahi kiya, kyunke rupay mein total nahi hai: {others}.",
+        "lowest cost": "Sab se kam: {banks}, bank fee {fee}.",
+        "own fees": "Kuch accounts ki apni fee hai: {names}.",
+        "and more": "{names} aur {n} mazeed",
+        "total for": "{amount} ka total, tax se pehle",
+        "no total": "total nahi: {why}",
+        "in dollars": "fee {currency} mein hai, bank exchange rate publish nahi karta",
+        "bank fee": "Bank fee",
+        "total case": "Extra kharcha: {case}",
+        "comparison": "Banks ka muqabla",
+        "purchase abroad": "Bahar ya foreign website par {amount} ki khareedari, {card} se",
+        "cards title": "{bank} ki fee list mein {n} {kind} hain",
+        "card column": "Card", "bank column": "Bank", "annual": "Annual fee", "issuance": "Issuance fee", "page column": "PDF page",
+        "all have": "{what}, sab cards: {text}.",
+        "all": "In sab ke liye: {text}",
+        "free with": "Shart ke saath free, table dekhein: {banks}.",
+        "special cards": "Sirf khaas accounts ke liye: {names}.",
+        "column missing": "{what}: PDF mein nahi mili. Iska matlab yeh nahi ke yeh free hai.",
+        "case head": "{bank}, {card}: {amount} ki khareedari ka extra kharcha:",
+        "same fee": "card annual fee (issuance fee bhi yahi hai)",
+        "only for": "{service}: yeh sirf {account} ki list mein hai: {fee} (PDF page {page}).",
     },
 }
 
@@ -134,8 +187,18 @@ def _money(value, currency="PKR"):
     return f"{currency} {value:,}" if isinstance(value, int) else f"{currency} {value:,.2f}"
 
 
+NOT_STATED = "SWIFT extra, amount not stated"  # begins the condition of a SWIFT fee that the PDF names without an amount (UBL)
+
+
+def _condition(row):
+    """The condition without the words that already are the fee"""
+    return (row["condition_note"] or "").removeprefix(f"{NOT_STATED}. ") or None
+
+
 def _fee(row):
     """The fee in words, from the fields of the database"""
+    if row["status"] == "at_actual" and (row["condition_note"] or "").startswith(NOT_STATED):
+        return NOT_STATED
     if row["status"] != "charged":
         return {"free": "free", "at_actual": "actual cost, the PDF gives no amount", "not_offered": "not offered by the bank",
                 "not_found": "not given in the PDF. This does not mean it is free"}[row["status"]]
@@ -216,7 +279,7 @@ def fee_view(result, also=()):
     siblings = result.get("siblings") or rows
     for r in rows:
         share = _share_of_rent(r)
-        key = (r["service"], share or _fee(r), None if share else r["period"], _tax(r), r["condition_note"],
+        key = (r["service"], share or _fee(r), None if share else r["period"], _tax(r), _condition(r),
                r["account"] or r["account_type"] or ("normal fee, if there is no own fee or its condition is not met" if r in also else None), r["product_line"] if r["bank"] == "UBL" else None,
                r["pdf_page"], "normal locker (not digital)" if _normal_locker(r, siblings) else None)
         groups.setdefault(key, []).append(r)
@@ -263,6 +326,15 @@ def paypak_text(result, language):
         if r["pdf_page"]:
             text += say(language, "paypak fee", fee='"Nil"' if r["status"] == "free" else _fee(r), page=r["pdf_page"])
     return "\n".join(filter(None, [text, last_line([{"list": _valid(result["paypak_fee"])}], language)]))
+
+
+def one_line(view, language):
+    """A fee that differs by the size of the locker, on one line: "Small PKR 16,000; Medium PKR 20,000". For the other option next to the one that was asked."""
+    found = [re.match(r"(?s)([\w ]+?) locker, (.+)", f.get("condition", "")) for f in view["fees"]]
+    if len(found) < 2 or not all(found) or len({(m[2], f.get("charged"), f.get("tax"), f.get("pdf_page")) for m, f in zip(found, view["fees"])}) > 1:
+        return view
+    rest = found[0][2]
+    return {**view, "fees": [{**view["fees"][0], "fee": "; ".join(f"{m[1]} {f['fee']}" for m, f in zip(found, view["fees"])), "condition": rest[:1].upper() + rest[1:]}]}
 
 
 BULLET = r"\s*(?:[•\-–*]|\(?(?:[ivx]+|[a-z])[.)])\s"
@@ -389,7 +461,9 @@ def fees_text(views, language):
         if v.get("fees"):
             out += [f"{v['bank']}, {v['fees'][0]['service']}:", *(_fee_line(f, language) for f in v["fees"])]
         if v.get("other_accounts_with_their_own_fee"):
-            out.append(say(language, "own fee", names=", ".join(v["other_accounts_with_their_own_fee"])))
+            names = v["other_accounts_with_their_own_fee"]
+            shown = ", ".join(names[:MAX_ACCOUNTS])
+            out.append(say(language, "own fee", names=say(language, "and more", names=shown, n=len(names) - MAX_ACCOUNTS) if len(names) > MAX_ACCOUNTS else shown))
         if v.get("not_named"):
             notes.append(v["fees"][0]["service"])
     return "\n".join(out + ([say(language, "other fee", names="; ".join(notes))] if notes else []))
@@ -411,8 +485,8 @@ def cost_table(view, language):
             "total": view["total_extra_cost_on_top_of_the_price"], "is_maximum": bool(view.get("total_is_a_maximum"))}
 
 
-def cases_table(cases):
-    """The same cases as cases_text, as a table. The names of the taxes can differ from case to case."""
+def cases_table(cases, label=None):
+    """The same cases as cases_text, as a table. The names of the taxes can differ from case to case. label = the card, if the customer did not say which"""
     rows = []
     for places, result in cases:
         fee, on_fee, advance = result["parts"][:3]
@@ -420,13 +494,14 @@ def cases_table(cases):
                      "tax_rate": on_fee["rate"], "tax_amount": _money(on_fee["amount"]), "advance": advance["part"].removesuffix(" on the payment"), "advance_rate": advance["rate"],
                      "advance_amount": _money(advance["amount"]), "total": _money(result["total"])})
     fee, first = cases[0][1]["parts"][0], cost_view(cases[0][1])
-    return {"bank": first["bank"], "card": first["card"], "purchase": first["purchase"], "fee_rate": fee["rate"], "pdf_pages": fee["pdf_pages"], "rows": rows}
+    return {"bank": first["bank"], "card": [label] if label else first["card"], "purchase": first["purchase"], "fee_rate": fee["rate"], "pdf_pages": fee["pdf_pages"], "rows": rows}
 
 
-def cases_text(cases, unknown, language):
-    """The cost for each case, when the customer can not say the province or if they are a filer. cases = [(provinces, result)]"""
+def cases_text(cases, unknown, language, label=None):
+    """(the cost for each case, lines that can be the same for all cards, the source line). cases = [(provinces, result)], one for each province and tax status that we do not know.
+    label = the card, if the customer did not say which"""
     first = cost_view(cases[0][1])
-    out = [say(language, "cases", bank=first["bank"], card=", ".join(first["card"]), amount=first["purchase"],
+    out = [say(language, "cases" if unknown else "case head", bank=first["bank"], card=label or ", ".join(first["card"]), amount=first["purchase"],
                unknown=say(language, "and").join(say(language, "the region" if u == "region" else "the filer") for u in unknown))]
     for places, result in cases:
         fee, on_fee, advance = result["parts"][:3]
@@ -436,8 +511,8 @@ def cases_text(cases, unknown, language):
                        total=_money(result["total"])))
     fee = cases[0][1]["parts"][0]
     out.append(f"Bank fee: {fee['rate']} (PDF page {', '.join(map(str, fee['pdf_pages']))}).")
-    out += [say(language, "region changes")] * ("region" in unknown) + [say(language, "filer changes")] * ("filer or non-filer" in unknown)
-    return "\n".join([*out, say(language, "gap"), *(f"- {n}" for n in first.get("notes", [])), last_line([first], language)])
+    last = [say(language, "region changes")] * ("region" in unknown) + [say(language, "filer changes")] * ("filer or non-filer" in unknown)
+    return "\n".join(out), [*last, say(language, "gap"), *(f"- {n}" for n in first.get("notes", []))], last_line([first], language)
 
 
 # ---------- the rules and the cost: the LLM writes, the program checks ----------
@@ -626,12 +701,12 @@ def sources(used, views, language):
 
 @lru_cache(maxsize=1)
 def subjects():
-    """{word: services}: words with which 3 or more service names begin, if not more than 6 services have the word (locker, Raast ...). Not "card"
-    or "cheque": these are too wide."""
+    """{word: services}: words with which 3 or more service names begin, if not more than 6 services have the word, or if nearly all of them begin
+    with it (locker, Raast ...). Not "card" or "cheque": these are too wide."""
     names = {r["service_name"]: words(r["service_name"]) for r in ask("select distinct service_name from public.v_fee")}
     firsts = {n[0] for n in names.values()}
     return {w: [name for name, has in names.items() if w in has] for w in firsts
-            if sum(n[0] == w for n in names.values()) >= 3 and sum(w in n for n in names.values()) <= 6}
+            if (begin := sum(n[0] == w for n in names.values())) >= 3 and ((has := sum(w in n for n in names.values())) <= 6 or has - begin <= 1)}
 
 
 def for_llm(view):
