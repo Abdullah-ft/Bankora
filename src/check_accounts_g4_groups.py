@@ -24,6 +24,9 @@ def check_groups():
     show(not empty, "each bank and line has each group, also if it is \"not found\"", str(empty))
     wrong = [a["key"] for a in SPECIAL if (a["by"] == "PDF") != any(r["kind"] == "who_for" and r["status"] == "found" for r in a["rows"]) and not a["key"].startswith("abl_freelancer")]
     show(not wrong, "\"who can open it\" is only filled where the PDF says it", str(wrong))
+    general = [a["key"] for a in SPECIAL for r in a["rows"] if r["kind"] == "condition" and r["text"].startswith("General rule of page 17")]
+    wrong = [a["key"] for a in SPECIAL if a["key"] in general and [r["text"] for r in a["rows"] if r["kind"] == "charge"] != ["not stated for this account"]]
+    show(general == ["hbl_nisa_plus", "hbl_nisa_saving", "hbl_nisa", "hbl_rutba", "hbl_money_club", "hbl_freelancer"] and not wrong, "six HBL accounts: the monthly charge is \"not stated for this account\", the general rule is only a note", f"{general} {wrong}")
     show(all(a["by"] in (*BY, "not found") for a in SPECIAL) and all(on_page(b, p, n) for b, p, n, _ in NAMES), "the names that belong to no group are on the named page")
     return found
 

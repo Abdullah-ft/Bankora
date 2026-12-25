@@ -27,7 +27,7 @@ Type: current, conventional. The PDF does not say for whom it is. It stands unde
 
 - **Who can open it:** not found: the PDF does not say for whom it is
 - **Balance needed to have the account:** not found
-- **Monthly charge:** Rs. 50 per month (tax included) if the monthly average balance is below Rs. 50,000. This is the rule for all accounts that page 17 does not exempt; the page does not name this account. (PDF page 17)
+- **Monthly charge:** not stated for this account
 
 Free or cheaper for everyone with this account:
 - Banker's cheque (PDF page 7)
@@ -38,6 +38,9 @@ Free or cheaper for everyone with this account:
 Only with a balance:
 - nothing in the PDF
 
+Conditions and limits:
+- General rule of page 17, not a statement about this account: Rs. 50 per month (tax included) on current and savings accounts if the monthly average balance is below Rs. 50,000. The same page exempts Conventional Current Accounts and regular PLS Saving Accounts, and it does not name this account. So the PDF does not say if the charge applies here. (PDF page 17)
+
 *Group: women*
 
 ### HBL Nisa Saving Account
@@ -45,13 +48,16 @@ Type: saving, conventional. The PDF does not say for whom it is. It stands under
 
 - **Who can open it:** not found: the PDF does not say for whom it is
 - **Balance needed to have the account:** not found
-- **Monthly charge:** Rs. 50 per month (tax included) if the monthly average balance is below Rs. 50,000. This is the rule for all accounts that page 17 does not exempt; the page does not name this account. (PDF page 17)
+- **Monthly charge:** not stated for this account
 
 Free or cheaper for everyone with this account:
 - Issuance of one debit card, HBL Classic (Master) or HBL Gold (Master), only the first year. After that the annual fee is taken (PDF page 21)
 
 Only with a balance:
 - nothing in the PDF
+
+Conditions and limits:
+- General rule of page 17, not a statement about this account: Rs. 50 per month (tax included) on current and savings accounts if the monthly average balance is below Rs. 50,000. The same page exempts Conventional Current Accounts and regular PLS Saving Accounts, and it does not name this account. So the PDF does not say if the charge applies here. (PDF page 17)
 
 *Group: women*
 
@@ -60,7 +66,7 @@ Type: not stated, conventional. The PDF does not say for whom it is. It stands u
 
 - **Who can open it:** not found: the PDF does not say for whom it is
 - **Balance needed to have the account:** not found
-- **Monthly charge:** Rs. 50 per month (tax included) if the monthly average balance is below Rs. 50,000. This is the rule for all accounts that page 17 does not exempt; the page does not name this account. (PDF page 17)
+- **Monthly charge:** not stated for this account
 
 Free or cheaper for everyone with this account:
 - Only the first cheque book of 10 leaves (PDF page 18)
@@ -68,6 +74,9 @@ Free or cheaper for everyone with this account:
 
 Only with a balance:
 - nothing in the PDF
+
+Conditions and limits:
+- General rule of page 17, not a statement about this account: Rs. 50 per month (tax included) on current and savings accounts if the monthly average balance is below Rs. 50,000. The same page exempts Conventional Current Accounts and regular PLS Saving Accounts, and it does not name this account. So the PDF does not say if the charge applies here. (PDF page 17)
 
 *Group: women*
 
@@ -110,7 +119,7 @@ Type: not stated, conventional. The PDF does not say for whom it is. It stands u
 
 - **Who can open it:** not found: the PDF does not say for whom it is
 - **Balance needed to have the account:** not found
-- **Monthly charge:** Rs. 50 per month (tax included) if the monthly average balance is below Rs. 50,000. This is the rule for all accounts that page 17 does not exempt; the page does not name this account. (PDF page 17)
+- **Monthly charge:** not stated for this account
 
 Free or cheaper for everyone with this account:
 - Classic debit card, only the first year. After that the annual fee is taken (PDF page 21)
@@ -118,6 +127,9 @@ Free or cheaper for everyone with this account:
 
 Only with a balance:
 - nothing in the PDF
+
+Conditions and limits:
+- General rule of page 17, not a statement about this account: Rs. 50 per month (tax included) on current and savings accounts if the monthly average balance is below Rs. 50,000. The same page exempts Conventional Current Accounts and regular PLS Saving Accounts, and it does not name this account. So the PDF does not say if the charge applies here. (PDF page 17)
 
 *Group: youth and minors*
 
@@ -144,7 +156,7 @@ Type: not stated, conventional. The PDF does not say for whom it is. It stands u
 
 - **Who can open it:** not found: the PDF does not say for whom it is
 - **Balance needed to have the account:** not found
-- **Monthly charge:** Rs. 50 per month (tax included) if the monthly average balance is below Rs. 50,000. This is the rule for all accounts that page 17 does not exempt; the page does not name this account. (PDF page 17)
+- **Monthly charge:** not stated for this account
 
 Free or cheaper for everyone with this account:
 - HBL Money Club debit card (PDF page 21)
@@ -152,6 +164,9 @@ Free or cheaper for everyone with this account:
 
 Only with a balance:
 - nothing in the PDF
+
+Conditions and limits:
+- General rule of page 17, not a statement about this account: Rs. 50 per month (tax included) on current and savings accounts if the monthly average balance is below Rs. 50,000. The same page exempts Conventional Current Accounts and regular PLS Saving Accounts, and it does not name this account. So the PDF does not say if the charge applies here. (PDF page 17)
 
 *Group: students*
 
@@ -214,13 +229,16 @@ Type: not stated, conventional. Only the name says for whom it is.
 
 - **Who can open it:** not found: only the name says that it is for freelancers
 - **Balance needed to have the account:** not found
-- **Monthly charge:** Rs. 50 per month (tax included) if the monthly average balance is below Rs. 50,000. This is the rule for all accounts that page 17 does not exempt; the page does not name this account. (PDF page 17)
+- **Monthly charge:** not stated for this account
 
 Free or cheaper for everyone with this account:
 - PayPak debit card, only the first year. After that the annual fee is taken (PDF page 21)
 
 Only with a balance:
 - nothing in the PDF
+
+Conditions and limits:
+- General rule of page 17, not a statement about this account: Rs. 50 per month (tax included) on current and savings accounts if the monthly average balance is below Rs. 50,000. The same page exempts Conventional Current Accounts and regular PLS Saving Accounts, and it does not name this account. So the PDF does not say if the charge applies here. (PDF page 17)
 
 ## UBL (conventional)
 

@@ -22,6 +22,7 @@ MCB_ASAAN_PAGE, HBL_ISLAMIC_PAGE = "https://www.mcb.com.pk/personal/deposit-acco
 RULES = [  # of the user
     "No fee rows from websites. \"Zero service charges\" is only a claim of the bank. It does not mean that cards or cheque books are free.",
     "Where the website and the PDF differ, chat answers use the PDF.",
+    "The Rs. 25,000 minimum balance of the Allied current account (website) is never shown in a chat answer.",
     "The \"not found\" rows of the PDF files stay as they are.",
     "HBL and Allied also have Islamic accounts, but their Islamic fee schedules are not in the data. Chat answers say \"Islamic fees for this bank are not in my data\", never that the bank has no Islamic account.",
 ]
@@ -46,8 +47,8 @@ ONLY_WEB = [{"key": "hbl_islamic_asaan", "bank": "HBL", "line": "islamic", "type
 
 
 def _row(kind, status, text, page=None, quote=(), web_name=None, source=SAVED):
-    """page = the name of a saved page, or an address"""
-    return {"kind": kind, "status": status, "text": text, "page": page, "quote": list(quote), "web_name": web_name, "source": READ_BY_ME if page in READ else source}
+    """page = the name of a saved page, or an address. for_chat = False: only for the review, a chat answer must never show it"""
+    return {"kind": kind, "status": status, "text": text, "page": page, "quote": list(quote), "web_name": web_name, "for_chat": True, "source": READ_BY_ME if page in READ else source}
 
 
 def searched(kind, address, text, name=None):
@@ -228,8 +229,8 @@ web("abl_asaan", who(ALLIED_LIST, "Individuals who may have no formal papers abo
     searched("open", ABL_ASAAN_PAGE, "No minimum balance.", ABL_ASAAN), searched("open", ABL_MINIMUM, "Opening deposit PKR 100.", ABL_ASAAN),
     searched("variant", ABL_ASAAN_PAGE, "Current and saving, conventional.", ABL_ASAAN),
     _row("claim", "found", "\"zero service charges\". This is only the claim of the bank. It does not mean that cards or cheque books are free.", ALLIED_LIST, ["zero service charges"], ABL_ASAAN))
-web("abl_current", searched("open", ABL_MINIMUM, "Opening deposit PKR 1,000. Another page of the site gives a minimum balance of Rs. 25,000, see \"Conflicts\"."),
-    searched("open", ABL_COMPARED, "Minimum balance Rs. 25,000 for the conventional current account, see \"Conflicts\"."))
+web("abl_current", searched("open", ABL_MINIMUM, "Opening deposit PKR 1,000."),
+    {**searched("open", ABL_COMPARED, "Minimum balance Rs. 25,000 for the conventional current account. It differs from the PDF and from another page of the site, see \"Conflicts\"."), "for_chat": False})
 web("abl_basic", searched("open", ABL_MINIMUM, "Opening deposit PKR 1,000."))
 web("mcb_asaan", searched("open", MCB_ASAAN_PAGE, "Opening deposit PKR 100. No minimum balance."))
 web("hbl_islamic_asaan", searched("who_for", HBL_ISLAMIC_PAGE, "Resident Pakistanis only."), searched("open", HBL_ISLAMIC_PAGE, "Opens with Rs. 100."))
@@ -274,6 +275,9 @@ SBP_OPEN = "not found: the framework names no opening deposit and no minimum bal
 CONFLICTS = [  # (kind, bank, line, text, [(website page, quote or None for a web search)], [(PDF bank or "SBP", PDF page, quote)])
     ("PDF and website", "ABL", "conventional", "The website has an Allied Asaan Account. The PDF names Asaan only as a variant of the Youth, Senior Citizen and Khanum accounts.",
      [(ALLIED_LIST, "Designed specifically for individuals who may not have formal income documentation"), (ABL_ASAAN_PAGE, None)], [("ABL", 23, "Allied Youth/Youth Asaan")]),
+    ("PDF and website", "ABL", "conventional", "Regular current account: the website says that the conventional current account needs a minimum balance of Rs. 25,000 (web search, page not opened). The PDF has this number only as the limit for the monthly service charge "
+     "of current accounts OTHER than the regular one, so the regular current account has no such limit. The PDF names no balance to have the account. Chat answers do not show the number of the website.",
+     [(ABL_COMPARED, None)], [("ABL", 15, "ii) Current Accounts(other Rs.25,000/- than the regular Current account,(where required)")]),
     ("Website against itself", "ABL", "conventional", "Conventional current account: one page gives an opening deposit of PKR 1,000, another says that it needs a minimum balance of Rs. 25,000. Both are from a web search, the pages were not opened.",
      [(ABL_MINIMUM, None), (ABL_COMPARED, None)], []),
     ("PDF and website", "MEEZAN", "islamic", "Accounts for women, children, teenagers and freelancers have their own pages on the website. The PDF names only the cards \"Women First Card\" and \"Kids & Teens Card\" and nothing for freelancers.",

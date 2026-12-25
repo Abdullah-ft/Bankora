@@ -107,7 +107,7 @@ def check(accounts=ACCOUNTS, general=GENERAL, unclear=UNCLEAR):
     show(all(r["quote"] and r["pdf_page"] for _, _, r in every), "every found row has a page and the words of the PDF")
     gaps = [f"{a['key']}: {k}" for a in accounts for k in KINDS if not any(r["kind"] == k for r in a["rows"])]
     show(not gaps, "every account has every field, also if it is \"not found\"", str(gaps))
-    bad = [a["key"] for a in accounts for r in a["rows"] if r["status"] == "not_found" and (r["pdf_page"] or r["quote"] or r["balance"] is not None or not r["text"].startswith("not found"))]
+    bad = [a["key"] for a in accounts for r in a["rows"] if r["status"] == "not_found" and (r["pdf_page"] or r["quote"] or r["balance"] is not None or not r["text"].startswith(("not found", "not stated for this account")))]
     show(not bad, "\"not found\" has no page, no words and no amount", str(bad))
 
     show({a["line"] for a in accounts} == {"conventional", "islamic"} and {a["bank"] for a in accounts if a["line"] == "islamic"} == {"UBL", "MEEZAN"}

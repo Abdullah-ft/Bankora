@@ -47,7 +47,7 @@ def account_rows():
     for a in EVERY:
         rows = list(WEB.get(a["key"], []))
         if a["bank"] in REFUSED:
-            rows += [{"kind": k, "status": "not_found", "text": NOBODY, "page": None, "quote": [], "web_name": None, "source": SAVED} for k in ("who_for", "open") if not any(r["kind"] == k for r in rows)]
+            rows += [{"kind": k, "status": "not_found", "text": NOBODY, "page": None, "quote": [], "web_name": None, "for_chat": True, "source": SAVED} for k in ("who_for", "open") if not any(r["kind"] == k for r in rows)]
         yield a, rows
 
 
@@ -83,6 +83,9 @@ def check():
     show(islamic == [a["key"] for a in ONLY_WEB], "the Islamic account of HBL is only in the website facts, not in the PDF files", str(islamic))
     fees = [r["text"] for _, r in found if r["kind"] != "claim" and re.search(r"(?i)\b(fees?|charges?|waive[dr]?|per leaf|cashback|interest)\b", r["text"])]
     show(not fees, "no fee and no \"interest\" in the rows", str(fees))
+    hidden = [(a["key"], r["page"]) for a, r in found if not r["for_chat"]]
+    shown = [r["text"] for a, r in found if a["key"] == "abl_current" and r["for_chat"] and "25,000" in r["text"]]
+    show([k for k, _ in hidden] == ["abl_current"] and hidden[0][1].endswith("/islamic-vs-conventional-banking/") and not shown, "the Rs. 25,000 of the Allied current account is not for chat answers", f"{hidden} {shown}")
     claims = [(a["key"], r["text"]) for a, r in found if r["kind"] == "claim"]
     show([k for k, _ in claims] == ["abl_asaan"] and "only the claim of the bank" in claims[0][1] and "does not mean that cards or cheque books are free" in claims[0][1], "\"zero service charges\" stands only as the claim of the bank", str(claims))
     plus = next(a for a in ACCOUNTS if a["key"] == "meezan_plus")
@@ -98,7 +101,7 @@ def lines(rows):
     out, names = [], list(dict.fromkeys(r["web_name"] for r in rows))
     for name in names:
         out += [f"On the website: **{name}**", ""] if name else []
-        out += [f"- **{KIND[r['kind']]}:** {r['text']}" + (f" ({link(r['page'], r['source'])})" if r["page"] else "") for r in rows if r["web_name"] == name] + [""]
+        out += [f"- **{KIND[r['kind']]}:** {r['text']}" + (f" ({link(r['page'], r['source'])})" if r["page"] else "") + ("" if r["for_chat"] else " **Not for chat answers.**") for r in rows if r["web_name"] == name] + [""]
     return out
 
 
@@ -152,9 +155,9 @@ def review(_):
 
 
 def write(found):
-    rows = [{"source": r["source"], "account_key": a["key"], "bank": a["bank"], "product_line": a["line"], "account_name": a["name"], "web_name": r["web_name"], "kind": r["kind"], "status": r["status"], "text": r["text"],
+    rows = [{"source": r["source"], "account_key": a["key"], "bank": a["bank"], "product_line": a["line"], "account_name": a["name"], "web_name": r["web_name"], "kind": r["kind"], "status": r["status"], "for_chat": r["for_chat"], "text": r["text"],
              "page_address": page(r["page"])[0] if r["page"] else None, "pdf_page": None, "date_checked": CHECKED if r["text"] != NOBODY else None, "quote": " [...] ".join(r["quote"]) or None} for a, rs in account_rows() for r in rs]
-    rows += [{"source": "SBP rule", "account_key": "sbp_asaan", "bank": None, "product_line": None, "account_name": "Asaan Account (rule for all banks)", "web_name": None, "kind": k, "status": "found", "text": text, "page_address": None, "pdf_page": p,
+    rows += [{"source": "SBP rule", "account_key": "sbp_asaan", "bank": None, "product_line": None, "account_name": "Asaan Account (rule for all banks)", "web_name": None, "kind": k, "status": "found", "for_chat": True, "text": text, "page_address": None, "pdf_page": p,
               "date_checked": None, "quote": " [...] ".join(q).replace("\uf0b7 ", "")} for k, text, p, q in SBP]
     save("structured_accounts_g4_web", rows, check_note="Group 4, part B. Website facts of the day in date_checked, not loaded. source says who read the page: website = Claude Code; website, read by me = the user; web search, page not opened = nobody. The PDF always wins. quote = words of the page; [...] joins parts of the same page.", is_checked=False, rules=RULES,
          questions=[{"question": q, "status": s, "answer": t, "quotes": [{"page_address": page(p)[0], "quote": w} for p, w in ws]} for q, _, s, t, ws in QUESTIONS],

@@ -32,22 +32,25 @@ NOT_STATED = missing("who_for", "not found: the PDF does not say for whom it is"
 NO_FREE = missing("free", "not found: the PDF names no free service only for this account")
 
 # ---------- HBL, conventional ----------
-HBL_RULE = charge("Rs. 50 per month (tax included) if the monthly average balance is below Rs. 50,000. This is the rule for all accounts that page 17 does not exempt; the page does not name this account.", 17,
-                  "Note: Applicable where the monthly average balance is less than Rs. 50,000/- on all Current and", "Savings accounts other than regular PLS Saving Accounts and Conventional Current Accounts.",
-                  balance=50000, basis=MONTHLY)
+# The general rule is only a note: nobody may read it as the charge of these accounts. The note has no "balance", so no program can compare with it
+HBL_RULE = (missing("charge", "not stated for this account"),
+            waiver("General rule of page 17, not a statement about this account: Rs. 50 per month (tax included) on current and savings accounts if the monthly average balance is below Rs. 50,000. The same page exempts Conventional Current "
+                   "Accounts and regular PLS Saving Accounts, and it does not name this account. So the PDF does not say if the charge applies here.", 17,
+                   "Note: Applicable where the monthly average balance is less than Rs. 50,000/- on all Current and", "Savings accounts other than regular PLS Saving Accounts and Conventional Current Accounts.",
+                   "10) Conventional Current Accounts", "9) Regular PLS Saving Accounts"))
 NISA = "Nisa Plus Current Account and Nisa Saving Account customers are entitled to choose either of the two cards HBL Classic"
 NISA_CARDS = [free(ISSUE, "Issuance of one debit card, HBL Classic (Master) or HBL Gold (Master), only the first year. After that the annual fee is taken.", 21, NISA, "The issuance charges are waived off for the first", card=card)
               for card in ("HBL Classic (Master) Debit Card", "HBL Gold (Master) Debit Card")]
 NISA_BOTH = "HBL Nisa Plus Current Account / Nisa Saving Account"
 FIRST_BOOK = ("Only first Cheque Book of 10 leaves is free for HBL", "HBL Nisa, HBL Mahana Amdan, HBL Money Club")
 FIRST_TEXT = "Only the first cheque book of 10 leaves"
-account("hbl_nisa_plus", "HBL", C, "women", "not stated", "current", "HBL Nisa Plus Current Account", NOT_STATED, NO_HOLD, HBL_RULE,
+account("hbl_nisa_plus", "HBL", C, "women", "not stated", "current", "HBL Nisa Plus Current Account", NOT_STATED, NO_HOLD, *HBL_RULE,
         free(PAY_ORDER, "Banker's cheque", 7, "Note (ii): No issuance charges on Banker's Cheque for:", "(b) HBL Nisa Plus Current Account"),
         free(CANCEL, "Cancellation of a banker's cheque", 7, "(iv) Following are exempted from these charges:", "(b) Nisa Plus Current Account"),
         free("stop payment of a cheque", "Stop payment of a cheque", 18, "(4) HBL Nisa Plus Current Accountholders are exempted from these charges."), *NISA_CARDS,
         fee_names=["HBL Nisa Plus Current Account", NISA_BOTH])
-account("hbl_nisa_saving", "HBL", C, "women", "not stated", "saving", "HBL Nisa Saving Account", NOT_STATED, NO_HOLD, HBL_RULE, *NISA_CARDS, fee_names=[NISA_BOTH])
-account("hbl_nisa", "HBL", C, "women", "not stated", "not stated", "\"HBL Nisa\" (the PDF does not say which of the Nisa accounts)", NOT_STATED, NO_HOLD, HBL_RULE,
+account("hbl_nisa_saving", "HBL", C, "women", "not stated", "saving", "HBL Nisa Saving Account", NOT_STATED, NO_HOLD, *HBL_RULE, *NISA_CARDS, fee_names=[NISA_BOTH])
+account("hbl_nisa", "HBL", C, "women", "not stated", "not stated", "\"HBL Nisa\" (the PDF does not say which of the Nisa accounts)", NOT_STATED, NO_HOLD, *HBL_RULE,
         free(BOOK, FIRST_TEXT, 18, *FIRST_BOOK),
         lower(LOCKER, "Locker: 50% off the annual fee, only the first year. For each locker, if the customer has more Nisa accounts.", 16, "Note: 50% waiver for HBL Nisa Accountholders on Safe Deposit Lockers Fee (annual fee) for the first year."),
         fee_names=["HBL Nisa Account"])
@@ -64,7 +67,7 @@ VALUE = waiver("On a Value Account or a Basic Banking Account they also do not p
 account("hbl_senior", "HBL", C, "senior citizens", "PDF", "not stated", "HBL: accounts of senior citizens (no product name)",
         who("Senior citizens. The PDF gives no age.", 17, *CARE), NO_HOLD, charge("No monthly service charge, whatever the balance.", 17, EXEMPT, *CARE, balance=0),
         free(WITHDRAW, WITHDRAW_TEXT, 8, WITHIN, "Citizens or Physically Handicapped."), VALUE, fee_names=["HBL accounts of senior citizens"])
-account("hbl_rutba", "HBL", C, "senior citizens", "not stated", "not stated", "HBL Rutba", NOT_STATED, NO_HOLD, HBL_RULE,
+account("hbl_rutba", "HBL", C, "senior citizens", "not stated", "not stated", "HBL Rutba", NOT_STATED, NO_HOLD, *HBL_RULE,
         free(ISSUE, "Classic debit card, only the first year. After that the annual fee is taken.", 21, "(iv) For HBL iD and HBL Rutba, Classic variant debit card is free for first year.", card="Classic debit card"),
         free(BOOK, FIRST_TEXT, 18, FIRST_BOOK[0], "Rutba, and CNY accounts."), fee_names=["HBL Rutba"])
 
@@ -74,7 +77,7 @@ account("hbl_rise", "HBL", C, "youth and minors", "PDF", "not stated", "HBL Rise
              "(xii) Rise Debit Card (MasterCard Classic and PayPak Classic) for Youth Proposition is free for first year.", card="Rise Debit Card (MasterCard Classic, PayPak Classic)"),
         waiver("HBL Konnect wallet: the annual fee of the Konnect Rise debit card is also free in the first year. The PDF does not say that this card is for youth.", 26, "Annual fee for Konnect Rise Debit Card is waived for first year."),
         fee_names=["HBL Rise (Youth Proposition)"])
-account("hbl_money_club", "HBL", C, "youth and minors", "not stated", "not stated", "HBL Money Club", NOT_STATED, NO_HOLD, HBL_RULE,
+account("hbl_money_club", "HBL", C, "youth and minors", "not stated", "not stated", "HBL Money Club", NOT_STATED, NO_HOLD, *HBL_RULE,
         *[free(s, "HBL Money Club debit card", 21, "(viii) Free HBL Money Club Debit Card for Money Club customers.", card="HBL Money Club Debit Card") for s in (ISSUE, ANNUAL)],
         free(BOOK, FIRST_TEXT, 18, *FIRST_BOOK), fee_names=["HBL Money Club"])
 
@@ -94,7 +97,7 @@ account("hbl_konnect_pension", "HBL", C, "pensioners", "PDF", "wallet", "HBL Kon
         free(None, "All services (withdrawal, deposit, transfer and others), but not transfers to other banks and withdrawals at ATMs of other banks", 26,
              "Note: Konnect Pension accounts are exempt from all charges (covering withdrawals, deposits, transfers, and other relevant services), except", "IBFT & ATM withdrawals from other than HBL network."),
         free(None, "Proof of life for pensioners", 25, "2 Pensioner Proof of Life (POL) NIL"))
-account("hbl_freelancer", "HBL", C, "freelancers", "name", "not stated", "HBL Freelancer Digital Account", by_name("freelancers"), NO_HOLD, HBL_RULE,
+account("hbl_freelancer", "HBL", C, "freelancers", "name", "not stated", "HBL Freelancer Digital Account", by_name("freelancers"), NO_HOLD, *HBL_RULE,
         free(ISSUE, "PayPak debit card, only the first year. After that the annual fee is taken.", 21, "First-year free issuance of PayPak Debit Card for HBL Mahana Amdan, HBL Haryali, all Asaan variants & Freelancer Digital", "Second year onwards, annual fees shall apply.",
              card="PayPak Chip"), fee_names=["HBL Freelancer Digital Account"])
 
