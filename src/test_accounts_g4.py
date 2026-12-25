@@ -47,6 +47,12 @@ def main():
         show(got == [("ABL", "conventional"), ("HBL", "conventional"), ("HBL", "islamic"), ("MCB", "conventional"), ("MEEZAN", "islamic"), ("UBL", "conventional"), ("UBL", "islamic")], "banks and lines", str(got))
         got = rows("select distinct kind, status from public.v_account_fact where bank = 'HBL' and product_line = 'islamic' order by 1")
         show(got == [("open", "not_opened"), ("who_for", "not_opened")], "HBL Islamic: nothing but \"not checked\"", str(got))
+        got = rows("select count(*) from public.v_account_fact where shown_name ~* 'found|does not say for whom' or account_type = 'not found' or text ~ '^No .*account\\.'")
+        show(got == [(0,)], "no name says \"not found\", and no text says that a bank has no such account", str(got))
+        got = rows("select distinct shown_name from public.v_account_fact where account_key like 'meezan%%\\_no\\_%%' and kind = 'who_for' and status = 'found' order by 1")
+        show(len(got) == 5, "Meezan: five accounts for women, children, teenagers and freelancers have the name of the website", str(got))
+        got = rows("select distinct account_key from public.v_account_fact v where shown_name is null and not exists (select 1 from public.v_account_fact w where w.account_key = v.account_key and w.web_name is not null and w.kind = 'who_for') order by 1")
+        show([k for k, in got] == ["meezan_islamic_no_pensioners", "ubl_conventional_no_students", "ubl_islamic_no_students"], "no such account in the data: three entries have no name", str(got))
     print(f"{done - failed} of {done} passed.")
     sys.exit(bool(failed))
 

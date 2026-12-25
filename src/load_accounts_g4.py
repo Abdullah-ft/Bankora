@@ -28,6 +28,14 @@ PRODUCTS = 97
 BY_SOURCE = {"pdf": 834, "website": 203, "website_read_by_user": 3, "web_search_not_opened": 10, "sbp_rule": 9}
 BY_STATUS = {"found": 727, "not_found": 223, "not_opened": 103, "not_stated": 6}
 UNTOUCHED = {"fee_item": 2220, "account_perk": 0}
+# Names for the customer, in place of names like "No account for women found" in the files. None: no account was found, or the website has two (then
+# each fact has its web_name). The files stay as they were approved.
+NAMES = {"abl_asaan": "Allied Asaan Account", "meezan_salary": "Meezan Payroll Partner", "meezan_islamic_no_women": "Meezan Women First Account",
+         "ubl_conventional_no_senior_citizens": "UBL Zindagi Account", "ubl_islamic_no_senior_citizens": "UBL Ameen Zindagi Account",
+         "meezan_islamic_no_youth_and_minors": None, "meezan_islamic_no_freelancers": None, "meezan_islamic_no_pensioners": None,
+         "ubl_conventional_no_students": None, "ubl_islamic_no_students": None}
+REMARK = " (the PDF does not say for whom it is)"  # a remark of the review in a name of the website
+DENIAL = "No pensioner account. "  # the data can not know that a bank has no such account
 PRODUCT = ["account_key", "bank_id", "product_line", "account_group", "group_from", "account_type", "type_note", "name", "only_on_website"]
 FACT = ["account_key", "kind", "status", "text", "service_name", "card_name", "min_balance", "balance_basis", "web_name", "note", "source", "doc_id", "pdf_page",
         "page_url", "date_checked", "quote", "seen_in_picture", "for_chat", "is_checked"]
@@ -42,10 +50,11 @@ def read():
             source = SOURCE[r.get("source")]
             products.setdefault(r["account_key"], {
                 "account_key": r["account_key"], "bank": r["bank"], "product_line": r["product_line"], "account_group": r.get("account_group"), "group_from": r.get("group_from"),
-                "account_type": r["account_type"], "type_note": r.get("account_type_note"), "name": r["account_name"], "only_on_website": source not in ("pdf", "sbp_rule")})
+                "account_type": "not stated" if r["account_type"] == "not found" else r["account_type"], "type_note": r.get("account_type_note"),
+                "name": NAMES.get(r["account_key"], r["account_name"]), "only_on_website": source not in ("pdf", "sbp_rule")})
             facts.append({
-                "account_key": r["account_key"], "kind": r["kind"], "status": "not_stated" if r["text"].startswith("not stated") else r["status"], "text": r["text"],
-                "service_name": r.get("service"), "card_name": r.get("card"), "min_balance": r.get("balance"), "balance_basis": r.get("basis"), "web_name": r.get("web_name"), "note": r.get("note"),
+                "account_key": r["account_key"], "kind": r["kind"], "status": "not_stated" if r["text"].startswith("not stated") else r["status"], "text": r["text"].removeprefix(DENIAL),
+                "service_name": r.get("service"), "card_name": r.get("card"), "min_balance": r.get("balance"), "balance_basis": r.get("basis"), "web_name": (r.get("web_name") or "").removesuffix(REMARK) or None, "note": r.get("note"),
                 "source": source, "file": PDF[r["bank"]] if source == "pdf" else SBP_PDF if source == "sbp_rule" else None, "pdf_page": r["pdf_page"], "page_url": r.get("page_address"),
                 "date_checked": r.get("date_checked") if source != "sbp_rule" and r["status"] == "found" else None, "quote": r["quote"], "seen_in_picture": bool(r.get("seen_in_picture")),
                 "for_chat": r.get("for_chat", True), "is_checked": False})
@@ -63,6 +72,7 @@ def check_files(products, facts):
     expect("facts by status", dict(Counter(f["status"] for f in facts)), BY_STATUS)
     expect("sources of the facts that are not for chat", {f["source"] for f in facts if not f["for_chat"]}, {"web_search_not_opened"})
     expect("facts for chat", sum(f["for_chat"] for f in facts), len(facts) - BY_SOURCE["web_search_not_opened"])
+    expect("names that say that something was not found", [p["name"] for p in products if "found" in (p["name"] or "")] + [f["web_name"] for f in facts if REMARK in (f["web_name"] or "")], [])
     expect("accounts only on a website", [p["account_key"] for p in products if p["only_on_website"]], ["hbl_islamic_asaan"])
 
 
@@ -113,6 +123,7 @@ def check_database(conn, facts):
     wanted = [(*(f[c] if c != "date_checked" else f[c] and str(f[c]) for c in names), f["file"]) for f in facts]
     at = names.index("date_checked")
     expect("facts that differ from the files", sum((*r[:at], r[at] and str(r[at]), *r[at + 1:]) != w for r, w in zip(stored, wanted, strict=True)), 0)
+    expect("names", dict(conn.execute("select account_key, name from public.account_product").fetchall()), {p["account_key"]: p["name"] for p in read()[0]})
     expect("rows with is_checked = true", one(conn, "select count(*) from public.account_fact where is_checked"), 0)
     # the view: every fact for chat, less the website facts that the PDF replaces, and one line for each field that only a web search has
     beaten = conn.execute("""select account_key, kind from public.account_fact f where for_chat and source like 'website%%' and not exists (select 1 from public.v_account_fact v where v.fact_id = f.fact_id)

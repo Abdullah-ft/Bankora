@@ -11,12 +11,14 @@ create table if not exists public.account_product (
   group_from      text check (group_from in ('PDF','name','not stated','not found')),  -- who says that it is for this group
   account_type    text not null,                          -- current, saving, asaan ... or "not stated", "not found"
   type_note       text,
-  name            text not null,
+  name            text,                                   -- null = no account with one name was found. Never "not found"
   only_on_website boolean not null default false,
   constraint bank_and_line check ((bank_id is null) = (product_line is null))
 );
 
 -- 2. Facts: one statement about one account -----------------------------
+
+alter table public.account_product alter column name drop not null;  -- the first version of this file had it
 
 create table if not exists public.account_fact (
   fact_id         bigint generated always as identity primary key,
@@ -80,7 +82,8 @@ with shown as (
 )
 select f.fact_id, b.code as bank, a.product_line, f.account_key, a.name as account_name, a.account_type, a.type_note, a.account_group, a.group_from, a.only_on_website,
        f.kind, f.status, f.text, f.service_name, f.card_name, f.min_balance, f.balance_basis, f.web_name, f.note,
-       f.source, d.title as document, d.effective_from, d.effective_to, f.pdf_page, f.page_url, f.date_checked, f.quote, f.seen_in_picture, f.is_checked
+       f.source, d.title as document, d.effective_from, d.effective_to, f.pdf_page, f.page_url, f.date_checked, f.quote, f.seen_in_picture, f.is_checked,
+       coalesce(f.web_name, a.name) as shown_name  -- the name for the customer: the one of the website, if it has one. null = no such account in the data
 from facts f
 join public.account_product a on a.account_key = f.account_key
 left join public.bank b on b.bank_id = a.bank_id
