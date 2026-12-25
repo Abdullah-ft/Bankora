@@ -358,7 +358,7 @@ PLUS_CARDS = (("PayPak", "Meezan PayPak Debit Card"), ("Visa Silver Card", "Meez
               ("Mastercard Classic Card", "Meezan Master Classic Debit Card"), ("Visa Gold Card", "Meezan VISA– Gold Debit Card"))
 PLUS_200 = {"balance": 200000, "basis": MONTHLY}
 PLUS_WAIVERS = ("Following waivers can be availed by Meezan Plus account holders who maintain monthly", "average balance of Rs.200,000 or above**:")
-account("meezan_plus", "MEEZAN", "islamic", "saving", "Meezan Plus Account",
+account("meezan_plus", "MEEZAN", "islamic", "not stated", "Meezan Plus Account",
         NO_WHO, NO_HOLD, NO_CHARGE,
         free(SMS_DIGITAL, "SMS alerts for digital transactions", 19, "(i) Meezan Plus Account – SMS Alert (ADC – Digital Alerts Only) Free"),
         *[free(ISSUE, "ISSUANCE only of one primary debit card: PayPak, Visa Silver, Mastercard Classic or Visa Gold", 19, "Debit Card Issuance of following Cards will be offered without", quote.replace("VISA–", "Visa"),

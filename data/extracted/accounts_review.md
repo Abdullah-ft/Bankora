@@ -581,7 +581,7 @@ Conditions and limits:
 - Charged: the annual, replacement and supplementary fees of the debit card, at the normal fees. (PDF page 16)
 
 ### Meezan Plus Account
-Type: saving, islamic
+Type: not stated, islamic
 
 - **Who it is for:** not found
 - **Balance needed to have the account:** not found

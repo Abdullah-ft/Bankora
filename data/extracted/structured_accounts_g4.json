@@ -1,6 +1,118 @@
 {
  "check_note": "Group 4, step 1. From the PDFs only, read by Claude Code, approved by the user on 2026-12-25 with two fixes (Meezan Plus added, debit card issuance only), not loaded. quote = words of the PDF; [...] joins parts from the same page.",
  "is_checked": false,
+ "unclear": [
+  {
+   "bank": "HBL",
+   "product_line": "conventional",
+   "text": "The Classic debit card is free for @Work customers (page 21), but the Konnect part lists an \"HBL @Work Debit Card\" at Rs. 1,500, with no charge in the first year (page 26). It can be another card; the PDF does not say.",
+   "quotes": [
+    {
+     "pdf_page": 21,
+     "quote": "(vi) Free Classic Debit Card for HBL @Work Customers (Current, Saving & FCY)."
+    },
+    {
+     "pdf_page": 26,
+     "quote": "xi HBL @Work Debit Card Rs. 1,500/- per Debit Card YES"
+    }
+   ]
+  },
+  {
+   "bank": "HBL",
+   "product_line": "conventional",
+   "text": "Page 17 lists @Work accounts as free of the service charge, and on the same page takes Rs. 50 per month from @Work Current accounts without a salary for 3 months.",
+   "quotes": [
+    {
+     "pdf_page": 17,
+     "quote": "12) HBL @Work Accounts (Current & Saving)"
+    },
+    {
+     "pdf_page": 17,
+     "quote": "3 Service Charges on HBL @Work Rs. 50/- (including FED/ST) will be applicable, in case the salary is not credited to HBL @Work"
+    }
+   ]
+  },
+  {
+   "bank": "UBL",
+   "product_line": "conventional",
+   "text": "Mukammal: on page 12 only the card fee, the duplicate statement and the SMS alerts have a star for the balance of Rs. 50,000. The sentence below the table can also mean all free services. Page 93 has the same stars and also calls the first debit card free, so the review follows the stars.",
+   "quotes": [
+    {
+     "pdf_page": 12,
+     "quote": "*Duplicate Account Statement Free"
+    },
+    {
+     "pdf_page": 12,
+     "quote": "Note: *Waivers can be availed by Mukammal accountholders who maintain a YTD (year-to-date) average"
+    },
+    {
+     "pdf_page": 93,
+     "quote": "*Waivers can be availed by Mukammal account holders"
+    }
+   ]
+  },
+  {
+   "bank": "UBL",
+   "product_line": "islamic",
+   "text": "Ameen Mukammal: page 74 asks Rs. 50,000 for the whole list. Page 76 leaves \"Free Online Banking\" out of this condition, and page 62 gives cheque book, cashier's cheque and online transactions free to all accounts.",
+   "quotes": [
+    {
+     "pdf_page": 74,
+     "quote": "Note: Following free services shall be provided on maintaining Rs. 50,000/- or above YTD"
+    },
+    {
+     "pdf_page": 76,
+     "quote": "*Note: All charges (excluding Free Online Banking) are applicable as per prevailing SOC, however, on maintaining"
+    },
+    {
+     "pdf_page": 62,
+     "quote": "ii) For all other Accounts Free"
+    }
+   ]
+  },
+  {
+   "bank": "UBL",
+   "product_line": "islamic",
+   "text": "The Rs. 50,000 waiver names the Ameen Saving Account on page 5, but not in the same note on page 76. The table of the account itself (page 75) gives the free annual card fee.",
+   "quotes": [
+    {
+     "pdf_page": 5,
+     "quote": "Mukammal/Good citizen /Urooj /Freelancer / Saving/Daily Munafa/Sohni"
+    },
+    {
+     "pdf_page": 76,
+     "quote": "service charges will be waived for UBL Ameen Mukammal/Good citizen/Urooj/Freelancer/Esaar Account segment as"
+    }
+   ]
+  },
+  {
+   "bank": "ABL",
+   "product_line": "conventional",
+   "text": "Basic Banking: page 15 has withdrawals at an Allied ATM without charge. Page 12 says that the line \"No Charge\" at Allied ATMs is not applicable to Basic Banking customers.",
+   "quotes": [
+    {
+     "pdf_page": 15,
+     "quote": "iii) Withdrawals through ABL ATM/VDC iii) No Charges"
+    },
+    {
+     "pdf_page": 12,
+     "quote": "On Net"
+    },
+    {
+     "pdf_page": 12,
+     "quote": "(Not applicable on Allied Basic Banking Account holders)"
+    }
+   ]
+  }
+ ],
+ "differences_to_fee_item": [
+  "UBL @ Work Current Account: \"Internet banking and bill payment\" is free in the PDF (page 22), but fee_item has no row for it.",
+  "UBL @ Work Current Plus Account: \"Internet banking and bill payment\" is free in the PDF (page 22), but fee_item has no row for it.",
+  "UBL @ Work Saving Account: \"Internet banking and bill payment\" is free in the PDF (page 22), but fee_item has no row for it.",
+  "UBL Ameen @ Work, UBL Ameen Employee Banking Account (current and savings): \"Net banking\" is free in the PDF (page 77), but fee_item has no row for it.",
+  "HBL @Work: the waivers are only for salary-active accounts (page 27). 10 free rows of fee_item do not say this: 2436, 2437, 2438, 2439, 2440, 2441, 2442, 2443, 2444, 3612.",
+  "Meezan Plus: the rule for the first month (page 19) is not in 11 fee_item rows: 1748, 1749, 1750, 2669, 2671, 2673, 2675, 2676, 2677, 2678, 2679."
+ ],
  "rows": [
   {
    "account_key": "hbl_current",
@@ -5928,7 +6040,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "who_for",
    "status": "not_found",
@@ -5946,7 +6058,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "hold",
    "status": "not_found",
@@ -5964,7 +6076,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "charge",
    "status": "not_found",
@@ -5982,7 +6094,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6000,7 +6112,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6018,7 +6130,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6036,7 +6148,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6054,7 +6166,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6072,7 +6184,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6090,7 +6202,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6108,7 +6220,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6126,7 +6238,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6144,7 +6256,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6162,7 +6274,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6180,7 +6292,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6198,7 +6310,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6216,7 +6328,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6234,7 +6346,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6252,7 +6364,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6270,7 +6382,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "free",
    "status": "found",
@@ -6288,7 +6400,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "condition",
    "status": "found",
@@ -6306,7 +6418,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "condition",
    "status": "found",
@@ -6324,7 +6436,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "condition",
    "status": "found",
@@ -6342,7 +6454,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "condition",
    "status": "found",
@@ -6360,7 +6472,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "condition",
    "status": "found",
@@ -6378,7 +6490,7 @@
    "account_key": "meezan_plus",
    "bank": "MEEZAN",
    "product_line": "islamic",
-   "account_type": "saving",
+   "account_type": "not stated",
    "account_name": "Meezan Plus Account",
    "kind": "condition",
    "status": "found",
@@ -7328,117 +7440,5 @@
    "note": null,
    "seen_in_picture": false
   }
- ],
- "unclear": [
-  {
-   "bank": "HBL",
-   "product_line": "conventional",
-   "text": "The Classic debit card is free for @Work customers (page 21), but the Konnect part lists an \"HBL @Work Debit Card\" at Rs. 1,500, with no charge in the first year (page 26). It can be another card; the PDF does not say.",
-   "quotes": [
-    {
-     "pdf_page": 21,
-     "quote": "(vi) Free Classic Debit Card for HBL @Work Customers (Current, Saving & FCY)."
-    },
-    {
-     "pdf_page": 26,
-     "quote": "xi HBL @Work Debit Card Rs. 1,500/- per Debit Card YES"
-    }
-   ]
-  },
-  {
-   "bank": "HBL",
-   "product_line": "conventional",
-   "text": "Page 17 lists @Work accounts as free of the service charge, and on the same page takes Rs. 50 per month from @Work Current accounts without a salary for 3 months.",
-   "quotes": [
-    {
-     "pdf_page": 17,
-     "quote": "12) HBL @Work Accounts (Current & Saving)"
-    },
-    {
-     "pdf_page": 17,
-     "quote": "3 Service Charges on HBL @Work Rs. 50/- (including FED/ST) will be applicable, in case the salary is not credited to HBL @Work"
-    }
-   ]
-  },
-  {
-   "bank": "UBL",
-   "product_line": "conventional",
-   "text": "Mukammal: on page 12 only the card fee, the duplicate statement and the SMS alerts have a star for the balance of Rs. 50,000. The sentence below the table can also mean all free services. Page 93 has the same stars and also calls the first debit card free, so the review follows the stars.",
-   "quotes": [
-    {
-     "pdf_page": 12,
-     "quote": "*Duplicate Account Statement Free"
-    },
-    {
-     "pdf_page": 12,
-     "quote": "Note: *Waivers can be availed by Mukammal accountholders who maintain a YTD (year-to-date) average"
-    },
-    {
-     "pdf_page": 93,
-     "quote": "*Waivers can be availed by Mukammal account holders"
-    }
-   ]
-  },
-  {
-   "bank": "UBL",
-   "product_line": "islamic",
-   "text": "Ameen Mukammal: page 74 asks Rs. 50,000 for the whole list. Page 76 leaves \"Free Online Banking\" out of this condition, and page 62 gives cheque book, cashier's cheque and online transactions free to all accounts.",
-   "quotes": [
-    {
-     "pdf_page": 74,
-     "quote": "Note: Following free services shall be provided on maintaining Rs. 50,000/- or above YTD"
-    },
-    {
-     "pdf_page": 76,
-     "quote": "*Note: All charges (excluding Free Online Banking) are applicable as per prevailing SOC, however, on maintaining"
-    },
-    {
-     "pdf_page": 62,
-     "quote": "ii) For all other Accounts Free"
-    }
-   ]
-  },
-  {
-   "bank": "UBL",
-   "product_line": "islamic",
-   "text": "The Rs. 50,000 waiver names the Ameen Saving Account on page 5, but not in the same note on page 76. The table of the account itself (page 75) gives the free annual card fee.",
-   "quotes": [
-    {
-     "pdf_page": 5,
-     "quote": "Mukammal/Good citizen /Urooj /Freelancer / Saving/Daily Munafa/Sohni"
-    },
-    {
-     "pdf_page": 76,
-     "quote": "service charges will be waived for UBL Ameen Mukammal/Good citizen/Urooj/Freelancer/Esaar Account segment as"
-    }
-   ]
-  },
-  {
-   "bank": "ABL",
-   "product_line": "conventional",
-   "text": "Basic Banking: page 15 has withdrawals at an Allied ATM without charge. Page 12 says that the line \"No Charge\" at Allied ATMs is not applicable to Basic Banking customers.",
-   "quotes": [
-    {
-     "pdf_page": 15,
-     "quote": "iii) Withdrawals through ABL ATM/VDC iii) No Charges"
-    },
-    {
-     "pdf_page": 12,
-     "quote": "On Net"
-    },
-    {
-     "pdf_page": 12,
-     "quote": "(Not applicable on Allied Basic Banking Account holders)"
-    }
-   ]
-  }
- ],
- "differences_to_fee_item": [
-  "UBL @ Work Current Account: \"Internet banking and bill payment\" is free in the PDF (page 22), but fee_item has no row for it.",
-  "UBL @ Work Current Plus Account: \"Internet banking and bill payment\" is free in the PDF (page 22), but fee_item has no row for it.",
-  "UBL @ Work Saving Account: \"Internet banking and bill payment\" is free in the PDF (page 22), but fee_item has no row for it.",
-  "UBL Ameen @ Work, UBL Ameen Employee Banking Account (current and savings): \"Net banking\" is free in the PDF (page 77), but fee_item has no row for it.",
-  "HBL @Work: the waivers are only for salary-active accounts (page 27). 10 free rows of fee_item do not say this: 2436, 2437, 2438, 2439, 2440, 2441, 2442, 2443, 2444, 3612.",
-  "Meezan Plus: the rule for the first month (page 19) is not in 11 fee_item rows: 1748, 1749, 1750, 2669, 2671, 2673, 2675, 2676, 2677, 2678, 2679."
  ]
 }
