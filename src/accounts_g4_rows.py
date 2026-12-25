@@ -13,9 +13,10 @@ MONTHLY, YTD, YEARLY = "monthly average", "year-to-date average", "yearly averag
 ACCOUNTS = []  # {key, bank, line, type, name, fee_names, rows}
 
 
-def account(key, bank, line, kind, name, *rows, fee_names=()):
-    """fee_names = the names of this account in fee_item, for the comparison with the fees that are already stored"""
-    ACCOUNTS.append({"key": key, "bank": bank, "line": line, "type": kind, "name": name, "fee_names": list(fee_names), "rows": list(rows)})
+def account(key, bank, line, kind, name, *rows, fee_names=(), split=False):
+    """fee_names = the names of this account in fee_item, for the comparison with the fees that are already stored.
+    split = the review shows the services that are always free apart from those that need a balance"""
+    ACCOUNTS.append({"key": key, "bank": bank, "line": line, "type": kind, "name": name, "fee_names": list(fee_names), "rows": list(rows), "split": split})
 
 
 def _row(kind, text, page, *quote, **more):
@@ -346,12 +347,40 @@ account("abl_salary_saving", "ABL", "conventional", "salary", "Allied Salary Man
 for key, kind, name in (("meezan_current", "current", "Meezan Rupee Current Account"), ("meezan_asaan", "asaan", "Meezan Asaan Current Account")):
     both = "2. For Meezan Rupee Current Account and Asaan Current Account holders"
     account(key, "MEEZAN", "islamic", kind, name, NO_WHO, NO_HOLD, NO_CHARGE,
-            *[free(ISSUE, "One debit card per account: VISA Classic, VISA Gold, Mastercard Classic or PayPak. Annual, replacement and supplementary card fees are the normal ones.", 16, both,
+            *[free(ISSUE, "ISSUANCE only of one debit card per account: VISA Classic, VISA Gold, Mastercard Classic or PayPak", 16, both,
                    "- No charges on Debit Card issuance: Customer can select any one card from VISA Classic, VISA Gold, Mastercard Classic, or", "PayPak Card (One free primary card per account).", card=card)
               for card in ("Visa Classic Card", "Visa Gold Card", "Mastercard Classic Card", "PayPak")],
             free(SMS, "SMS alerts, only the first subscription", 16, both, "- No charges on SMS Alerts subscription (1st time only)."),
             free(BOOK, "Cheque book (current accounts)", 12, "(xii) Cheque Book Issuance", "Current A/C Free Free", seen_in_picture=True),
+            waiver("Charged: the annual, replacement and supplementary fees of the debit card, at the normal fees.", 16, both, "- Annual / Replacement / Supplementary card charges will be as per the prevailing schedule of charges."),
             fee_names=[name])
+PLUS_CARDS = (("PayPak", "Meezan PayPak Debit Card"), ("Visa Silver Card", "Meezan VISA Silver Debit Card"),
+              ("Mastercard Classic Card", "Meezan Master Classic Debit Card"), ("Visa Gold Card", "Meezan VISA– Gold Debit Card"))
+PLUS_200 = {"balance": 200000, "basis": MONTHLY}
+PLUS_WAIVERS = ("Following waivers can be availed by Meezan Plus account holders who maintain monthly", "average balance of Rs.200,000 or above**:")
+account("meezan_plus", "MEEZAN", "islamic", "saving", "Meezan Plus Account",
+        NO_WHO, NO_HOLD, NO_CHARGE,
+        free(SMS_DIGITAL, "SMS alerts for digital transactions", 19, "(i) Meezan Plus Account – SMS Alert (ADC – Digital Alerts Only) Free"),
+        *[free(ISSUE, "ISSUANCE only of one primary debit card: PayPak, Visa Silver, Mastercard Classic or Visa Gold", 19, "Debit Card Issuance of following Cards will be offered without", quote.replace("VISA–", "Visa"),
+               "waiver is applicable for the issuance of one primary Debit Card only.", card=card) for card, quote in PLUS_CARDS],
+        free(BOOK, "Cheque book", 12, "(xii) Cheque Book Issuance", "Premium Plus", "Free Free", seen_in_picture=True),
+        free(SMS, "SMS alerts for all transactions", 19, *PLUS_WAIVERS, "Meezan Plus Accounts SMS Alert (all transactions) Free", **PLUS_200),
+        *[free(ANNUAL, "Annual fee of the debit card: PayPak, Visa Silver, Mastercard Classic or Visa Gold", 19, *PLUS_WAIVERS, "Annual Fee of Debit Cards:", f"{quote} Free", card=card, **PLUS_200) for card, quote in PLUS_CARDS],
+        *[free(s, t, 19, *PLUS_WAIVERS, f"{q} Free", **PLUS_200) for s, t, q in (
+            (CLEARING, "Clearing of a cheque from another city (NIFT)", "Intercity Clearing through NIFT"), ("stop payment of a cheque", "Stop payment", "Stop Payment Request"),
+            ("balance confirmation certificate", "Balance confirmation or account maintenance certificate", "Balance Confirmation / Account Maintenance Certificate"),
+            ("account maintenance certificate", "Balance confirmation or account maintenance certificate", "Balance Confirmation / Account Maintenance Certificate"),
+            (CANCEL, "Cancellation of a pay order (\"Pay Order / Return Cancellation\")", "Pay Order / Return Cancellation"), ("duplicate statement", "Duplicate statement", "Duplicate Statement of Account"))],
+        waiver("The bank checks only the monthly average balance of the previous month. Example of the PDF: a card fee in May depends on the average of April.", 19,
+               "**System will check monthly average balance of Rs.200,000/- of previous month only before application of above charges."),
+        waiver("First month after the opening: the services with the balance rule are free if the balance is at least PKR 200,000 at the time of the transaction.", 19,
+               "In the first month of opening an account, customer will be eligible for a waiver of the above services if account balance is at least PKR 200,000 at the time of the transaction."),
+        waiver("Without the balance: the annual fee of the card is charged.", 19, "*Annual fee will be applicable as per the Schedule of Charges (SOCs)"),
+        waiver("Charged: safekeeping and destruction of a cheque book that is not collected, Rs. 7 per leaf.", 12, "(xiii) Cheque Book Safekeeping &", "Rs.7 per", seen_in_picture=True),
+        waiver("Page 12 has this account only in the line \"Saving A/C / Remunerative Current A/C\"; for \"Current A/C\" it says \"Not Applicable\". The PDF does not say more about the type.", 12,
+               "Premium Plus", "Applicable", seen_in_picture=True),
+        waiver("All other services have the normal fees.", 19, "Rest of the service charges will be applicable as per the Schedule of Charges."),
+        fee_names=["Meezan Plus Account"], split=True)
 account("meezan_saving", "MEEZAN", "islamic", "saving", "Meezan savings account (the PDF gives no product name)",
         NO_WHO, NO_HOLD, NO_CHARGE,
         free("cheque book safekeeping and destruction", "Safekeeping and destruction of a cheque book that is not collected", 12, "(xiii) Cheque Book Safekeeping &", "Saving A/C /", seen_in_picture=True),

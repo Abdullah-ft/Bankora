@@ -79,6 +79,9 @@ def compare_with_fees():
     work = [f for f in fee_rows("HBL", "conventional", ["HBL @Work Account"]) if f["status"] == "free" and "salary-active" not in (f["condition_note"] or "")]
     if work:
         out.append(f"HBL @Work: the waivers are only for salary-active accounts (page 27). {len(work)} free rows of fee_item do not say this: {', '.join(str(f['fee_id']) for f in work)}.")
+    plus = [f for f in fee_rows("MEEZAN", "islamic", ["Meezan Plus Account"]) if f["waiver_balance"] and "first month" not in (f["condition_note"] or "")]
+    if plus:
+        out.append(f"Meezan Plus: the rule for the first month (page 19) is not in {len(plus)} fee_item rows: {', '.join(str(f['fee_id']) for f in plus)}.")
     return list(dict.fromkeys(out)), seen
 
 
@@ -157,7 +160,11 @@ def review(differ):
                     needs.append(f"Rs. {r['balance']:,} ({r['basis']})")
             if needs:
                 out.append(f"- **{TITLES['free_balance']}:** {'; '.join(dict.fromkeys(needs))}. See below for which service.")
-            out += ["", "Free services:"] + (free_lines([r for r in free if r["status"] == "found"]) or [f"- {r['text']}" for r in free])
+            if a["split"]:
+                out += ["", "Free for everyone with this account:", *free_lines([r for r in free if not r["balance"]]),
+                        "", "Free only with this balance:", *free_lines([r for r in free if r["balance"]])]
+            else:
+                out += ["", "Free services:"] + (free_lines([r for r in free if r["status"] == "found"]) or [f"- {r['text']}" for r in free])
             for kind, title in (("perk", "Other perks:"), ("lower_fee", "Lower fee:"), ("condition", "Conditions and limits:")):
                 more = [f"- {r['text']}{balance(r) if kind == 'perk' else ''}{source(r)}" for r in rows if r["kind"] == kind]
                 out += ["", title, *more] if more else []
@@ -174,7 +181,7 @@ def write(differ):
     rows = [{"account_key": a["key"], "bank": a["bank"], "product_line": a["line"], "account_type": a["type"], "account_name": a["name"], **r, "quote": " [...] ".join(r["quote"]) or None}
             for a in [*ACCOUNTS, *({"key": f"{b.lower()}_{line}_all", "bank": b, "line": line, "type": "all normal accounts", "name": f"All normal {BANKS[b]} accounts ({line})", "rows": rows} for b, line, rows in GENERAL)]
             for r in a["rows"]]
-    note = "Group 4, step 1. From the PDFs only, read by Claude Code, not yet checked by the user, not loaded. quote = words of the PDF; [...] joins parts from the same page."
+    note = "Group 4, step 1. From the PDFs only, read by Claude Code, approved by the user on 2026-12-25 with two fixes (Meezan Plus added, debit card issuance only), not loaded. quote = words of the PDF; [...] joins parts from the same page."
     unclear = [{"bank": b, "product_line": line, "text": t, "quotes": [{"pdf_page": p, "quote": q} for p, q in quotes]} for b, line, t, quotes in UNCLEAR]
     (OUT / "structured_accounts_g4.json").write_text(json.dumps({"check_note": note, "is_checked": False, "rows": rows, "unclear": unclear, "differences_to_fee_item": differ}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     with open(OUT / "structured_accounts_g4.csv", "w", encoding="utf-8-sig", newline="") as f:

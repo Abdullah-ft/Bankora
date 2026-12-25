@@ -4,7 +4,7 @@ From the five bank PDFs only (January to June 2027). Nothing is loaded into the 
 Every line has its PDF page. The exact words of the PDF are in `structured_accounts_g4.csv`, column `quote`.
 Premium debit cards (for example Visa Signature or Visa Infinite) with their own balance rules are not listed here: they belong to the card, not to the account.
 
-34 accounts: HBL conventional 4, UBL conventional 6, UBL islamic 4, MCB conventional 10, Allied Bank conventional 6, Meezan Bank islamic 4.
+35 accounts: HBL conventional 4, UBL conventional 6, UBL islamic 4, MCB conventional 10, Allied Bank conventional 6, Meezan Bank islamic 5.
 
 ## HBL (conventional)
 
@@ -558,9 +558,12 @@ Type: current, islamic
 - **Monthly charge for a low balance:** not found
 
 Free services:
-- One debit card per account: VISA Classic, VISA Gold, Mastercard Classic or PayPak. Annual, replacement and supplementary card fees are the normal ones (PDF page 16)
+- ISSUANCE only of one debit card per account: VISA Classic, VISA Gold, Mastercard Classic or PayPak (PDF page 16)
 - SMS alerts, only the first subscription (PDF page 16)
 - Cheque book (current accounts) (PDF page 12, seen in the picture of the page)
+
+Conditions and limits:
+- Charged: the annual, replacement and supplementary fees of the debit card, at the normal fees. (PDF page 16)
 
 ### Meezan Asaan Current Account
 Type: asaan, islamic
@@ -570,9 +573,42 @@ Type: asaan, islamic
 - **Monthly charge for a low balance:** not found
 
 Free services:
-- One debit card per account: VISA Classic, VISA Gold, Mastercard Classic or PayPak. Annual, replacement and supplementary card fees are the normal ones (PDF page 16)
+- ISSUANCE only of one debit card per account: VISA Classic, VISA Gold, Mastercard Classic or PayPak (PDF page 16)
 - SMS alerts, only the first subscription (PDF page 16)
 - Cheque book (current accounts) (PDF page 12, seen in the picture of the page)
+
+Conditions and limits:
+- Charged: the annual, replacement and supplementary fees of the debit card, at the normal fees. (PDF page 16)
+
+### Meezan Plus Account
+Type: saving, islamic
+
+- **Who it is for:** not found
+- **Balance needed to have the account:** not found
+- **Monthly charge for a low balance:** not found
+- **Balance needed for the free services:** Rs. 200,000 (monthly average). See below for which service.
+
+Free for everyone with this account:
+- SMS alerts for digital transactions (PDF page 19)
+- ISSUANCE only of one primary debit card: PayPak, Visa Silver, Mastercard Classic or Visa Gold (PDF page 19)
+- Cheque book (PDF page 12, seen in the picture of the page)
+
+Free only with this balance:
+- SMS alerts for all transactions with a monthly average balance of Rs. 200,000 or above (PDF page 19)
+- Annual fee of the debit card: PayPak, Visa Silver, Mastercard Classic or Visa Gold with a monthly average balance of Rs. 200,000 or above (PDF page 19)
+- Clearing of a cheque from another city (NIFT) with a monthly average balance of Rs. 200,000 or above (PDF page 19)
+- Stop payment with a monthly average balance of Rs. 200,000 or above (PDF page 19)
+- Balance confirmation or account maintenance certificate with a monthly average balance of Rs. 200,000 or above (PDF page 19)
+- Cancellation of a pay order ("Pay Order / Return Cancellation") with a monthly average balance of Rs. 200,000 or above (PDF page 19)
+- Duplicate statement with a monthly average balance of Rs. 200,000 or above (PDF page 19)
+
+Conditions and limits:
+- The bank checks only the monthly average balance of the previous month. Example of the PDF: a card fee in May depends on the average of April. (PDF page 19)
+- First month after the opening: the services with the balance rule are free if the balance is at least PKR 200,000 at the time of the transaction. (PDF page 19)
+- Without the balance: the annual fee of the card is charged. (PDF page 19)
+- Charged: safekeeping and destruction of a cheque book that is not collected, Rs. 7 per leaf. (PDF page 12, seen in the picture of the page)
+- Page 12 has this account only in the line "Saving A/C / Remunerative Current A/C"; for "Current A/C" it says "Not Applicable". The PDF does not say more about the type. (PDF page 12, seen in the picture of the page)
+- All other services have the normal fees. (PDF page 19)
 
 ### Meezan savings account (the PDF gives no product name)
 Type: saving, islamic
@@ -625,3 +661,4 @@ Only listed, nothing was changed.
 - UBL @ Work Saving Account: "Internet banking and bill payment" is free in the PDF (page 22), but fee_item has no row for it.
 - UBL Ameen @ Work, UBL Ameen Employee Banking Account (current and savings): "Net banking" is free in the PDF (page 77), but fee_item has no row for it.
 - HBL @Work: the waivers are only for salary-active accounts (page 27). 10 free rows of fee_item do not say this: 2436, 2437, 2438, 2439, 2440, 2441, 2442, 2443, 2444, 3612.
+- Meezan Plus: the rule for the first month (page 19) is not in 11 fee_item rows: 1748, 1749, 1750, 2669, 2671, 2673, 2675, 2676, 2677, 2678, 2679.
