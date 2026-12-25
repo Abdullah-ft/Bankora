@@ -352,6 +352,9 @@ def test_failures():
     told = "Agar locker ki chabi kho jaye aur locker ko kholna pade, to bank aap se outstanding fees aur break-opening charges legi."
     again(37, [lost], cites((told, "broken open for non-payment of fee", "")))
     again(37, [lost], cites((told, "broken open for non-payment of fee", "locker key lost")))
+    # Gemini chooses the name "locker key replacement", for which Allied and HBL have no fee
+    again(36, [dict(route="fee", services=["locker key replacement"], banks=["Allied Bank"], happened=["locker key lost"])])
+    again(37, [dict(lost, services=["locker key replacement"], happened=["locker key lost"])], cites((told, "broken open for non-payment of fee", "locker key lost")))
     again(43, [dict(route="fee", services=["outward transfer fee, from PKR account"], banks=["HBL"], abroad="Dubai")])
     again(43, [dict(route="fee", services=["outward transfer fee, from PKR account"], banks=["HBL"], abroad="Dubai", account="my rupee account")])
     rates = dict(route="cost", services=[router.PURCHASE], banks=["MCB"], card="MCB debit card", amount=15000, region="Quetta", filer="non-filer", language="ur")
@@ -524,7 +527,7 @@ ACCOUNTS = [
       "website, 25 December 2026", "Which account do you want to know more about?", "!not found", "!best"]),
     ("Does Meezan have an account for women?", dict(banks=["Meezan"], groups=["women"], about=["list"]), ["Meezan Women First Account (islamic):", "Resident Pakistani women only (website, 25 December 2026)", "!No account"]),
     ("Opening deposit for Allied Asaan account", dict(banks=["Allied"], account="Asaan account", about=["open"]),
-     ["Allied Asaan Account (conventional):", "No minimum balance (website, 25 December 2026)", "I found no amount in my data", "!25,000", "!not found", "!Monthly charge"]),
+     ["Allied Asaan Account (conventional):", "minimum balance: No minimum balance (website, 25 December 2026). I found no opening deposit amount in my data\n", "!- Opening deposit: ", "!25,000", "!not found", "!Monthly charge"]),
     ("Minimum balance for MCB Asaan account", dict(banks=["MCB"], account="Asaan account", about=["open"]),
      ["MCB Asaan Account (conventional):\n- Opening deposit or minimum balance: not found in the PDF; website: " + NOT_CHECKED, "No minimum balance (PDF page 21)"]),
     ("Monthly charge on HBL Nisa Saving", dict(banks=["HBL"], account="Nisa Saving", about=["charge"]),
@@ -533,11 +536,15 @@ ACCOUNTS = [
      ["Meezan Plus Account (islamic):\n- Free with this account: SMS alerts for digital transactions", "Free from a monthly average balance of Rs. 200,000: SMS alerts for all transactions", "PDF page 19", "PDF page 12", "!Page 12 has", "!Opening deposit"]),
     ("Compare Asaan accounts of all five banks", dict(account="Asaan accounts", about=["list"]),
      ["\nHBL Asaan Account", "\nUBL Asaan Account", "\nUBL Ameen Asaan", "\nMCB Asaan Account", "\nAllied Asaan Account", "\nMeezan Asaan Current Account", "Opening deposit or minimum balance", "Claim of the bank",
+      "What is free with each account:", "Meezan Asaan Current Account (islamic):\n- Free with this account: ISSUANCE only of one debit card per account: VISA Classic, VISA Gold, Mastercard Classic or PayPak; SMS alerts, only the first subscription (PDF page 16)",
+      "Conditions: Charged: the annual, replacement and supplementary fees of the debit card, at the normal fees (PDF page 16)",
+      "UBL Ameen Asaan Account (islamic):\n- Free with this account: Cheque book (PDF page 74)\n- Conditions: Not free: issuance and annual fee of the debit card, at the normal fee (PDF page 74)",
+      "Free from an average balance of Rs. 10,000 (period not named)", "Allied Asaan Account (conventional):\n- Free with this account: not found in the PDF", "!more, ",
       STATE_BANK, "PDF page 18", "Which account do you want to know more about?", "!best", "!25,000"]),
     ("Who can open a UBL Ameen senior or pensioner account?", dict(banks=["UBL Ameen"], groups=["senior citizens", "pensioners"], about=["who"]),
      ["UBL Ameen Pensioner Current Account and Saving Account (islamic):\n- Who can open it: Employees of the Government", "UBL Ameen Zindagi Account (islamic):\n- Who can open it: Individuals of 60 years or above", "!conventional"]),
     ("Allied ka Asaan account kholne ke liye kitna deposit chahiye?", dict(banks=["Allied"], account="Asaan account", about=["open"], language="ur"),
-     ["Koi minimum balance nahi (website, 25 December 2026)", "mere data mein koi raqam nahi mili", "!25,000", "!No minimum"]),
+     ["Koi minimum balance nahi (website, 25 December 2026)", "Opening deposit ki raqam mere data mein nahi mili", "!25,000", "!No minimum"]),
 ]
 
 

@@ -49,12 +49,12 @@ TEXT = {
         "conventional": "conventional", "islamic": "islamic",
         "who": "Who can open it", "open": "Opening deposit or minimum balance", "charge": "Monthly charge", "limit": "Limits", "type": "Type",
         "account": "Account", "accounts": "Accounts",
-        "free": "Free with this account", "free from": "Free from a {basis} balance of Rs. {balance}", "lower_fee": "Lower fee", "perk": "Other benefits", "condition": "Conditions", "claim": "Claim of the bank",
-        "general": "Free with all normal accounts of the bank", "with": "from a {basis} balance of Rs. {balance}",
+        "free": "Free with this account", "free from": "Free from {balance}", "lower_fee": "Lower fee", "perk": "Other benefits", "condition": "Conditions", "claim": "Claim of the bank",
+        "general": "Free with all normal accounts of the bank", "with": "from {balance}", "balance": "{basis} balance of Rs. {amount}", "no period": "period not named", "each free": "What is free with each account:",
         "pdf": "PDF page {page}", "website": "website, {day}", "sbp": "State Bank rule, PDF page {page}",
         "pdf not found": "not found in the PDF", "website not found": "not found on the website", "not stated": "not stated for this account in the PDF",
         "not opened": "not checked, the site refused access", "website not opened": "website: not checked, the site refused access",
-        "no deposit": "Opening deposit: I found no amount in my data.",
+        "no deposit": "I found no opening deposit amount in my data",
         "none": "{bank}: I found no such account in my data.", "only fees": "{name}: I have only some fees of this account. Ask for one fee, for example the cheque book.",
         "for": "Accounts for {group} in my data:", "of": "Accounts in my data:", "women": "women", "senior citizens": "senior citizens", "youth and minors": "youth and minors", "students": "students",
         "pensioners": "pensioners", "freelancers": "freelancers", "normal": "for everyone", "all kinds": "current, saving, Asaan, salary, and accounts for women, senior citizens, youth, students, pensioners and freelancers",
@@ -67,12 +67,12 @@ TEXT = {
         "conventional": "conventional", "islamic": "islamic",
         "who": "Kaun khol sakta hai", "open": "Opening deposit ya minimum balance", "charge": "Mahana charge", "limit": "Limits", "type": "Type",
         "account": "Account", "accounts": "Accounts",
-        "free": "Is account ke saath free", "free from": "Rs. {balance} ke {basis} balance se free", "lower_fee": "Kam fee", "perk": "Aur faide", "condition": "Sharten", "claim": "Bank ka daawa",
-        "general": "Bank ke sab aam accounts ke saath free", "with": "Rs. {balance} ke {basis} balance se",
+        "free": "Is account ke saath free", "free from": "{balance} se free", "lower_fee": "Kam fee", "perk": "Aur faide", "condition": "Sharten", "claim": "Bank ka daawa",
+        "general": "Bank ke sab aam accounts ke saath free", "with": "{balance} se", "balance": "Rs. {amount} ke {basis} balance", "no period": "muddat nahi likhi", "each free": "Har account ke saath kya free hai:",
         "pdf": "PDF page {page}", "website": "website, {day}", "sbp": "State Bank ka rule, PDF page {page}",
         "pdf not found": "PDF mein nahi mila", "website not found": "website par nahi mila", "not stated": "PDF mein is account ke liye nahi likha",
         "not opened": "check nahi hua, site ne access nahi diya", "website not opened": "website: check nahi hua, site ne access nahi diya",
-        "no deposit": "Opening deposit: mere data mein koi raqam nahi mili.",
+        "no deposit": "Opening deposit ki raqam mere data mein nahi mili",
         "none": "{bank}: mere data mein aisa account nahi mila.", "only fees": "{name}: mere paas is account ki sirf kuch fees hain. Koi aik fee poochein, maslan cheque book.",
         "for": "Mere data mein {group} ke accounts:", "of": "Mere data mein yeh accounts hain:", "women": "khawateen", "senior citizens": "senior citizens", "youth and minors": "bachon aur naujawanon", "students": "students",
         "pensioners": "pensioners", "freelancers": "freelancers", "normal": "sab ke liye", "all kinds": "current, saving, Asaan, salary, aur khawateen, senior citizens, naujawanon, students, pensioners aur freelancers ke accounts",
@@ -224,10 +224,17 @@ def _unknown(f, language):
     return tell(language, "pdf not found" if f["source"] == "pdf" else "website not found") + (f" ({detail})" if detail and language == "en" else "")
 
 
+def _balance(amount, basis, language):
+    """ "a monthly average balance of Rs. 200,000", "an average balance of Rs. 10,000 (period not named)" """
+    basis, _, unnamed = basis.partition(", ")
+    article = ("an " if basis[0] in "aeiou" else "a ") if language == "en" else ""
+    return tell(language, "balance", basis=article + basis, amount=f"{amount:,.0f}") + (f" ({tell(language, 'no period')})" if unnamed else "")
+
+
 def _with_balance(f, language):
     if not f["min_balance"] or f["kind"] not in ("perk", "lower_fee"):
         return ""
-    return ", " + tell(language, "with", basis=f["balance_basis"], balance=f"{f['min_balance']:,.0f}")
+    return ", " + tell(language, "with", balance=_balance(f["min_balance"], f["balance_basis"], language))
 
 
 KINDS = {"who": ("who_for",), "open": ("hold", "open"), "charge": ("charge",), "limit": ("limit",)}
@@ -242,6 +249,8 @@ def _parts(p, topic, language, used):
     names, out = {f["web_name"] for f in found if f["web_name"]}, []
     for f in found:
         out.append((f["web_name"] if len(names) > 1 else None, f"{_said(f, language).rstrip('.')}{_with_balance(f, language)} ({_source([f], language)})"))
+    if topic == "open" and found and not unknown and not any(re.search(r"(?i)deposit|\d", f["text"]) for f in found):  # "No minimum balance" is not "no deposit"
+        out[-1] = (out[-1][0], f"{out[-1][1]}. {tell(language, 'no deposit')}")
     if unknown:
         text = "; ".join(dict.fromkeys(_unknown(f, language) for f in unknown))
         if found and len(names) < 2:  # the page of the bank can name an amount that the PDF does not have
@@ -262,7 +271,7 @@ def _free(p, language, used, short=False):
             balance = (f["min_balance"], f["balance_basis"]) if f["kind"] == "free" and f["min_balance"] else None
             blocks.setdefault(("condition" if f["kind"] == "free_balance" else f["kind"], balance), []).append(f)
     for (kind, balance), facts in sorted(blocks.items(), key=lambda b: (("free", "lower_fee", "perk", "claim", "condition").index(b[0][0]), b[0][1][0] if b[0][1] else 0)):
-        heading = tell(language, "free from", basis=balance[1], balance=f"{balance[0]:,.0f}") if balance else tell(language, kind)
+        heading = tell(language, "free from", balance=_balance(*balance, language)) if balance else tell(language, kind)
         by_page, texts = {}, list(dict.fromkeys(_said(f, language).rstrip(".") + _with_balance(f, language) for f in facts))
         shown = texts[:MAX_ITEMS] if short else texts
         for f in facts:
@@ -279,15 +288,27 @@ def _free(p, language, used, short=False):
     return out
 
 
+def _free_lines(p, language, used, every, short=False, claims=True):
+    """What is free with one account, with what "free" means at this bank, and for a normal account what all normal accounts have"""
+    lines = [f"- {heading}: {text}" for heading, text in _free(p if claims else {**p, "facts": [f for f in p["facts"] if f["kind"] != "claim"]}, language, used, short)]
+    normal = next((g for g in every if g["key"] == f"{p['bank'].lower()}_{p['line']}_all"), None) if any(f["kind"] == "free" and f["status"] == "found" for f in p["facts"]) else None
+    shows_normal = not short and not p["group"] and p["type"] in ("current", "saving")
+    notes = [f for f in normal["facts"] if f["kind"] == "condition" and (shows_normal or f["text"].startswith('"FREE"'))] if normal else []
+    if notes:
+        lines.append(f"- {tell(language, 'condition')}: {' '.join(_said(f, language) for f in notes)} ({_source(notes, language)})")
+        used += notes
+    if normal and shows_normal:
+        free = _free({**normal, "facts": [f for f in normal["facts"] if f["kind"] == "free"]}, language, used, short=True)
+        lines += [f"- {tell(language, 'general') if n == 0 else heading}: {text}" for n, (heading, text) in enumerate(free)]
+    return lines
+
+
 def _full(p, topics, message, language, used, every):
     """All lines about one account"""
     overview, lines = not set(topics) - {"list"}, []
     for topic in ("who", "open", "charge", "limit") if overview else [t for t in topics if t in KINDS]:
         parts = _parts(p, topic, language, used)
         lines += [f"- {tell(language, topic)}{f', {name}' if name else ''}: {text}" for name, text in parts]
-        found = [f for f in p["facts"] if f["kind"] in KINDS["open"] and f["status"] == "found"]
-        if topic == "open" and re.search(r"(?i)deposit", message) and found and not any(re.search(r"(?i)deposit|\d|not_opened", f["text"]) for f in found):
-            lines.append(f"- {tell(language, 'no deposit')}")
         if topic == "charge" or topic == "open" and re.search(r"(?i)minimum balance", message):
             notes = [f for f in p["facts"] if f["kind"] == "condition" and f["text"].startswith("General rule")] if topic == "charge" else [f for f in p["facts"] if f["kind"] == "charge" and f["min_balance"]]
             lines += [f"- {_said(f, language).rstrip('.')} ({_source([f], language)})" for f in notes]
@@ -298,14 +319,7 @@ def _full(p, topics, message, language, used, every):
         lines += [f"- {_said(f, language).rstrip('.')} ({_source([f], language)})" for f in notes]
         used += notes or p["facts"][:1]
     if "free" in topics or overview:
-        lines += [f"- {heading}: {text}" for heading, text in _free(p, language, used, short=overview)]
-        general = [f for g in every if g["key"] == f"{p['bank'].lower()}_{p['line']}_all" for f in g["facts"] if f["kind"] == "condition"]
-        if general and any(f["kind"] == "free" and f["status"] == "found" for f in p["facts"]):  # what "free" means at this bank
-            lines.append(f"- {tell(language, 'condition')}: {' '.join(_said(f, language) for f in general)} ({_source(general, language)})")
-            used += general
-        if "free" in topics and not p["group"] and p["type"] in ("current", "saving"):
-            for general in (g for g in every if g["key"] == f"{p['bank'].lower()}_{p['line']}_all"):
-                lines += [f"- {tell(language, 'general') if n == 0 else heading}: {text}" for n, (heading, text) in enumerate(_free({**general, "facts": [f for f in general["facts"] if f["kind"] == "free"]}, language, used, short=True))]
+        lines += _free_lines(p, language, used, every, short=overview)
     return [f"{_title(p, language)}:", *lines]
 
 
@@ -340,14 +354,12 @@ def _list(chosen, language, used):
 
 
 def _table(chosen, topics, language, used):
-    columns = [t for t in topics if t in (*KINDS, "free", "type")] or ["open", "charge"]
+    columns = [t for t in topics if t in (*KINDS, "type")]
     rows = []
     for p in chosen:
         cells = []
         for topic in columns:
-            if topic == "free":
-                parts = _free(p, language, used, short=True)
-            elif topic == "type":
+            if topic == "type":
                 parts = [(None, p["type"])]
             else:
                 parts = _parts(p, topic, language, used)
@@ -448,7 +460,7 @@ def answer(question, message, banks, language, topics, groups, types, account, l
     asaan = "asaan" in types and any(p["type"] == "asaan" for p in chosen)
     after, more = [], False
     if comparing and 1 < len(chosen) <= MAX_TABLE:
-        topics = ["open", "charge"]
+        topics = ["open", "charge", "free"]
     names_only = topics == ["list"] and how in ("group", "type") and len(chosen) > 1  # a short list, and then the customer chooses
     if len(chosen) <= MAX_FULL and not comparing and not names_only:
         blocks = ["\n".join(_full(p, topics, question, language, used, every)) for p in chosen]
@@ -462,10 +474,14 @@ def answer(question, message, banks, language, topics, groups, types, account, l
         sections.append({"kind": "note", "text": "\n".join([head, *_list(chosen, language, used), *(f"- {s}" for s in silent)]), "cases": []})
         more = True
     else:
-        table = _table(chosen, topics, language, used)
+        if set(topics) - {"free"}:
+            sections.append(compare._section([], [_table(chosen, topics, language, used)], []))
+        if "free" in topics:  # too long for a column: under the table, account by account, with every condition
+            blocks = ["\n".join([f"{_title(p, language)}:", *_free_lines(p, language, used, every, claims="charge" not in topics)]) for p in chosen]
+            sections.append({"kind": "note", "text": "\n\n".join([tell(language, "each free"), *blocks]) + "\n", "cases": []})
         if asaan:
             after.append(_state_bank([t for t in topics if t != "list"], language, used, every))
-        sections.append(compare._section([], [table], [*silent, *after]))
+        sections.append({"kind": "note", "text": "\n".join([*silent, *filter(None, after)]), "cases": []})
         more = True
     sections.append(_last(used, language))
     if more:

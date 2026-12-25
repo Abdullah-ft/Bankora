@@ -855,7 +855,7 @@ def fee(state):
         if result["message"] == PAYPAK_NOTE:
             texts.append(say(language, "paypak warning"))
         views.append(answers.fee_view(result, general))
-    if views:
+    if views or missing and state.get("happened"):  # also if the bank has no fee with the name that the LLM chose: "key replacement" for a lost key
         related, not_there = _related_views(state, views)
         views, missing = _one_card_fee(state, views + related, missing + [m for m in not_there if m not in missing])
     for view in views:
