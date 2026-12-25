@@ -492,8 +492,7 @@ def _about_accounts(new, state, turn, message, value, banks, goes_on, chosen):
             or after and own and set(turn["services"]) <= account_facts.CHARGES and turn["not_covered"] != "credit card basics" and turn["route"] != "rules"
     if not is_it:
         return {"route": "out_of_scope", "not_covered": turn["not_covered"] or "account benefits"} if turn["route"] == "accounts" else {}
-    more = [t for t in turn.get("about") or [] if t not in own]
-    about = own + (more if not own or len(more) == 1 and more != ["list"] else [])
+    about = own or turn.get("about") or []  # the LLM can add a topic that was not asked, so the customer's words come first
     if goes_on and not own and after:
         about = state.get("about") or about
     groups = groups or ([] if types else [g for g in turn.get("groups") or []])
