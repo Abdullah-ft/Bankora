@@ -74,8 +74,8 @@ const TEXT = {
     ur: "Bahar ki khareedari mein exchange rate ka farq alag hai. Banks isay publish nahi karte.",
   },
   limit3: {
-    en: "Not covered yet: account benefits, and the annual fee, markup and limit of credit cards.",
-    ur: "Abhi shamil nahi: account ke benefits, aur credit card ki annual fee, markup aur limit.",
+    en: "Not covered yet: profit rates of accounts, and the annual fee, markup and limit of credit cards.",
+    ur: "Abhi shamil nahi: accounts ke profit rates, aur credit card ki annual fee, markup aur limit.",
   },
   limit4: {
     en: "The rules and the conditions of fees stay in English, as in the PDFs.",

@@ -2,7 +2,7 @@
 
     python src/test_router.py                # all
     python src/test_router.py offline        # no LLM: number check, fallbacks, questions (fake models)
-    python src/test_router.py offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures), 5 (their causes) or 6 (questions of real users)
+    python src/test_router.py offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures), 5 (their causes), 6 (questions of real users), 7 (Islamic) or 8 (accounts)
     python src/test_router.py live 1 3       # part 1 of 3 of the cases with the real models
     python src/test_router.py live 1 3 --show    # also prints the answers
     python src/test_router.py live --cases 4,24  # only these cases
@@ -18,6 +18,7 @@ import sys
 import time
 from collections import Counter
 
+import accounts as account_facts
 import answers
 import compare
 import llm
@@ -78,7 +79,7 @@ CASES = [
     ("out of scope", [("Who will win the cricket match tomorrow?", "out_of_scope", ["only answer"])]),
     ("out of scope, loan", [("Mujhe ghar ke liye loan chahiye, kaunsa bank acha hai?", "out_of_scope", ["Main sirf"])]),
     ("out of scope, advice", [("Should I invest my savings in gold or in the stock market?", "out_of_scope", ["only answer"])]),
-    ("not covered, account benefits", [("What are the benefits of the HBL Freedom account?", None, ["not covered yet"])]),
+    ("not covered, account benefits", [("What are the benefits of the HBL Freedom account?", None, ["only some fees of this account"])]),
     ("not covered, credit card", [("MCB credit card ka markup kitna hai?", None, ["abhi shamil nahi"])]),
     ("remembers the bank", [("HBL pay order fee?", "fee", ["HBL"]), ("And what does closing the account cost?", "fee", ["HBL"])]),
     ("changes the bank", [("Allied ki SMS alerts ki fee kya hai?", "fee", ["PKR 250, monthly", "PKR 425, monthly", "PDF page 16"]), ("saving", "fee", ["Allied", "425", "!PKR 250"]),
@@ -514,6 +515,109 @@ def test_islamic():
         check(state, f"{message}: the Islamic fee that is in the data", ["PDF page"], ["not in my data", "conventional"])
 
 
+NOT_CHECKED = "not checked, the site refused access"
+STATE_BANK = "State Bank rule for the Asaan accounts of all banks: Resident Pakistanis. Highest balance PKR 3,000,000."
+# (message, what the LLM reads, words that the reply must have or must not have). Each is asked with and without a model
+ACCOUNTS = [
+    ("Which accounts are there for women?", dict(groups=["women"], about=["list"]),
+     ["Allied Khanum Current Account", "HBL Nisa Saving Account", "MCB Nayab Savings Account", "UBL Urooj Current Account", "UBL Ameen Urooj Account", "Meezan Women First Account", NOT_CHECKED, "PDF page 25",
+      "website, 25 December 2026", "Which account do you want to know more about?", "!not found", "!best"]),
+    ("Does Meezan have an account for women?", dict(banks=["Meezan"], groups=["women"], about=["list"]), ["Meezan Women First Account (islamic):", "Resident Pakistani women only (website, 25 December 2026)", "!No account"]),
+    ("Opening deposit for Allied Asaan account", dict(banks=["Allied"], account="Asaan account", about=["open"]),
+     ["Allied Asaan Account (conventional):", "No minimum balance (website, 25 December 2026)", "I found no amount in my data", "!25,000", "!not found", "!Monthly charge"]),
+    ("Minimum balance for MCB Asaan account", dict(banks=["MCB"], account="Asaan account", about=["open"]),
+     ["MCB Asaan Account (conventional):\n- Opening deposit or minimum balance: not found in the PDF; website: " + NOT_CHECKED, "No minimum balance (PDF page 21)"]),
+    ("Monthly charge on HBL Nisa Saving", dict(banks=["HBL"], account="Nisa Saving", about=["charge"]),
+     ["HBL Nisa Saving Account (conventional):\n- Monthly charge: not stated for this account in the PDF", "General rule of page 17, not a statement about this account: Rs. 50 per month", "PDF page 17", "!free", "!No monthly"]),
+    ("What is free with Meezan Plus, and from what balance?", dict(banks=["Meezan"], account="Meezan Plus", about=["free"]),
+     ["Meezan Plus Account (islamic):\n- Free with this account: SMS alerts for digital transactions", "Free from a monthly average balance of Rs. 200,000: SMS alerts for all transactions", "PDF page 19", "PDF page 12", "!Page 12 has"]),
+    ("Compare Asaan accounts of all five banks", dict(account="Asaan accounts", about=["list"]),
+     ["\nHBL Asaan Account", "\nUBL Asaan Account", "\nUBL Ameen Asaan", "\nMCB Asaan Account", "\nAllied Asaan Account", "\nMeezan Asaan Current Account", "Opening deposit or minimum balance", "Claim of the bank",
+      STATE_BANK, "PDF page 18", "Which account do you want to know more about?", "!best", "!25,000"]),
+    ("Who can open a UBL Ameen senior or pensioner account?", dict(banks=["UBL Ameen"], groups=["senior citizens", "pensioners"], about=["who"]),
+     ["UBL Ameen Pensioner Current Account and Saving Account (islamic):\n- Who can open it: Employees of the Government", "UBL Ameen Zindagi Account (islamic):\n- Who can open it: Individuals of 60 years or above", "!conventional"]),
+    ("Allied ka Asaan account kholne ke liye kitna deposit chahiye?", dict(banks=["Allied"], account="Asaan account", about=["open"], language="ur"),
+     ["Koi minimum balance nahi (website, 25 December 2026)", "mere data mein koi raqam nahi mili", "!25,000", "!No minimum"]),
+]
+
+
+def test_accounts():
+    """Questions about an account itself: the program writes them from v_account_fact, with one LLM call that only reads the question"""
+    def check(state, text, needs):
+        missing = [n for n in needs if not _fits(state, n)]
+        show(not missing and state["route"] == "accounts", text, f"route {state['route']}, missing {missing}\n{state['reply']}")
+
+    for n, (message, read, needs) in enumerate(ACCOUNTS):
+        state, fake = play(f"a{n}", message, turn("accounts", **read))
+        check(state, message, needs)
+        other, _ = play(f"a{n}.none", message, None)
+        show(other["reply"] == state["reply"] and len(fake.seen) == 1, "    the same without a model, and no LLM writes", other["reply"])
+
+    cheque = turn("fee", services=["cheque book"], banks=["HBL"])
+    state, _ = play("af1", "HBL cheque book fee", cheque)
+    show(state["route"] == "fee" and state["reply"].startswith("HBL, cheque book:\n- PKR 40, per leaf, tax is extra in Sindh, Punjab, Balochistan and KPK"), "HBL cheque book fee is a fee question", state["reply"])
+    state, _ = play("af2", "Is the cheque book free with HBL Nisa Saving?", turn("fee", services=["cheque book"], banks=["HBL"], account="Nisa Saving"))
+    show(state["route"] == "fee", "one named service stays a fee question, also with the name of an account", state["reply"])
+    for n, route in enumerate(("fee", "accounts")):
+        state, _ = play(f"af3.{n}", "Allied current account monthly service charge?", turn(route, services=["account service charge"] if n == 0 else [], banks=["Allied"], account="current account"))
+        show(state["route"] == "fee" and "Allied Bank, account service charge" in state["reply"], f"a monthly charge that is in the fee list comes from there ({route})", state["reply"])
+    state, _ = play("af4", "Which documents do I need for a HBL Asaan account?", turn("rules", banks=["HBL"], account="Asaan account"), None)
+    show(state["route"] == "rules", "documents are rules", state["route"])
+
+    # a chat that goes on
+    play("ag1", ACCOUNTS[0][0], turn("accounts", groups=["women"], about=["list"]))
+    state, _ = play("ag1", "HBL Nisa Saving", turn("accounts", continues=True, banks=["HBL"], account="Nisa Saving"))
+    check(state, "the next message chooses an account", ["HBL Nisa Saving Account (conventional):", "Monthly charge: not stated for this account", "!Khanum"])
+    state, _ = play("ag1", "and the opening deposit?", turn("accounts", continues=True, about=["open"]))
+    check(state, "    and asks one more thing about it", ["HBL Nisa Saving Account (conventional):\n- Opening deposit or minimum balance: not found in the PDF; website: " + NOT_CHECKED, "!Monthly charge"])
+    state, _ = play("ag1", "and at Meezan?", turn("accounts", continues=True, banks=["Meezan"]))
+    check(state, "    and the same at another bank", ["Meezan Women First Account (islamic):", "!Nisa"])
+    state, _ = play("ag1", "HBL cheque book fee", cheque)
+    show(state["route"] == "fee" and "PKR 40, per leaf" in state["reply"], "    and then a fee", state["reply"])
+
+    state, _ = play("ab1", "Which bank has the best account for women?", turn("accounts", groups=["women"], about=["list"]))
+    check(state, "no best account", ["I do not choose a best account", "Allied Khanum Current Account", "Meezan Women First Account"])
+    state, _ = play("ab2", "Which account is best for me?", turn("accounts", about=["list"]))
+    check(state, "    also without a bank or a kind", ["I do not choose a best account", "Which bank and which kind of account"])
+    for n, (message, read) in enumerate((("Does Meezan have an account for pensioners?", dict(banks=["Meezan"], groups=["pensioners"])), ("Does UBL have an account for students?", dict(banks=["UBL"], groups=["students"])))):
+        state, _ = play(f"ab3.{n}", message, turn("accounts", about=["list"], **read))
+        check(state, message, ["I found no such account in my data", "!has no", "!does not have", "!No account", "!not found"])
+    state, _ = play("ab4", "What are the benefits of the HBL Freedom account?", turn("accounts", banks=["HBL"], account="Freedom account", about=["free"]))
+    check(state, "an account with fees only", ["HBL Freedom Account: I have only some fees of this account"])
+    state, _ = play("ab5", "What is the opening deposit of the MCB Rainbow account?", turn("accounts", banks=["MCB"], account="Rainbow account", about=["open"]))
+    check(state, "a name that is not in the data", ["MCB: I found no such account in my data", "!MCB Asaan"])
+    state, _ = play("ab11", "HBL mein auraton ke liye kaun se accounts hain?", turn("accounts", banks=["HBL"], groups=["women"], about=["list"], language="ur"))
+    check(state, "two or three accounts: only the names, and the question which one", ["HBL Nisa Asaan Account, HBL Nisa Plus Current Account, HBL Nisa Saving Account (PDF mein nahi likha", "Kis account ke bare mein", "!Mahana charge"])
+    state, _ = play("ab12", "What is the profit rate on Meezan savings account?", turn("accounts", banks=["Meezan"], account="savings account", not_covered="account benefits"))
+    show(state["reply"] == "Profit rates of accounts are not in my data.", "    and nothing else is told", state["reply"])
+    state, _ = play("ab6", "What is the profit rate of HBL Nisa Saving?", turn("accounts", banks=["HBL"], account="Nisa Saving", not_covered="account benefits"))
+    show(state["reply"] == "Profit rates of accounts are not in my data.", "no profit rates", state["reply"])
+    for n, bank in enumerate(("HBL", "MCB", "Allied")):
+        state, _ = play(f"ab7.{n}", f"Which {bank} Islamic account is there for women?", turn("accounts", banks=[bank], groups=["women"], about=["list"]))
+        show(state["reply"] == f"{bank + ' Bank' * (bank == 'Allied')}: Islamic fees for this bank are not in my data.", f"{bank} Islamic: not in the data, and no conventional account instead", state["reply"])
+    state, _ = play("ab8", "What is the opening deposit of the HBL Islamic Asaan account?", turn("accounts", banks=["HBL"], account="Asaan account", about=["open"]))
+    check(state, "HBL Islamic Asaan: the page was not opened", ["Islamic fees for this bank are not in my data", "website: " + NOT_CHECKED, "!(conventional)", "!PKR"])
+    state, _ = play("ab9", "Opening deposit for Allied current account", turn("accounts", banks=["Allied"], account="current account", about=["open"]))
+    check(state, "the deposit that only a web search gave is never told", [NOT_CHECKED, "!25,000"])
+    state, _ = play("ab10", "What is free with the MCB Nayab Current Account?", turn("accounts", banks=["MCB"], account="Nayab Current Account", about=["free"]))
+    check(state, "MCB: what FREE means in its PDF", ['"FREE" does not mean zero in this PDF: Rs. 1 plus tax is taken'])
+
+    # every account of the data, every topic: nothing that is unknown may read like "free", "zero" or "no"
+    every, bad, unknown = account_facts.products(), [], re.compile(r"(?i)\b(free|zero|no) (charge|fee|deposit|balance|monthly|minimum)")
+    for language in ("en", "ur"):
+        for p in every:
+            if not p["bank"] or not p["name"]:
+                continue
+            for topic in ("who", "open", "charge", "limit", "free", "type"):
+                text = "\n".join(account_facts._full(p, [topic], "opening deposit", language, [], every))
+                if re.search(r"(?i)see \"|25,000 .*Allied Current|None|\bnull\b", text) or p["key"] == "abl_current" and topic == "open" and "25,000" in text:
+                    bad.append(text)
+            for f in p["facts"]:
+                if f["status"] != "found" and unknown.search(account_facts._unknown(f, language).split(" (")[0]):
+                    bad.append(account_facts._unknown(f, language))
+    show(not bad, "every account and every topic can be told, and unknown is never free or zero", "\n".join(bad[:5]))
+
+
 def test_size():
     """Each call must stay well under the 8,000 tokens per minute of Groq. 3 characters are never less than one token here (measured: about 4)."""
     longest = "x" * 300
@@ -540,6 +644,8 @@ def offline(part=0):
         test_causes()
     if part in (0, 6):
         test_users()
+    if part in (0, 8):
+        test_accounts()
     if part in (0, 7):
         test_islamic()
 

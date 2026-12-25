@@ -3,11 +3,12 @@
     from router import reply
     reply("HBL cheque book fee?", "chat-1")["reply"]       # the same chat id remembers earlier answers
 
-understand (LLM call 1) -> fee | cost | rules | refuse -> [rules, for "both"] -> answer (the program writes the fees; LLM call 2 for the cost and the
+understand (LLM call 1) -> fee | cost | rules | accounts | refuse -> [rules, for "both"] -> answer (the program writes the fees; LLM call 2 for the cost and the
                                        |     rules, then the check of the numbers)
                                        \\-> ask: one short question, the next message continues from there
 If a detail is missing, all cases are shown together, and the next message can choose one. It is only asked for if there is no useful answer without it.
 Several banks, or no bank: one table with all of them (compare.py), written by the program.
+Questions about an account itself (who can open it, deposit, what is free) are answered by the program too (accounts.py).
 """
 import difflib
 import json
@@ -20,6 +21,7 @@ from typing import TypedDict
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 
+import accounts as account_facts
 import answers
 import compare
 import llm
@@ -32,7 +34,7 @@ from tools.cost_calculator import PURCHASE, cost_calculator
 from tools.fee_lookup import KINDS, fee_lookup
 from tools.regs_search import regs_search
 
-ROUTES = {"fee", "cost", "rules", "both", "out_of_scope"}
+ROUTES = {"fee", "cost", "rules", "both", "accounts", "out_of_scope"}
 NOT_COVERED = {"account benefits", "credit card basics"}
 CARD_GROUPS = {"card", "pay_abroad", "transfer_atm", "penalty"}  # fee groups in which a card can change the fee
 COUNTER_RETURN = "cheque return, at the cash counter"
@@ -86,7 +88,7 @@ ASK_WORDS = set("fee charge cost price what how much kya kitna kitni kitne why k
 SAME_AT_ALL_BANKS = KINDS | {"asaan", "salary", "roshan", "digital", "business", "freelancer", "senior", "citizen", "women", "youth"}
 
 PROMPT = """You read one message of a customer for an assistant in Pakistan. It knows the fees of five banks (HBL, UBL, MCB, Allied, Meezan), \
-the cost of card purchases abroad, and the State Bank of Pakistan (SBP) rules. Messages are in English, Roman Urdu or a mix.
+the cost of card purchases abroad, the accounts of these banks, and the State Bank of Pakistan (SBP) rules. Messages are in English, Roman Urdu or a mix.
 Do not answer the message. Return one JSON object with exactly these fields:
 
 language: "en" or "ur". "ur" for Roman Urdu, Urdu or a mix with Urdu grammar.
@@ -99,10 +101,13 @@ route:
   A question that asks if a bank may do something, or has to do something, is "rules".
   A question about all banks, or which bank is cheapest or gives something free, has the same route as for one bank ("fee" or "cost"). banks is then [].
   A question which debit cards a bank has or offers is "fee", with the services "card annual fee" and "card issuance fee". not_covered is then null.
+  "accounts" = facts about a bank account itself: which accounts a bank has (for women, students, pensioners ...), who can open an account, its opening \
+deposit or minimum balance, its monthly charge, the limits of an Asaan account, what is free with one named account, or a comparison of accounts. \
+Not the documents for an account and not what a bank may do ("rules"), and not the fee of one service such as a cheque book, a card or a locker, also if an account is named ("fee").
   "both" = the message asks for a fee or a cost AND ALSO for a rule or condition, or it asks what happens at a bank after something went wrong \
 (lost, late, refused, damaged), because that can cost a fee and can have a rule
   "out_of_scope" = everything else: loans, investment tips, weather, greetings, other topics. A fee question about another bank is still "fee".
-not_covered: "account benefits" if it asks for the benefits, profit rate or minimum balance of an account type. "credit card basics" if it asks for a \
+not_covered: "account benefits" if it asks for the profit rate of an account. "credit card basics" if it asks for a \
 credit card's annual or joining fee, markup, late payment fee or limit. Else null. Use of a credit card abroad is covered: null.
 rewrite: the whole question as one plain English question, with the words that bank documents use ("minor" for a child, "dormant" for \
 not used, "deceased" for died). Use earlier_messages if it continues. Keep every detail, \
@@ -124,6 +129,9 @@ amount: the amount of money in new_message as a number (30k = 30000, 1 lakh = 10
 currency: the currency of that amount if the customer names one that is not rupees ("USD"), else null.
 region: the province or city in new_message, in the customer's words, else null.
 filer: "filer" or "non-filer" if new_message says it, else null.
+about: for "accounts": what is asked, a list of "list" (which accounts there are), "who" (who can open it), "open" (deposit or balance), "charge" (monthly charge), \
+"free" (free services and benefits), "limit", "type". Else [].
+groups: for "accounts": the persons that new_message names, a list of "women", "senior citizens", "youth and minors", "students", "pensioners", "freelancers". Else [].
 dont_know: true if new_message says that the customer does not know the answer to our_question, or wants to see all. Else false.
 
 Take banks, card, account, amount, region and filer only from new_message, never from earlier_messages. A missing value is null.
@@ -153,6 +161,11 @@ class State(TypedDict, total=False):
     unclear: bool      # a transfer, and the customer did not say if it stays in Pakistan
     foreign: bool      # the amount is not in rupees
     dont_know: list    # what the customer can not tell us
+    about: list        # accounts: what is asked (accounts.TOPICS)
+    groups: list       # accounts: for whom
+    types: list        # accounts: which kind
+    account_said: str | None   # accounts: the name in the newest message
+    picked: list       # accounts: those of the last answer, for "and the monthly charge?"
     known: dict        # bank, card, account, amount, region, filer: kept for the whole chat
     asked: list        # what we have asked for this question. Nothing is asked twice
     pending: dict | None   # the question we wait for: {"what", "text"}
@@ -206,6 +219,7 @@ def _read(text):
     return {"language": "ur" if d.get("language") == "ur" else "en", "continues": d.get("continues") is True, "route": d["route"],
             "not_covered": d.get("not_covered") if d.get("not_covered") in NOT_COVERED else None, "rewrite": text_of("rewrite"),
             "services": list(dict.fromkeys(filter(None, map(_service, list_of("services")))))[:3], "banks": list_of("banks"), "amount": amount,
+            "about": [t for t in list_of("about") if t in account_facts.TOPICS], "groups": [g for g in list_of("groups") if g in account_facts.GROUPS],
             "happened": list_of("happened"), "dont_know": d.get("dont_know") is True, **{k: text_of(k) for k in ("card", "account", "currency", "region", "filer", "formal", "abroad")}}
 
 
@@ -456,6 +470,39 @@ def _new_card(old, new):
     return new
 
 
+def _about_accounts(new, state, turn, message, value, banks, goes_on, chosen):
+    """The fields for a question about an account itself, or {} if it is another question. The program looks at the customer's words again: the LLM can
+    say "fee" or "rules", and the old fee questions stay fee questions."""
+    after = goes_on and state.get("route") == "accounts"
+    own, groups, types = account_facts.topics_in(message), account_facts.groups_in(message), account_facts.types_in(message)
+    if chosen:
+        if not after:
+            return {}
+        is_it = True
+    elif new["listing"]:
+        return {}
+    else:
+        codes = {find_bank(b)[0] for b in new["compare"] or [new["known"].get("bank")]}
+
+        def named():
+            return account_facts.by_name(message, [p for p in account_facts.products() if p["bank"] in codes])
+        if turn["route"] == "accounts" and own == ["charge"] and not groups and set(types) <= {"current", "saving"} and not (after and state.get("picked")) and not named():
+            return {"route": "fee", "services": turn["services"] or ["account service charge"]}  # the fee list has it
+        is_it = account_facts.is_about_accounts(message, turn["route"], turn["services"], turn["not_covered"], bool(banks), named) \
+            or after and own and set(turn["services"]) <= account_facts.CHARGES and turn["not_covered"] != "credit card basics" and turn["route"] != "rules"
+    if not is_it:
+        return {"route": "out_of_scope", "not_covered": turn["not_covered"] or "account benefits"} if turn["route"] == "accounts" else {}
+    more = [t for t in turn.get("about") or [] if t not in own]
+    about = own + (more if not own or len(more) == 1 and more != ["list"] else [])
+    if goes_on and not own and after:
+        about = state.get("about") or about
+    groups = groups or ([] if types else [g for g in turn.get("groups") or []])
+    if after and not groups and not types and not value["account"] and not state.get("picked"):
+        groups, types = state.get("groups") or [], state.get("types") or []
+    return {"route": "accounts", "not_covered": None, "services": [], "about": about or ["list"], "groups": groups, "types": types, "account_said": value["account"],
+            "picked": (state.get("picked") or []) if after else []}
+
+
 def understand(state):
     message, pending, known = state["message"], state.get("pending"), dict(state.get("known") or {})
     before = state.get("question")
@@ -566,6 +613,7 @@ def understand(state):
                 "services": turn["services"] or (state.get("services") or [] if goes_on else [])}
     new["listing"] = lists_cards or goes_on and bool(state.get("listing")) and set(new["services"]) == {ISSUE, ANNUAL}
     new["compared"] = new["compare"]
+    new |= _about_accounts(new, state, turn, message, value, banks, goes_on, goes_on and (pending or chosen))
     new |= _without_islamic(new, message, banks, goes_on and state.get("no_islamic"))
     if new["compare"] and new["route"] == "fee" and PURCHASE in new["services"] and known.get("amount"):  # "paid 30,000 by card, which bank is cheapest?"
         new["route"] = "cost"
@@ -972,6 +1020,19 @@ def rules(state):
     return {"views": answers.fit(views), "texts": texts}
 
 
+def accounts(state):
+    """The facts about accounts. The program writes them, no LLM."""
+    language, message = state["language"], state["message"]
+    banks = state["compare"] or ([] if state["nothing"] else [state["known"].get("bank")])
+    if not banks and "asaan" not in state["types"]:  # Islamic accounts of banks whose Islamic data is missing
+        return _reply([{"kind": "note", "text": "\n".join(_no_islamic_text(state)), "cases": []}])
+    found = account_facts.answer(state["question"], message, banks, language, state["about"], state["groups"], state["types"], state["account_said"],
+                                 _line_said(state["question"]), state["picked"], state["no_islamic"])
+    notes = [*_no_islamic_text(state), *([say(language, "account benefits")] if re.search(account_facts.PROFIT, message) else [])]
+    out = _reply([{"kind": "note", "text": "\n".join(notes), "cases": []}, *found["sections"]])
+    return {**out, "picked": found["picked"], "open": {"bank": ALL_BANKS, "account": found["names"]}}
+
+
 # ---------- 3. the answer ----------
 
 # The answer LLM only gets the parts for the tools that were used. It never gets fees: the program prints them
@@ -1091,14 +1152,14 @@ def _next(state):
 
 def build():
     graph = StateGraph(State)
-    for node in (understand, fee, cost, rules, ask, refuse, answer):
+    for node in (understand, fee, cost, rules, accounts, ask, refuse, answer):
         graph.add_node(node.__name__, node)
     graph.add_edge(START, "understand")
-    graph.add_conditional_edges("understand", _first, ["fee", "cost", "rules", "refuse"])
+    graph.add_conditional_edges("understand", _first, ["fee", "cost", "rules", "accounts", "refuse"])
     for node in ("fee", "cost"):
         graph.add_conditional_edges(node, _next, ["ask", "rules", "answer"])
     graph.add_edge("rules", "answer")
-    for node in ("ask", "refuse", "answer"):
+    for node in ("ask", "refuse", "answer", "accounts"):
         graph.add_edge(node, END)
     return graph.compile(checkpointer=InMemorySaver())
 
