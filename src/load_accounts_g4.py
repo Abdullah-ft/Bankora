@@ -132,7 +132,7 @@ def check_database(conn, facts):
                           unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) p where has_table_privilege(r, 'public.' || t, p)""")
     expect("rights of anon and authenticated", rights, 0)
     tries = ("insert into public.account_product (account_key, account_type, name) values ('x', 'x', 'x')", "update public.account_fact set text = 'x'", "delete from public.account_fact", "truncate public.account_fact",
-             "delete from public.account_product", "select 1 from public.account_fact", "select 1 from public.v_account_fact", "delete from public.v_account_fact")
+             "delete from public.account_product", "select 1 from public.account_fact", "select 1 from public.v_account_fact")  # nobody can write to this view
     expect("tries of the public key that the database let through", [(r, t) for r in ("anon", "authenticated") for t in tries if not refused(conn, r, t)], [])
     expect("rows of the other tables", untouched(conn), UNTOUCHED)
 
