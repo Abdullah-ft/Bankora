@@ -51,6 +51,7 @@ TEXT = {
         "filer changes": "Being a tax filer changes the advance tax on the payment.",
         "gap": "The exchange rate gap is extra and not published.",
         "the region": "your province", "the filer": "whether you are a tax filer", "and": " and ", "or": " or ",
+        "no rule": "I found no rule about this. The fees are above.",
         "other rule": "Note: this rule is not about exactly what you asked. I did not find a rule for exactly that.",
         "other fee": "Note: the list does not say if you pay this in your case: {names}. Please ask the bank.",
         "copied": "Source text, copied from the PDF:",
@@ -129,6 +130,7 @@ TEXT = {
         "filer changes": "Tax filer hone se payment par advance tax badalta hai.",
         "gap": "Exchange rate ka farq alag hai aur publish nahi hota.",
         "the region": "aap ka province", "the filer": "aap tax filer hain ya nahi", "and": " aur ", "or": " ya ",
+        "no rule": "Is ke bare mein mujhe koi rule nahi mila. Fees oopar likhi hain.",
         "other rule": "Note: yeh rule bilkul usi cheez ke bare mein nahi jo aap ne poochi. Us ka apna rule mujhe nahi mila.",
         "other fee": "Note: list mein yeh nahi likha ke aap ki soorat mein yeh lagta hai ya nahi: {names}. Bank se pooch lein.",
         "copied": "PDF ka asal text:",
@@ -428,12 +430,22 @@ def fee_row(f, language):
             "tax": _in_language(f.get("tax"), language), "condition": f.get("condition"), "pdf_page": f.get("pdf_page"), "note": f.get("note")}
 
 
+def with_page(text, note, page):
+    """The words, then the note and the page. If the note ends with a page of its own, the page of the fee stands before the note: "(PDF page 14). Only
+    with ... (PDF page 16)". The same page is only said once."""
+    note, own = (note or "").rstrip("."), f"(PDF page {page})" if page else ""
+    if own and note.endswith(own):
+        own = ""
+    if own and text and re.search(r"\(PDF page [\d, ]+\)$", note):
+        return f"{text} {own}. {note}"
+    return " ".join(filter(None, [". ".join(filter(None, [text, note])), own]))
+
+
 def _fee_line(f, language):
     """The same as one line of text"""
     row = fee_row(f, language)
     text = (f"{row['who']}: " if row["who"] else "") + ", ".join(filter(None, [row["fee"], row["charged"], row["tax"]]))
-    text += f". {row['condition'].rstrip('.')}" if row["condition"] else ""
-    text += f" (PDF page {row['pdf_page']})" if row["pdf_page"] else ""
+    text = with_page(text, row["condition"], row["pdf_page"])
     return f"- {text}" + (f". {row['note']}" if row["note"] else "")
 
 
@@ -551,6 +563,8 @@ def written(parts, views, language, fees_printed=False, happened=()):
         if fees_printed and part["fee"] and part["match"] == "none":
             continue  # "I did not find the fee", below the fees that the program has printed
         text = tidy(re.sub(MARK, "", part["text"]), views)
+        if fees_printed and part["match"] == "none":  # "I found no information" below these fees contradicts them: only a rule is missing
+            text = say(language, "no rule")
         unknown = [s for s in part["sources"] if s not in known]
         if unknown:
             return text, [], f"source {unknown[0]} does not exist"

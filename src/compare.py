@@ -8,7 +8,7 @@ import textwrap
 from collections import Counter
 from decimal import Decimal
 
-from answers import BANK_NAMES, _condition, _in_language, _money, _tax, _valid, NOT_STATED, say
+from answers import BANK_NAMES, _condition, _in_language, _money, _tax, _valid, NOT_STATED, say, with_page
 from tools.common import ALL_CARDS, MCB_FREE
 from tools.cost_calculator import work_out
 
@@ -61,15 +61,22 @@ def cell(rows, language, without_swift=False, cards=True):
     for (who, fee, period, tax, note), same in merged.items():
         lines = {r["product_line"] for r in same}
         tag = LINES[lines.pop()] if both and len(lines) == 1 else None
-        block = blocks.setdefault((period, tax, note, tag), {"fees": {}, "pages": set()})
+        block = blocks.setdefault((period, tax, note, tag), {"fees": {}, "pages": {}})
         block["fees"].setdefault(fee, []).append(who)
-        block["pages"] |= {r["pdf_page"] for r in same if r["pdf_page"]}
+        for r in same:
+            if r["pdf_page"]:
+                block["pages"].setdefault(r["product_line"], set()).add(r["pdf_page"])
     notes = [_sentences(note) for _, _, note, _ in blocks]
     common = [s for s in notes[0] if all(s in n for n in notes)] if len(notes) > 2 else []  # said once, below the others
     return [{"fees": [{"who": _who(whos, tag), "fee": fee} for fee, whos in b["fees"].items()],
              "more": ", ".join(filter(None, [period, _in_language(tax, language)])) or None, "note": " ".join(s for s in _sentences(note) if s not in common) or None,
-             "page": ", ".join(map(str, sorted(b["pages"]))) or None} for (period, tax, note, tag), b in blocks.items()
+             "page": _pages(b["pages"])} for (period, tax, note, tag), b in blocks.items()
             ] + [{"fees": [], "more": None, "note": say(language, "all", text=" ".join(common)), "page": None}] * bool(common)
+
+
+def _pages(of_line):
+    """"14", or "41 conventional, 81 Ameen" if the same fee stands in both lists of UBL. of_line = {product line: pages}"""
+    return ", ".join(", ".join(map(str, sorted(pages))) + (f" {LINES[line]}" if len(of_line) > 1 else "") for line, pages in sorted(of_line.items(), key=lambda i: min(i[1]))) or None
 
 
 def _who(names, tag):
@@ -86,8 +93,7 @@ def cell_text(blocks):
     for b in blocks:
         text = "; ".join(f"{f['who']}: {f['fee']}" if f["who"] else f["fee"] for f in b["fees"])
         text += f", {b['more']}" if b["more"] else ""
-        text += (". " if text else "") + b["note"].rstrip(".") if b["note"] else ""
-        out.append(text + (f" (PDF page {b['page']})" if b["page"] else ""))
+        out.append(with_page(text, b["note"], b["page"]))
     return "\n".join(out)
 
 

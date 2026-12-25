@@ -34,6 +34,8 @@ ABL_BREAK = ["locker breaking charge:\n- Normal locker (not digital): PKR 6,000,
              "- PKR 10,000, one time, tax is extra. Large digital locker", "actual cost if that is higher (PDF page 6)"]
 ABL_LATE = ["- 10% of the yearly locker rent, tax is extra. Normal locker: 10% of the yearly locker rent, if the rent is more than 30 days late (PDF page 5)",
             "- 10% of the overdue locker rent, tax is extra. Digital locker: 10% of the overdue locker rent, after 30 days of grace (PDF page 6)", "!10%, yearly"]
+# A lost locker key: no fee that is for something else
+KEY_ONLY = ["!late locker fee", "!operator change", "!key deposit"]
 # The tax of a cheque book at HBL depends on the region (PDF page 18)
 HBL_LEAF = "PKR 40, per leaf, tax is extra in Sindh, Punjab, Balochistan and KPK, not in Islamabad, AJK and Gilgit-Baltistan. A Conventional Current Account pays nothing with a " \
            "monthly average balance of PKR 50,000 or above (PDF page 18)"
@@ -84,7 +86,7 @@ CASES = [
     ("remembers the bank", [("HBL pay order fee?", "fee", ["HBL"]), ("And what does closing the account cost?", "fee", ["HBL"])]),
     ("changes the bank", [("Allied ki SMS alerts ki fee kya hai?", "fee", ["PKR 250, monthly", "PKR 425, monthly", "PDF page 16"]), ("saving", "fee", ["Allied", "425", "!PKR 250"]),
                            ("aur Meezan mein?", "fee", ["Meezan", "250"])]),
-    ("two banks", [("Which is cheaper for a pay order, HBL or UBL?", "fee", ["Free: UBL", "HBL: PKR 750, per item", "UBL: free, per item", "PDF page 7", "PDF page 9, 62", *ONE_CALL])]),
+    ("two banks", [("Which is cheaper for a pay order, HBL or UBL?", "fee", ["Free: UBL", "HBL: PKR 750, per item", "UBL: free, per item", "PDF page 7", "PDF page 9 conventional, 62 Ameen", *ONE_CALL])]),
 ]
 # Written after the program was finished, to see how it does with questions that it was not corrected on
 # SBP framework PDF page 9: "3. In case of decline of account/wallet opening request, specific reason will be communicated to the customer in writing."
@@ -106,9 +108,9 @@ NEW = [
                     ["accept or decline", "Source text, copied", "!to open your account within", "!opened within"])]),
     ("documents for a child", [("What documents are needed to open an account for my child?", "rules",
                                 ["Guardian", "if applicable", "PDF page 4", "Source text, copied", "!mother", "!Date of Birth"])]),
-    ("lost locker key", [("I lost my locker key at Allied Bank. What will it cost?", None, [*ABL_BREAK, *ABL_LATE, *RAW, "~" + NOTE + ": locker breaking charge"])]),
+    ("lost locker key", [("I lost my locker key at Allied Bank. What will it cost?", None, [*ABL_BREAK, *KEY_ONLY, "locker key replacement: not found in PDF", *RAW, "~" + NOTE + ": locker breaking charge"])]),
     ("lost locker key, Roman Urdu", [("HBL locker ki chabi kho gayi, ab kya hoga?", None, ["PKR 6,250, one time, tax alag hai. Small to extra large locker", "PKR 6,000, one time, tax alag hai. Cubicle locker", "PDF page 16",
-                                        "- 10% of the yearly locker rent, tax alag hai", "!10%, yearly", "?break-opening|outstanding: for non-payment of fee", *RAW, "~nahi likha ke aap ki soorat mein yeh lagta hai ya nahi: locker breaking charge"])]),
+                                        "locker key replacement: PDF mein nahi mili", *KEY_ONLY, "!maloomat nahi mili", "?break-opening|outstanding: for non-payment of fee", *RAW, "~nahi likha ke aap ki soorat mein yeh lagta hai ya nahi: locker breaking charge"])]),
     ("new rules, Roman Urdu", [("Kya bank mujhe account kholne se inkaar kar sakta hai? Wajah batani hogi?", "rules", REFUSE)]),
     ("new both", [("UBL ka SMS alert charge kitna hai aur isay band karwane ka tareeqa kya hai?", "both", ["UBL", "250"])]),
     ("new unknown bank", [("Standard Chartered ATM withdrawal charges?", "fee", ["Standard Chartered"])]),
@@ -126,20 +128,20 @@ CARDS_MEEZAN = ["9 debit cards", "Visa Classic Card: PKR 3,500 | PKR 3,500 | 14"
                 "FCY Debit Card: US$15 | US$15 | 14", "PayPak: PKR 2,500 | PKR 2,500 | 14", "PKR 50,000. Only issued with", "PKR 30,000. Only issued with", "Source: Meezan", *ONE_CALL]
 CARDS_HBL = ["10 debit card", "PayPak Chip: PKR 2,200 | 20", "Visa Chip: PKR 3,250 | 20", "MasterCard Standard: PKR 3,250 | 20", "MasterCard Gold: PKR 3,800 | 20", "UnionPay & PayPak Co-Badge: PKR 3,000 | 20",
              "UnionPay Chip: PKR 2,700 | 20", "UnionPay Chip Gold: PKR 3,500 | 20", "Visa Chip USD: US$15 | 20", "MasterCard Titanium: PKR 3,000 | 20", "MasterCard World: PKR 22,000 | 20", "Issuance fee: ", "Source: HBL", *ONE_CALL]
-CHEQUE_BOOKS = ["Free: UBL", "Meezan Bank (Current account)", "HBL: PKR 40, per leaf", "50,000 or above (PDF page 18)", "UBL: free, per leaf", "PDF page 9, 62", "MCB: PKR 24, per leaf. Current account (PDF page 15)", "PKR 38, per leaf",
+CHEQUE_BOOKS = ["Free: UBL", "Meezan Bank (Current account)", "HBL: PKR 40, per leaf", "50,000 or above (PDF page 18)", "UBL: free, per leaf", "PDF page 9 conventional, 62 Ameen", "MCB: PKR 24, per leaf. Current account (PDF page 15)", "PKR 38, per leaf",
                 "Allied Bank: PKR 35, per leaf", "PKR 45, per leaf", "Meezan Bank: free, per leaf. Current account (PDF page 12)", "PKR 25, per leaf", *ONE_CALL]
 USERS = [
     ("users, remittance", [("send 15,000 rupees to UAE, what would each bank cost me?", "fee",
-                            ["Lowest total in rupees: Allied Bank, PKR 1,200", "HBL: 0.25% (min PKR 750)", "| PKR 1,250", "0.12% (min US$6, max US$30)", "SWIFT extra, amount not stated", "PDF page 55, 88",
+                            ["Lowest total in rupees: Allied Bank, PKR 1,200", "HBL: 0.25% (min PKR 750)", "| PKR 1,250", "0.12% (min US$6, max US$30)", "SWIFT extra, amount not stated", "PDF page 55 conventional, 88 Ameen",
                              "MCB: up to 0.1% (min US$5, max US$100)", "PDF page 39", "PKR 1,000, per transaction (PDF page 40)", "Allied Bank: 0.1% (min PKR 500)", "PKR 700, per transaction", "| PKR 1,200", "Meezan Bank: US$35",
                              "PKR 750, per transaction", "no total: fee is in US$", *ONE_CALL])]),
     ("users, two banks", [("compare HBL and UBL debit card annual fee", "fee", ["Lowest of the fees in rupees: UBL (PayPak Debit Card), PKR 2,000", "HBL: PayPak Chip: PKR 2,200", "MasterCard World: PKR 22,000", "PDF page 20", "UBL: VISA Premium Plus Debit Card: PKR 4,000",
-                                                                              "UnionPay Debit Card (conventional): PKR 2,500", "PDF page 41, 81", "!issuance", "!MCB", "!Meezan", *ONE_CALL])]),
+                                                                              "UnionPay Debit Card (conventional): PKR 2,500", "PDF page 41 conventional, 81 Ameen", "!issuance", "!MCB", "!Meezan", *ONE_CALL])]),
     ("users, foreign website", [("paid Rs 30,000 to a foreign website by debit card, which bank charges least?", "cost",
                                  ["Lowest: HBL; Meezan Bank, bank fee PKR 1,200", "HBL: PKR 1,200 = 4% (PDF page 21, 30) | PKR 1,530 | PKR 1,680 | PKR 1,542 | PKR 1,692", "UBL: PKR 1,350 = 4.5% (min PKR 175) (PDF page 40, 81) | PKR 1,702.50 | PKR 1,852.50 | PKR 1,716 | PKR 1,866",
                                   "MCB: PKR 1,320 = 4.4% (min PKR 120) (PDF page 24) | PKR 1,668 | PKR 1,818 | PKR 1,681.20 | PKR 1,831.20", "Allied Bank: PKR 1,350 = 4.5% (min PKR 100) (PDF page 12) | PKR 1,702.50 | PKR 1,852.50 | PKR 1,716 | PKR 1,866",
                                   "Meezan Bank: PKR 1,200 = 4% (PDF page 14) | PKR 1,530 | PKR 1,680 | PKR 1,542 | PKR 1,692", *ONE_CALL])]),
-    ("users, SMS", [("SMS alert charges of all banks", "fee", ["HBL: free, monthly. SMS alerts of the debit card (PDF page 21) | PKR 325, monthly", "UBL: free, monthly", "| PKR 250, monthly. Taken every month", "PDF page 42, 82", "MCB: free, monthly (PDF page 15) | PKR 250, monthly (PDF page 15)",
+    ("users, SMS", [("SMS alert charges of all banks", "fee", ["HBL: free, monthly. SMS alerts of the debit card (PDF page 21) | PKR 325, monthly", "UBL: free, monthly", "| PKR 250, monthly. Taken every month", "PDF page 42 conventional, 82 Ameen", "MCB: free, monthly (PDF page 15) | PKR 250, monthly (PDF page 15)",
                                                                "Allied Bank: not found in PDF | PKR 250, monthly. Current account (PDF page 16)", "PKR 425, monthly. Saving account (PDF page 16)", "Meezan Bank: free, monthly", "US$0.70, monthly", *ONE_CALL])]),
     ("users, free cheque book", [("which banks give free cheque book?", "fee", CHEQUE_BOOKS)]),
     ("users, cheque book, Roman Urdu", [("kis bank ka cheque book sasta hai?", "fee", CHEQUE_BOOKS)]),
@@ -256,7 +258,7 @@ def play(chat, message, *items, sources=("F1",)):
 def test_fees():
     """Which fees are printed, and when the note is true"""
     def ask(chat, message, services, bank, **more):
-        return play(chat, message, turn(more.pop("route", "fee"), services=services, banks=[bank], **more), None)[0]
+        return play(chat, message, turn(more.pop("route", "fee"), services=services, banks=[bank] if bank else [], **more), None)[0]
 
     def fits(state, needs, text):
         missing = [n for n in needs if not _fits(state, n)]
@@ -280,10 +282,14 @@ def test_fees():
 
     lost = {"happened": ["key lost"]}
     for chat, chosen in (("t7", ["locker key deposit"]), ("t8", ["locker breaking charge"])):
-        fits(ask(chat, "I lost my locker key at Allied Bank. What will it cost?", chosen, "Allied", **lost), [*ABL_BREAK, "~" + NOTE + ": locker breaking charge"],
+        fits(ask(chat, "I lost my locker key at Allied Bank. What will it cost?", chosen, "Allied", **lost), [*ABL_BREAK, *KEY_ONLY, "locker key replacement: not found in PDF", "~" + NOTE + ": locker breaking charge"],
              f"lost key: all 4 breaking charges of Allied, if the LLM takes {chosen[0]}")
     fits(ask("t9", "HBL locker ki chabi kho gayi, ab kya hoga?", ["locker key deposit"], "HBL", route="rules", **lost),
          ["PKR 6,250, one time, tax alag hai. Small to extra large locker", "PKR 6,000, one time, tax alag hai. Cubicle locker", "nahi likha ke aap ki soorat"], "HBL: also the Cubicle locker")
+    fits(ask("t9b", "I lost my locker key, which bank takes the least?", ["locker key replacement"], None, **lost), ["locker breaking charge", "PKR 6,250", "PKR 6,000", "PDF page 16", *KEY_ONLY],
+         "lost key at all banks: the table has the breaking charge")
+    fits(ask("t9c", "I lost my HBL locker key. What do I pay, and what is the key deposit?", ["locker key deposit"], "HBL", **lost), ["locker key deposit:\n- PKR 6,000", "PKR 6,250", "!late locker fee"],
+         "the deposit stays if the customer asks for it")
     state = ask("t10", "What does Allied charge for a saving account locker per year, and what if I pay late or lose the key?", ["locker annual fee", "late locker fee"], "Allied",
                 account="saving", happened=["paid late", "key lost"])
     fits(state, CASES[17][1][1][2], "yearly fee, late fee and breaking charge together, and the note only for the breaking charge")
@@ -366,7 +372,7 @@ def test_causes():
     stop = "stop payment of a banker's cheque, pay order or draft"
 
     def fee(chat, message, services, bank, needs, **more):
-        state = play(chat, message, turn(more.pop("route", "fee"), services=services, banks=[bank], **more), None)[0]
+        state = play(chat, message, turn(more.pop("route", "fee"), services=services, banks=[bank] if bank else [], **more), None)[0]
         missing = [n for n in needs if not _fits(state, n)]
         show(not missing, message, f"missing {missing}\n{state['reply']}")
     fee("g1", "UBL fee to stop a pay order?", [stop], "UBL Ameen", [stop, "PKR 600", "!stop payment of a cheque"])
@@ -381,7 +387,9 @@ def test_causes():
     fee("g9", "HBL cheque bounce charge?", [router.CHEQUE_RETURN[0]], "HBL", ["PKR 575, per cheque, tax is extra in Sindh", "PKR 1,000, per cheque, tax is extra in Sindh"])
     fee("g10", "Meezan cheque bounce charge?", [router.CHEQUE_RETURN[0]], "Meezan", ["PKR 625", "at the cash counter"])
     fee("g11", "UBL cheque bounce charge?", [router.CHEQUE_RETURN[0]], "UBL Ameen", ["!cash counter"])
-    fee("g12", "What happens at HBL if I lose my locker key?", ["locker breaking charge"], "HBL", ["PKR 6,250", *RAW, "!Consolidated", "no checked answer", "ask the bank"],
+    fee("g12", "What happens at HBL if I lose my locker key?", ["locker breaking charge"], "HBL", ["PKR 6,250", *RAW, "!Consolidated", "!no checked answer", "locker key replacement: not found in PDF", "!late locker fee"],
+        route="both", happened=["key lost"], rewrite="lost locker key")
+    fee("g12b", "What are the rules at HBL if I lose my locker key?", ["locker breaking charge"], "HBL", ["PKR 6,250", *RAW, "!Consolidated", "no checked answer", "ask the bank"],
         route="both", happened=["key lost"], rewrite="lost locker key")
 
     # an account name that is only a guess
@@ -743,6 +751,12 @@ def test_program():
     copied = answers.sources(["S2"], view, "en").split("\n")[1]
     show(copied == '- Doc, PDF page 9: "1. The time for a decision on a request by: - a person shall be two (2) days from the day of the complete papers"',
          "the source is copied, with the line above the list", copied)
+    none = [{"text": "Mujhe results mein maloomat nahi mili.", "asked": "a", "happened": "", "fee": False, "document": False, "match": "none", "sources": []}]
+    show(answers.written(none, view, "ur", True)[0] == answers.say("ur", "no rule") and answers.written(none, view, "ur")[0] == none[0]["text"],
+         "below printed fees only a missing rule is told, never that no information was found")
+    show(answers.with_page("PKR 50,000", "Only with PKR 1,000,000 (PDF page 16).", 14) == "PKR 50,000 (PDF page 14). Only with PKR 1,000,000 (PDF page 16)"
+         and answers.with_page("free", "Star (PDF page 13).", 13) == "free. Star (PDF page 13)" and answers.with_page("free", "Small.", 13) == "free. Small (PDF page 13)"
+         and answers.with_page("free", None, None) == "free", "never two pages side by side")
     show(write("2 days.", ["S9"])[2] and write("2 days.", [])[2] and not write("I did not find it.", [], "none")[2],
          "a source that does not exist, or no source, is caught")
     texts = [c["text"] for c in json.loads((ROOT / "data/extracted/rag_chunks.json").read_text(encoding="utf-8"))]

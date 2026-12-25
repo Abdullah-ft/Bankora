@@ -630,6 +630,26 @@ def understand(state):
 # ---------- 2. the tools ----------
 
 OPTION = r"(?i)\boption \d"
+# A lost locker key: the locker has to be broken open, or there is a new key. The other locker fees (late, deposit, operator) are for something else
+KEY_LOST, FOR_KEY = r"(?i)\bkeys?\b|\bcha+bi", r"(?i)breaking|key replacement"
+SAYS_RULE = r"(?i)\brules?\b|\bpolicy|\brights?\b|\blaw|qanoo?n|\ballowed|\bdocuments?\b|\bcan (the|a|my) bank|\bmust\b"
+OTHER_LOCKER = {"late": r"(?i)\blate|overdue|der se", "deposit": r"(?i)deposit|jama", "operator": r"(?i)operator"}
+
+
+def _key_lost(state):
+    """Only the key of a locker is lost, nothing else happened"""
+    happened = state.get("happened") or []
+    return bool(happened) and all(re.search(KEY_LOST, e) for e in happened) and any("locker" in s for s in state["services"])
+
+
+def _for_key(state):
+    """The chosen services without the locker fees that are not for a lost key, unless the customer asks for them. The fee for a new key is always looked up,
+    so that the customer hears if there is none. In a table of banks also the breaking charge, for one bank _related brings it."""
+    if not _key_lost(state):
+        return state["services"]
+    kept = [s for s in state["services"] if "locker" not in s or not any(word in s and not re.search(said, state["question"]) for word, said in OTHER_LOCKER.items())]
+    more = [s for s in answers.subjects()["locker"] if "key replacement" in s or state["compare"] and "breaking" in s]
+    return [*kept, *(s for s in more if s not in kept)]
 
 
 def _related(state, views=()):
@@ -641,9 +661,12 @@ def _related(state, views=()):
     more = [s.replace(IBFT, RAAST) for s in chosen if s.startswith(IBFT)]
     more += ["SWIFT charge"] * bool(set(chosen) & set(OUTWARD)) + [COUNTER_RETURN] * (CHEQUE_RETURN[0] in chosen)
     can_be_for = [v for v in views if v.get("fees") and not re.search(answers.STANDING, v["fees"][0]["service"])]
-    if any(not any(answers.names_event(event, v, state["question"]) for v in can_be_for) for event in state.get("happened") or []):
+    open_ = [e for e in state.get("happened") or [] if not any(answers.names_event(e, v, state["question"]) for v in can_be_for)]
+    if open_:
+        key = all(re.search(KEY_LOST, e) for e in open_)
         said = set(words(state["question"])) & {w for s in chosen for w in words(s)}
-        more += [name for word, names in answers.subjects().items() if word in said for name in names if not re.search(answers.STANDING, name)]
+        more += [name for word, names in answers.subjects().items() if word in said for name in names
+                 if not re.search(answers.STANDING, name) and (word != "locker" or not key or re.search(FOR_KEY, name))]
     return [s for s in dict.fromkeys(more) if s not in chosen and s in service_groups()]
 
 
@@ -821,6 +844,7 @@ def fee(state):
         if question:
             return question
         state = {**state, "services": list(dict.fromkeys([*state["services"], f"{IBFT}, app or internet", *OUTWARD]))}  # the customer can not say: both
+    state = {**state, "services": _for_key(state)}
     if state["compare"]:
         return _side_by_side(state)
     code, _ = find_bank(known["bank"])
@@ -1146,7 +1170,10 @@ def _first(state):
 
 
 def _next(state):
-    return "ask" if state.get("pending") else "rules" if state["route"] == "both" else "answer"
+    if state.get("pending"):
+        return "ask"
+    fees_only = _key_lost(state) and not state["sbp"] and not re.search(SAYS_RULE, state["question"])  # the lists have no rule for a lost key, only near ones
+    return "rules" if state["route"] == "both" and not fees_only else "answer"
 
 
 def build():
