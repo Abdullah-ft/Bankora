@@ -40,7 +40,7 @@ TEXT = {
         "cards": "Debit card annual fee. You pay only for the card that you have.", "unclear": "Not clear, ask the bank:", "and": "and", "to": "to", "normal accounts": "Normal accounts",
         "customized": "customized on order, {n} sizes", "exempt": "- account service charge: not taken from this account. The {fee} rule names it as an exception (PDF page {page})",
         "two rules": "two different rules in the PDF: {pages} say free up to {limit} for all of these together, then {percent}% of the amount or {most} per transfer, whichever is lower, {tax}. {page} also says free from {other}.",
-        "issue": "debit card issuance fee, one time for a new card{unless}: the same amount as the annual fee of that card",
+        "issue": "debit card issuance fee, one time for a new card{unless}: the same amount as the annual fee {of}", "of that card": "of that card", "of these": "for {cards}",
         "unless": " if it is not free above", "not named": "The PDF does not name this account in this rule.", "site": " The bank's website says: {text}",
         "total": "I give no yearly total: it depends on your card, your balance and your use.", "ameen": "UBL Ameen (Islamic) has this account too, with its own fee list: {account}. Ask for it by this name.",
         "ameen normal": "UBL Ameen (Islamic) accounts have their own fee list. Ask for \"UBL Ameen\" to see it.", "which": "Which account do you mean: {names}?",
@@ -51,7 +51,7 @@ TEXT = {
         "cards": "Debit card annual fee. Sirf us card ki lagti hai jo aap ke paas hai.", "unclear": "Saaf nahi, bank se poochein:", "and": "aur", "to": "se", "normal accounts": "Aam accounts",
         "customized": "customized, order par, {n} sizes", "exempt": "- account service charge: is account par nahi lagta. {fee} wale rule mein yeh exception hai (PDF page {page})",
         "two rules": "PDF mein do alag rules hain: {pages} par in sab ka mila kar {limit} tak free, phir amount ka {percent}% ya {most} har transfer par, jo kam ho, {tax}. {page} par {other} tak free bhi likha hai.",
-        "issue": "debit card issuance fee, naye card par aik dafa{unless}: us card ki annual fee jitni",
+        "issue": "debit card issuance fee, naye card par aik dafa{unless}: annual fee jitni {of}", "of that card": "(usi card ki)", "of these": "({cards})",
         "unless": " agar oopar free nahi likha", "not named": "PDF ke is rule mein is account ka naam nahi hai.", "site": " Bank ki website par likha hai: {text}",
         "total": "Saal ka total nahi deta: woh aap ke card, balance aur istemal par depend karta hai.", "ameen": "UBL Ameen (Islamic) mein bhi yeh account hai, uski apni fee list hai: {account}. Is naam se poochein.",
         "ameen normal": "UBL Ameen (Islamic) accounts ki apni fee list hai. Woh dekhne ke liye \"UBL Ameen\" likhein.", "which": "Kaunsa account hai: {names}?",
@@ -205,7 +205,10 @@ def _free_lines(rows, language, label):
             lead = (who or t["normal accounts"]) if len(whos) > 1 and (who != before or not texts) else ""
             before = who
             if len(parts) > 1 and note.endswith(")"):  # two pages: the page of the fee stands before the note
-                lead = who or t["normal accounts"]
+                lead = who or t["normal accounts"] if len(whos) > 1 else ""
+                if not lead:
+                    texts.append(f"PDF page {page}: {note}")
+                    continue
             if lead and note and not note.endswith(")"):
                 lead, note = "", f"{lead}: {note}"
             texts.append(with_page(lead, note, None if one_page else page))
@@ -218,14 +221,28 @@ def _free_lines(rows, language, label):
     return out
 
 
+def two_rules(rows):
+    """What the PDF says twice about one transfer: {"rows", "limit", "pages" of the rule with the limit, "other", "page" of the other rule}, or None"""
+    found = [(r, m) for r in rows if (m := re.search(TWO_RULES, r["condition_note"] or ""))]
+    if not found:
+        return None
+    pages = {int(n) for r, m in found for n in [r["pdf_page"], *re.findall(r"\d+", " ".join(re.findall(r"PDF pages? (\d+(?: and \d+)*)", m[2])))]}
+    m = found[0][1]
+    return {"rows": [r for r, _ in found], "limit": m[1], "pages": sorted(pages), "other": m[3], "page": m[4]}
+
+
+def pages_text(pages, language):
+    return f"PDF pages {', '.join(map(str, pages[:-1]))} {TEXT[language]['and']} {pages[-1]}" if len(pages) > 1 else f"PDF page {pages[0]}"
+
+
 def _use_lines(rows, language, label):
     """What depends on use. Two rules of the PDF for one transfer, and the sizes of a customized cheque book, are one line each."""
     t = TEXT[language]
-    two = [(r, m) for r in rows if (m := re.search(TWO_RULES, r["condition_note"] or ""))]
+    two = two_rules(rows)
     sizes = [r for r in rows if (r["condition_note"] or "").startswith(CUSTOMIZED) and r["fixed_amount"] is not None]
     if len({(r["period"], _tax(r), r["pdf_page"]) for r in sizes}) != 1:
         sizes = []
-    special = {id(r) for r in [*sizes, *(row for row, _ in two)]}
+    special = {id(r) for r in [*sizes, *(two["rows"] if two else [])]}
     out, plain_rows = [], []
     for r in rows:
         if id(r) not in special:
@@ -233,12 +250,11 @@ def _use_lines(rows, language, label):
             continue
         out += _lines(plain_rows, language, label)
         plain_rows = []
-        if two and r is two[0][0]:
-            pages = sorted({int(n) for row, m in two for n in [row["pdf_page"], *re.findall(r"\d+", " ".join(re.findall(r"PDF pages? (\d+(?: and \d+)*)", m[2])))]})
-            m, kinds = two[0][1], [row["service"] for row, _ in two]
+        if two and r is two["rows"][0]:
+            kinds = [row["service"] for row in two["rows"]]
             most = _fee({**r, "percent": None, "max_amount": None, "fixed_amount": r["max_amount"]})
             out.append(f"- {'; '.join([kinds[0], *(k.split(', ')[-1] for k in kinds[1:])])}, " + t["two rules"].format(
-                limit=m[1], percent=r["percent"], most=most, tax=_in_language(_tax(r), language), pages=f"PDF pages {', '.join(map(str, pages[:-1]))} {t['and']} {pages[-1]}", other=m[3], page=m[4]))
+                limit=two["limit"], percent=r["percent"], most=most, tax=_in_language(_tax(r), language), pages=pages_text(two["pages"], language), other=two["other"], page=two["page"]))
         elif sizes and r is sizes[0]:
             low, high = (pick(sizes, key=lambda x: x["fixed_amount"]) for pick in (min, max))
             price = f"{_fee(low)} {t['to']} {_fee(high).removeprefix('PKR ')}"
@@ -254,7 +270,7 @@ def _exempt(fits, rule):
 
 
 def _issue_lines(general, annual, free_above, language):
-    """The issuance fee, in one line if it is the same as the annual fee"""
+    """The issuance fee, in one line if it is the same as the annual fee. The line names the cards, unless it is true for all cards of the price list."""
     if any(ONE_CARD_FEE in (r["condition_note"] or "") for r in annual):
         return []
     yearly = {r["card"]: (r["status"], r["fixed_amount"]) for r in annual}
@@ -262,7 +278,9 @@ def _issue_lines(general, annual, free_above, language):
     same = [r for r in charged if yearly.get(r["card"]) == (r["status"], r["fixed_amount"])]
     lines = _lines([r for r in charged if r not in same], language)
     if same:
-        text = TEXT[language]["issue"].format(unless=TEXT[language]["unless"] if free_above else "")
+        cards = [r["card"] for r in annual if r["card"] in {x["card"] for x in same} and not r["account"]]
+        of = TEXT[language]["of that card"] if len(cards) == len([r for r in annual if r["status"] == "charged"]) else TEXT[language]["of these"].format(cards=", ".join(dict.fromkeys(cards)))
+        text = TEXT[language]["issue"].format(unless=TEXT[language]["unless"] if free_above else "", of=of)
         lines.insert(0, f"- {text} (PDF page {', '.join(map(str, sorted({r['pdf_page'] for r in same})))})")
     return lines
 
@@ -308,7 +326,7 @@ def collect(code, line, fits, kind):
     for r in own:
         if not kind and len({k for k in ("current", "saving") if k in r["account"].lower()}) == 1:  # the name says that it is not for the other kind
             label.add(r["fee_id"])
-        if r["status"] not in ("free", "not_found") and "locker" not in r["service"] and r["fee_group"] in ("upkeep", "transfer_atm", "card") and r["service"] != ISSUE:
+        if r["status"] not in ("free", "not_found") and "locker" not in r["service"] and r["fee_group"] in ("upkeep", "transfer_atm", "card"):
             (regular if r["period"] in EVERY else use).append(r)
     return {"regular": regular, "free": free, "use": use, "rule": rule, "missing": missing, "unknown": unknown, "own": own, "general": general, "label": label}
 
@@ -328,7 +346,9 @@ def _one(texts, account, bank, language):
     products = [c["facts"] for c in fits if c["facts"]]
     kind = kind or kind_of(fits)
 
-    c = collect(code, line, fits, kind)
+    # a card with the name of the account has its own fees: "Meezan Women First Account", "Meezan Visa Women First Card"
+    its_card = [c for c in _candidates(code, line) if c["fees"] and c["title"].endswith(" Card") and any(f["core"] < c["core"] for f in fits)]
+    c = collect(code, line, [*fits, *its_card], kind)
     regular, free, use, rule, missing, label = (c[k] for k in ("regular", "free", "use", "rule", "missing", "label"))
 
     cards = sorted((r for r in regular if r["service"] == ANNUAL), key=lambda r: (r["status"] != "charged", r["fixed_amount"] or 0))

@@ -12,6 +12,7 @@ import time
 from dotenv import dotenv_values
 from fastapi.testclient import TestClient
 
+import calculator
 import llm
 import router
 import search
@@ -35,6 +36,7 @@ def show(ok, text, problem=""):
 def fresh():
     """A new visitor without a conversation, and no messages counted yet"""
     main.app.state.rate = guard.Rate()
+    main.app.state.sums = guard.Rate(most=main.SUMS)
     return TestClient(main.app, raise_server_exceptions=False)
 
 
@@ -230,6 +232,44 @@ def test_errors():
     show(say(client, "HBL cheque book fee?", HBL)[0] == 200 and client.get("/health").json()["ready"], "after an error the same conversation goes on")
 
 
+def test_calculator():
+    client, old = fresh(), llm.complete
+    asked = []
+    llm.complete = lambda *a, **k: asked.append(a)
+    try:
+        choices = client.get("/calculator/options")
+        accounts = {a["id"]: a for b in choices.json()["banks"] for a in b["accounts"]}
+        show(choices.status_code == 200 and "UBL PayPak Debit Card" in accounts["ubl-asaan"]["cards"] and accounts["abl-asaan-current"]["partly"] and choices.json()["limits"]["leaves"] == 100,
+             "calculator: the banks, accounts and cards to choose from", choices.text[:300])
+        ask_for = {"account": "ubl-asaan", "card": "UBL PayPak Debit Card", "atm_uses": 3}
+        answer = client.post("/calculator", json=ask_for)
+        body = answer.json()
+        show(answer.status_code == 200 and body["total"] == 6260 and body["label"] == "PKR 6,260 a year, before extra tax" and not body["at_least"], "calculator: a total", answer.text[:300])
+        show(all(x["pages"] and x["how"] for x in body["lines"]) and body == json.loads(json.dumps(calculator.calculate(**ask_for), default=str)), "    the same lines as the program, each with its page")
+        seen.append(choices.text + answer.text + str(answer.headers))
+        body = client.post("/calculator", json={"account": "abl-asaan-current", "language": "ur"}).json()
+        show(body["at_least"] and body["label"].startswith("Kam se kam") and body["may_add"]["amount"] == 600 and {"service charge", "digital sms"} == {u["id"] for u in body["unknown"]}, "    unknown costs apart, in Roman Urdu", str(body))
+        for sent, why in (({"account": "hbl-islamic"}, "account"), ({"account": "ubl-asaan", "card": "Gold"}, "card"), ({"account": "ubl-asaan", "atm_uses": 2}, "atm"), ({"account": "ubl-asaan", "transfers": 2}, "transfers"),
+                          ({"account": "ubl-asaan", "new_card": True}, "new card"), ({"account": "ubl-asaan", "cheque_books": 2}, "leaves"), ({"account": "ubl-asaan", "balance": -5}, "number"),
+                          ({"account": "ubl-asaan", "transfers": 1.5, "transfer_amount": 9}, "bad request"), ({}, "bad request"), ({"account": "ubl-asaan", "language": "fr"}, "bad request")):
+            answer = client.post("/calculator", json=sent)
+            body = answer.json()
+            show(answer.status_code == 422 and body["error"] == why and body["message"]["en"] and body["message"]["ur"], f"calculator, wrong input: {sent}", answer.text)
+        client = fresh()
+        codes = [client.post("/calculator", json={"account": "nothing"}).status_code for _ in range(main.SUMS + 1)]
+        show(codes[-2:] == [422, 429] and say(client, "HBL cheque book fee?", HBL)[0] == 200, "calculator: its own limit per minute, apart from the chat", str(codes[-3:]))
+        client, real = fresh(), calculator.calculate
+        calculator.calculate = lambda **k: 1 / 0
+        try:
+            answer = client.post("/calculator", json=ask_for)
+            show(answer.status_code == 500 and answer.json()["error"] == "error" and "division" not in answer.text, "calculator: an error does not say its cause", answer.text)
+        finally:
+            calculator.calculate = real
+    finally:
+        llm.complete = old
+    show(not asked, "calculator: no model is asked")
+
+
 def test_start():
     search.model.cache_clear()
     with TestClient(main.app) as client:
@@ -245,7 +285,7 @@ def test_start():
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    for test in (test_answers, test_conversations, test_limits, test_errors, test_start):
+    for test in (test_answers, test_conversations, test_limits, test_errors, test_calculator, test_start):
         test()
     print(f"\n{done - failed} of {done} passed.")
     sys.stdout.flush()

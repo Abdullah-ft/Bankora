@@ -4,6 +4,8 @@
 
 POST /chat {"message": "..."}   the answer. The conversation is in a cookie, so follow-up questions work
 POST /chat/new                  forgets the conversation
+GET  /calculator/options        the banks, accounts and cards of the yearly cost calculator
+POST /calculator {"account": "ubl-asaan", ...}   what the account costs in a year, line by line. No language model
 GET  /health                    is the search model loaded, does the database answer
 Run only one process (no --workers): the conversations are in its memory.
 """
@@ -13,24 +15,28 @@ import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
+from typing import Literal
 
 os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")  # before the search model is imported
 os.environ.setdefault("TQDM_DISABLE", "1")
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+import calculator
 import llm
 import router
 import search
 from api.guard import AT_ONCE, Conversations, Rate
-from db import ask
+from db import ask, remember
 
 COOKIE = "bankora_chat"
 MAX_LENGTH = 1000   # characters of a message
 TIMEOUT = 90        # seconds for one answer
+SUMS = 60           # calculations of one visitor in a minute
 OWN = {"127.0.0.1", "::1"}  # the website runs next to this server and tells the address of the visitor
 log = logging.getLogger("uvicorn.error")
 
@@ -45,6 +51,15 @@ MESSAGES = {
     "timeout": {"en": "The answer took too long. Please try again.", "ur": "Jawab mein bohat waqt laga. Dobara koshish karein."},
     "database": {"en": "The fee data can not be reached at the moment. Please try again later.", "ur": "Fees ka data is waqt nahi mil raha. Baad mein dobara koshish karein."},
     "error": {"en": "Something went wrong. Please try again.", "ur": "Kuch ghalat ho gaya. Dobara koshish karein."},
+    # the calculator
+    "too many sums": {"en": "Too many calculations. Please try again in {seconds} seconds.", "ur": "Bohat zyada calculations. {seconds} seconds baad dobara koshish karein."},
+    "account": {"en": "Please choose an account from the list.", "ur": "List mein se account chunein."},
+    "card": {"en": "Please choose a card of this account, or no card.", "ur": "Is account ka card chunein, ya koi card nahi."},
+    "new card": {"en": "Please choose which card is new.", "ur": "Kaunsa card naya hai, woh chunein."},
+    "atm": {"en": "Cash from an ATM needs a card. Please choose a card.", "ur": "ATM se cash ke liye card chahiye. Card chunein."},
+    "leaves": {"en": "Please give the number of leaves in one cheque book.", "ur": "Aik cheque book mein kitne leaves hain, woh likhein."},
+    "transfers": {"en": "Please give both the number of transfers and the total amount in a month.", "ur": "Mahine ke transfers ki tadaad aur kul amount, dono likhein."},
+    "number": {"en": "One of the numbers can not be used. Please use a whole number that is not below zero and not too large.", "ur": "Aik number theek nahi. Zero ya us se bara, munasib number likhein."},
     # sent together with an answer
     "limit": {"en": "The language models have reached their limit. This is a simpler answer. Fees still come from the bank lists.",
               "ur": "Language models ki limit poori ho gayi hai. Yeh sada jawab hai. Fees phir bhi bank ki list se hain."},
@@ -55,6 +70,22 @@ MESSAGES = {
 
 class Message(BaseModel):
     message: str = Field(examples=["What does HBL charge for a cheque book?"])
+
+
+class Use(BaseModel):
+    """What the visitor has and does. The amounts are in rupees."""
+    account: str = Field(max_length=60, examples=["ubl-asaan"])
+    card: str | None = Field(None, max_length=100, examples=["UBL PayPak Debit Card"], description="a card from /calculator/options, or null for no card")
+    new_card: bool = Field(False, description="the card is issued this year")
+    sms: bool = True
+    cheque_books: int = Field(0, description="in a year")
+    leaves: int = Field(0, description="in one cheque book")
+    atm_uses: int = Field(0, description="at ATMs of other banks, in a month")
+    transfers: int = Field(0, description="to other banks, in a month")
+    transfer_amount: float = Field(0, description="of all these transfers together, in a month")
+    raast_transfers: int = Field(0, description="in a month")
+    balance: float = Field(0, description="the average balance")
+    language: Literal["en", "ur"] = "en"
 
 
 def forget(chat):
@@ -95,6 +126,7 @@ async def lifespan(app):
 app = FastAPI(title="Bankora", lifespan=lifespan)
 app.state.conversations = Conversations(forget)
 app.state.rate = Rate()
+app.state.sums = Rate(most=SUMS)
 app.state.pool = ThreadPoolExecutor(AT_ONCE, "answer")
 
 
@@ -174,3 +206,33 @@ async def chat(body: Message, request: Request):
         "reply": state["reply"], "sections": state["sections"], "language": state["language"], "route": state["route"],
         "question": bool(state.get("pending")), "status": "simple" if lost else "ok", "notice": MESSAGES[lost] if lost else None,
         "new_conversation": new, "expired": new and bool(old)}), request, chat_id)
+
+
+async def _calculated(request, work):
+    """The result of work() in the database thread, or what went wrong"""
+    seconds = app.state.sums.wait(visitor(request))
+    if seconds:
+        return problem(429, "too many sums", {"Retry-After": str(seconds)}, seconds=seconds)
+
+    def all_at_once():
+        with remember():  # the same rows are needed several times
+            return work()
+
+    try:
+        return JSONResponse(jsonable_encoder(await asyncio.to_thread(all_at_once)))
+    except calculator.Wrong as e:
+        return problem(422, e.args[0])
+    except Exception as e:
+        log.warning("calculator: %s", type(e).__name__)
+        down = not await asyncio.to_thread(database_answers)
+        return problem(503, "database") if down else problem(500, "error")
+
+
+@app.get("/calculator/options")
+async def calculator_options(request: Request):
+    return await _calculated(request, calculator.options)
+
+
+@app.post("/calculator")
+async def calculate(body: Use, request: Request):
+    return await _calculated(request, lambda: calculator.calculate(**body.model_dump()))

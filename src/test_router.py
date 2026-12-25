@@ -685,6 +685,11 @@ YEARLY = [
     (f"I have a UBL Urooj account. {YEAR}", dict(banks=["UBL"], account="Urooj account"),
      ["UBL Urooj Current Account", "- SMS alerts, digital transactions: free, monthly. UBL Urooj Current Account (PDF page 12). The waiver of this account needs a year-to-date average balance of Rs. 50,000 or above (PDF page 13). "
       "Free for normal accounts too (PDF page 42). Normal accounts: PKR and foreign currency accounts (PDF page 42)\n"]),
+    (f"I have an MCB Nayab Current account. {YEAR}", dict(banks=["MCB"], account="Nayab Current account"),
+     ["- debit card issuance fee, MCB Nayab Visa Debit Card: PKR 2,250, one time", "PDF page 19: 2 free per month", "- debit card issuance fee, one time for a new card if it is not free above: the same amount as the annual fee for PayPak Classic, PayPak Gold, Visa Silver,",
+      "!the same amount as the annual fee of that card", "!Normal accounts"]),
+    (f"I have a Meezan Women First account. {YEAR}", dict(banks=["Meezan"], account="Women First account"),
+     ["Meezan Women First Account (islamic)", "Mastercard Classic Card, Visa Women First Card\n", "- debit card issuance fee, Visa Women First Card: PKR 500, one time", "the same amount as the annual fee for PayPak, Visa Classic Card,", "!the same amount as the annual fee of that card"]),
     (f"I have an Allied Rising Star account. {YEAR}", dict(banks=["Allied"], account="Rising Star account"),
      ["Rising Star", "- account service charge: not taken from this account. The PKR 50 rule names it as an exception (PDF page 15)\n", "!Not clear", "!does not name this account"]),
 ]
@@ -755,6 +760,8 @@ def test_yearly_all():
                     bad.append(f"{bank} {name} {language}: " + "\n".join(lines))
                 fits = yearly._find([name], bank, line)
                 dropped = [r["fee_id"] for r in yearly.collect(bank, line, fits, yearly.kind_of(fits))["regular"] if r["service"] == "card annual fee" and r["status"] == "charged" and answers._fee(r) not in "\n".join(lines)]
+                issue = {r["card"]: answers._fee(r) for r in yearly.collect(bank, line, fits, yearly.kind_of(fits))["own"] if r["service"] == "card issuance fee" and r["status"] == "charged"}
+                dropped += [c for c, fee in issue.items() if not any("issuance fee" in x and c in x and fee in x for x in lines)]
                 if dropped:
                     bad.append(f"{bank} {name} {language}: prices not shown {dropped}")
     show(not bad, "every account of the fee lists: each line once and with its page", "\n\n".join(bad[:4]))

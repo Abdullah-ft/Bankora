@@ -72,10 +72,10 @@ class Conversations:
 
 
 class Rate:
-    """At most PER_MINUTE messages of one visitor in 60 seconds"""
+    """At most PER_MINUTE messages, or most requests, of one visitor in 60 seconds"""
 
-    def __init__(self, clock=time.monotonic):
-        self._clock, self._lock, self._times = clock, threading.Lock(), {}
+    def __init__(self, clock=time.monotonic, most=None):
+        self._clock, self._lock, self._times, self._most = clock, threading.Lock(), {}, most
 
     def wait(self, visitor):
         """0 = go on, else the seconds until the next message is allowed"""
@@ -86,7 +86,7 @@ class Rate:
             times = self._times.setdefault(visitor, deque())
             while times and now - times[0] >= 60:
                 times.popleft()
-            if len(times) >= PER_MINUTE:
+            if len(times) >= (self._most or PER_MINUTE):
                 return int(60 - (now - times[0])) + 1
             times.append(now)
             return 0
