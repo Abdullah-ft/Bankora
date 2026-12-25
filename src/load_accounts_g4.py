@@ -27,7 +27,7 @@ SOURCE = {None: "pdf", SAVED: "website", READ_BY_ME: "website_read_by_user", SEA
 PRODUCTS = 97
 BY_SOURCE = {"pdf": 834, "website": 203, "website_read_by_user": 3, "web_search_not_opened": 10, "sbp_rule": 9}
 BY_STATUS = {"found": 727, "not_found": 223, "not_opened": 103, "not_stated": 6}
-UNTOUCHED = {"fee_item": 2220, "account_perk": 0}
+UNTOUCHED = {"fee_item": 2239, "account_perk": 0}
 # Names for the customer, in place of names like "No account for women found" in the files. None: no account was found, or the website has two (then
 # each fact has its web_name). The files stay as they were approved.
 NAMES = {"abl_asaan": "Allied Asaan Account", "meezan_salary": "Meezan Payroll Partner", "meezan_islamic_no_women": "Meezan Women First Account",

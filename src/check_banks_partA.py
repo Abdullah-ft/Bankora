@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 
 from banks_partA_rows import (ANNUAL, APP, BALANCE, BENEFITS, BOOK, BOOK_KEEP, BOOK_SEND, BREAK, CARD_SERVICES,
                               CERTIFICATE, CLOSE, COPY, CORE, COUNTER, DELIVERY, DISPUTE, DUPLICATE, ISSUE, KEY, KEY_NEW, LIMIT,
-                              LOCKER, LOW, MAINTAIN, MEMBER, NEW_ACCOUNT_TYPES, OPERATOR, PERK, REPLACE, SECURITY, SERVICE,
+                              LOCKER, LOW, MAINTAIN, MEMBER, NEW_ACCOUNT_TYPES, OPERATOR, PERK, PROOF, REPLACE, SECURITY, SERVICE,
                               SHOP, SMS, SMS_DIGITAL, STANDING, STATEMENT, SUPP, SUPP_REPLACE, TOKEN, UPKEEP_SERVICES,
                               WAKE)
 from extract_banks_partA import (AMOUNTS, BANKS, COLUMNS, CON, CSV_FILE, FILLED_BY, IMAGE_PAGES, ISL, JSON_FILE, build, clean,
@@ -126,7 +126,7 @@ GENERAL = {
 short = {"issue": ISSUE, "annual": ANNUAL, "replace": REPLACE, "supp": SUPP, "low": LOW, "delivery": DELIVERY, "shop": SHOP,
          "limit": LIMIT, "perk": PERK, "service": SERVICE, "member": MEMBER, "benefits": BENEFITS, "counter": COUNTER,
          "close": CLOSE, "wake": WAKE, "sms": SMS, "digital": SMS_DIGITAL, "book": BOOK, "send": BOOK_SEND, "keep": BOOK_KEEP,
-         "duplicate": DUPLICATE, "statement": STATEMENT, "balance": BALANCE, "maintain": MAINTAIN, "certificate": CERTIFICATE,
+         "duplicate": DUPLICATE, "statement": STATEMENT, "balance": BALANCE, "maintain": MAINTAIN, "certificate": CERTIFICATE, "app": APP, "proof": PROOF,
          "standing": STANDING, "copy": COPY, "locker": LOCKER, "key": KEY, "newkey": KEY_NEW, "break": BREAK}
 UBL_FCY = ("issue: USD_15 GBP_12 EUR_14 AED_56 SAR_57 CNY_75; annual: USD_15 GBP_12 EUR_14 AED_56 SAR_57 CNY_75; "
            "replace: USD_10 GBP_10 EUR_10 AED_35 SAR_35 CNY_45")
@@ -172,12 +172,12 @@ SPECIAL = {
     ("MCB", CON, "salary", "MCB Works Premium Current"):
         "issue: free; annual: free; book: free; sms: free; locker: 6000 7500 9000 12000",
     ("MCB", CON, "named_account", "MCB Nayab Savings Account"):
-        "book: free; balance: free; maintain: free; issue: freex2 2250; annual: 4500; replace: 2250",
+        "book: free; balance: free; maintain: free; issue: freex2 2250; annual: 4500; replace: 2250; app: free",
     ("MCB", CON, "named_account", "MCB Nayab Current Account"):
-        "book: freex2 free@1000000; balance: free; maintain: free; sms: free; issue: freex2 2250 free@1000000; annual: 4500 free@100000x2 free@1000000; replace: 2250; locker: 3200@100000 free@1000000; key: 8000@1000000 10000@1000000 12000@1000000 16000@1000000",
+        "app: free; book: freex2 free@1000000; balance: free; maintain: free; sms: free; issue: freex2 2250 free@1000000; annual: 4500 free@100000x2 free@1000000; replace: 2250; locker: 3200@100000 free@1000000; key: 8000@1000000 10000@1000000 12000@1000000 16000@1000000",
     ("MCB", CON, "youth", "MCB Young Account"): "issue: 2250 freex2; annual: 4500; replace: 2250",
     ("MCB", CON, "youth", "MCB Young Current Account"): "book: free; annual: freex2",
-    ("MCB", CON, "named_account", "MCB Teenager Account"): "sms: 135; annual: 1750",
+    ("MCB", CON, "named_account", "MCB Teenager Account"): "sms: 135; annual: 1750 free; issue: freex2",
     ("MCB", CON, "freelancer", "MCB Freelancer Pak Rupee Account"): "book: free; issue: freex2",
     ("MCB", CON, "freelancer", "MCB Freelancer Pak Rupee Current Account"): "annual: freex2; issue: free",
     ("MCB", CON, "sohni_dharti", "MCB Sohni Dharti Remittance Current Account"): "book: free; sms: free; issue: freex2; annual: freex2",
@@ -198,21 +198,21 @@ SPECIAL = {
     **{("UBL", CON, "named_account", product): "service: free; issue: free; annual: free@50000; book: free; duplicate: free@50000; sms: free@50000"
        for product in ("UBL Mukammal Current Account", "UBL Digital Mukammal Account")},
     ("UBL", CON, "asaan", "UBL Asaan Account / Asaan Digital Account / Smart Digital Account"): "service: free",
-    ("UBL", CON, "women", "UBL Urooj Current Account"): "service: free; issue: free; annual: free@50000; digital: free; locker: free",
-    ("UBL", CON, "freelancer", "UBL Freelancer Account"): "issue: free; annual: free@50000; book: free; sms: free",
+    ("UBL", CON, "women", "UBL Urooj Current Account"): "service: free; issue: free; annual: free@50000; digital: free; locker: free@50000",
+    ("UBL", CON, "freelancer", "UBL Freelancer Account"): "issue: free; annual: free@50000; book: free; sms: free@50000",
     ("UBL", CON, "sohni_dharti", "UBL Sohni Dharti Remittance Current Account"): "issue: free; book: free; sms: free@50000; duplicate: free@50000",
     ("UBL", CON, "business", "UBL Business Partner"): "issue: free@250000; annual: free@250000; book: free@250000; locker: free@250000",
     ("UBL", CON, "business", "UBL Business Partner Plus"): "issue: free; annual: free@50000; book: free; duplicate: free; sms: free",
     ("UBL", CON, "named_account", "UBL Good Citizen Account (tax filers)"): "issue: free; annual: free@50000; book: free; duplicate: free; digital: free",
-    ("UBL", CON, "youth", "UBL First Minor Account"): "book: free",
+    ("UBL", CON, "youth", "UBL First Minor Account"): "book: free; app: free",
     ("UBL", CON, "senior_citizen", "UBL Pensioner Current Account"): "service: free; issue: free; annual: free; book: free; duplicate: free; sms: free",
     ("UBL", CON, "named_account", "UBL Zindagi Savings Account"): "book: free; issue: free; annual: free; statement: free",
     ("UBL", CON, "premium", "UBL Signature Priority Banking"):
         "locker: free@3000000; key: free@3000000; issue: free@3000000x3; annual: free@3000000x3; supp: free@3000000x3; replace: free@3000000x3; "
         "book: free@3000000; maintain: free@3000000; duplicate: free@3000000; sms: free@3000000",
-    ("UBL", CON, "salary", "UBL @ Work Current Account (salary below PKR 25,000)"): "statement: free; issue: free; annual: free; digital: free",
-    ("UBL", CON, "salary", "UBL @ Work Current Plus Account (salary PKR 25,000 or more)"): "statement: free; issue: free; annual: free; digital: free; book: free",
-    ("UBL", CON, "salary", "UBL @ Work Saving Account (salary PKR 25,000 or more)"): "statement: free",
+    ("UBL", CON, "salary", "UBL @ Work Current Account (salary below PKR 25,000)"): "statement: free; issue: free; annual: free; digital: free; app: free",
+    ("UBL", CON, "salary", "UBL @ Work Current Plus Account (salary PKR 25,000 or more)"): "statement: free; issue: free; annual: free; digital: free; book: free; app: free",
+    ("UBL", CON, "salary", "UBL @ Work Saving Account (salary PKR 25,000 or more)"): "statement: free; app: free",
     ("UBL", CON, "branchless", "UBL Omni Wallet"): "issue: 900x4 750x4; annual: 900x4 1000x4; replace: 900x4 750x4; wake: 100",
     ("UBL", ISL, "premium", "UBL Ameen VISA Infinite card holders"): "issue: 45000; annual: 45000; replace: 2000; supp: 45000",
     ("UBL", ISL, "women", "UBL Ameen VISA Urooj card holders"): "issue: 3000; annual: 3000; replace: 2000; supp: 1500",
@@ -235,11 +235,11 @@ SPECIAL = {
     ("UBL", ISL, "senior_citizen", "UBL Ameen Pensioner Account"):
         "issue: free; annual: free; book: free; duplicate: free; sms: free",
     ("UBL", ISL, "women", "UBL Ameen Urooj Account"):
-        "issue: free@50000; annual: free@50000; digital: free@50000; statement: free@50000; book: free@50000; locker: free@50000",
+        "issue: free@50000; annual: free@50000; digital: free@50000; statement: free@50000; book: free@50000; locker: free@50000; app: free@50000",
     ("UBL", ISL, "named_account", "UBL Ameen Good Citizen Account"):
         "issue: free@50000; annual: free@50000; duplicate: free@50000; book: free@50000",
     ("UBL", ISL, "salary", "UBL Ameen @ Work UBL Ameen Employee Banking Account"):
-        "issue: free; annual: free; replace: free; statement: free; book: free; digital: free",
+        "issue: free; annual: free; replace: free; statement: free; book: free; digital: free; app: free",
     ("UBL", ISL, "freelancer", "UBL Ameen Freelancer Account"): "book: free@50000; issue: free@50000; annual: free@50000; sms: free@50000",
     ("UBL", ISL, "named_account", "UBL Ameen Daily Munafa Account"): "book: free; annual: free@50000",
     ("UBL", ISL, "sohni_dharti", "UBL Ameen Sohni Dharti Remittance Account"):
@@ -253,7 +253,7 @@ SPECIAL = {
     ("ABL", CON, "business", "Allied Business Debit Card holders"): "issue: 5000 10000; annual: 5000 10000; replace: 1650 2500; limit: 500 1000",
     ("ABL", CON, "youth", "Allied Pocket Money Account (Allied Rising Star)"): "issue: free; annual: free",
     ("ABL", CON, "freelancer", "Allied Freelancer Account"):
-        "service: free; issue: free; annual: free",
+        "service: free; issue: free; annual: free; app: free",
     ("ABL", CON, "roshan_digital", "Allied Roshan Digital Account / Simplified-Low Income RDA"):
         "book: free; send: free; delivery: free; service: free; sms: free; balance: free; maintain: free; close: free",
     ("ABL", CON, "roshan_business", "Allied NRP Business Value Account / Foreign Currency Business Value Account"):
@@ -287,7 +287,8 @@ SPECIAL = {
     ("HBL", CON, "named_account", "HBL Money Club"): "issue: free; annual: free; book: free",
     ("HBL", CON, "named_account", "HBL ReadyCash"): "issue: free; annual: free",
     ("HBL", CON, "women", "HBL Nisa Asaan Account"): "annual: none",
-    ("HBL", CON, "branchless", "HBL Konnect"): "annual: 1100 1500x5 500 125 500 2700; issue: 500 1100; replace: 600 800; service: free",
+    ("HBL", CON, "branchless", "HBL Konnect"): "annual: 1100 1500x5 500 125 500 2700; issue: 500 1100; replace: 600 800; service: free; proof: free",
+    ("HBL", CON, "senior_citizen", "HBL pension accounts"): "proof: free",
     ("HBL", CON, "salary", "HBL @Work Debit Card (Konnect)"): "annual: 1500",
     ("HBL", CON, "women", "HBL Nisa Account"): "locker: 4650 6000 8000 9000 20000; book: free",
     ("HBL", CON, "named_account", "HBL accounts other than the regular PLS Saving Account and the Conventional Current Account"): "service: 50@50000",
@@ -519,8 +520,9 @@ for bank in BANKS:
             printed.append(f"{bank} PDF page {page}: no {number}")
 show(not bad, "Every row is the one that the PDF gives again", "; ".join(bad[:20]))
 show(not lost, "The words of every evidence are on its page", "; ".join(lost[:20]))
-show([(r["bank_code"], r["bank_product_name"], r["service_name"], fee_of(r)) for r in image_rows] == [("MCB", "MCB Teenager Account", SMS, "135"), ("MCB", "MCB Teenager Account", ANNUAL, "1750")],
-     "Only the two agreed rows come from a page without text", str(len(image_rows)))
+show([(r["bank_code"], r["bank_product_name"], r["service_name"], fee_of(r)) for r in image_rows] == [("MCB", "MCB Teenager Account", SMS, "135"), ("MCB", "MCB Teenager Account", ANNUAL, "1750"),
+      ("MCB", "MCB Teenager Account", ISSUE, "free"), ("MCB", "MCB Teenager Account", ANNUAL, "free"), ("MCB", "MCB Teenager Account", ISSUE, "free")],
+     "Only the five agreed rows come from a page without text", str(len(image_rows)))
 show(not quoted, "Quoted words in condition_note are in the PDF", ", ".join(quoted))
 show(not printed, "The printed page number is on every page used", "; ".join(printed))
 missing = {(r["bank_code"], r["product_line"], r["service_name"]) for r in rows if r["status"] == "not_found" and not r["account_type"]}

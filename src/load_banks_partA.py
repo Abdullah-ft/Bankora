@@ -20,7 +20,7 @@ from banks_partA_rows import NEW_ACCOUNT_TYPES  # not in the account_type table 
 ROOT = Path(__file__).resolve().parents[1]
 FILE = ROOT / "data/extracted/structured_banks_partA.json"
 CATEGORIES = ["card", "upkeep"]
-OTHER_ROWS = 1046  # fee_item rows of all other groups: 98 pay_abroad + 124 remittance + 824 of part B. Change it when a group is added.
+OTHER_ROWS = 1051  # fee_item rows of all other groups: 98 pay_abroad + 124 remittance + 829 of part B. Change it when a group is added.
 COLUMNS = ["bank_product_name", "card_type", "card_name", "product_line", "service_name", "status", "percent",
            "fixed_amount", "min_amount", "max_amount", "is_up_to", "currency", "frequency", "tax_included",
            "tax_note", "waiver_balance", "condition_note", "pdf_page", "printed_page", "original_text"]

@@ -27,7 +27,7 @@ def main():
         with conn.transaction(force_rollback=True):
             try:
                 check_database(conn, facts)
-                show(True, "the tables are the same as the files, the public key can not read or write, fee_item 2220, account_perk 0")
+                show(True, "the tables are the same as the files, the public key can not read or write, fee_item 2239, account_perk 0")
             except RuntimeError as e:
                 show(False, "tables, view and rights", str(e))
         got = rows("select distinct text from public.v_account_fact where status = 'not_opened'")

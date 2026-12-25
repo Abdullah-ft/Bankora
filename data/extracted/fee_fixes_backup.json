@@ -139,6 +139,11 @@
     "original_text": "Applicable where the monthly average balance is less than Rs. 50,000/- on all Current and Savings accounts other than regular PLS Saving Accounts and Conventional Current Accounts.: Service Charges: Rs. 50/- Flat (including FED/ST) to be recovered on monthly basis.",
     "waiver_balance": "50000.00"
   },
+  "3597": {
+    "condition_note": "Only for HBL @Work Account (Current and Saving). No service charge, but see the Rs. 50 rule for missing salary.",
+    "original_text": "Following categories of Accounts are exempt from recovery of “Service Charges”:: 12) HBL @Work Accounts (Current & Saving)",
+    "waiver_balance": null
+  },
   "3612": {
     "condition_note": "Only for HBL @Work Account. Only the first cheque book of 10 leaves. The next ones at the normal fee.",
     "original_text": "Only first Cheque Book of 10 leaves is free for HBL @Work (Current, Saving & FCY), HBL Nisa, HBL Mahana Amdan, HBL Money Club, HBL Rutba, and CNY accounts.",

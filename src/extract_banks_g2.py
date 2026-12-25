@@ -294,7 +294,9 @@ def make_blocks(bank, doc):
         block("freelancer", [
             table(13, 70, 280, 520)(r"^E-PRC", r"^Insurance", PRC, review="not in the hand-read list")],
               "Status is free. condition_note says: e-PRC for the UBL Freelancer Account, free at any monthly average balance "
-              "(below and above Rs. 500k).", account=FREELANCER, product="UBL Freelancer Account")
+              "(below and above Rs. 500k). With a year-to-date average balance of Rs. 50,000 or above (PDF page 13), otherwise the "
+              "normal fee. It is not fully clear if this balance rule covers this service: the star of the rule stands only at the "
+              "debit card (PDF page 13).", account=FREELANCER, product="UBL Freelancer Account")
 
         # Ameen, kept apart
         p88, p89, p90 = (table(p, 45, 296, 465) for p in (88, 89, 90))

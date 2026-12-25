@@ -7,8 +7,8 @@ fee: "free", "actual", "no" (not offered), "35" (Rupees), "USD 5", "0.1%" (a fee
 lo:  the bank takes at least this amount ("whichever is higher")   -> min_amount
 hi:  the bank takes at most this amount ("whichever is lower")     -> max_amount
 """
-from banks_partA_rows import (ASAAN, BRANCHLESS, BUSINESS, FREELANCER, NAMED, PREMIUM, ROSHAN, ROSHAN_BUSINESS, SALARY,
-                              SENIOR, SOHNI, WOMEN, YOUTH)
+from banks_partA_rows import (ASAAN, BRANCHLESS, BUSINESS, FIRST_MONTH, FREE_ANYWAY, FREELANCER, FREELANCER_RULE, NAMED, NOT_CLEAR, PLUS_RULE, PREMIUM, ROSHAN, ROSHAN_BUSINESS, SALARY, SALARY_ACTIVE,
+                              SENIOR, SOHNI, WOMEN, WORK_RULE, YOUTH)
 
 # group transfer_atm. Branch, app and ATM are always separate services.
 ATM_OWN, ATM_OTHER = "ATM withdrawal, own bank's ATM", "ATM withdrawal, other bank's ATM"
@@ -68,13 +68,13 @@ UNNAMED = "The PDF does not name the channel."
 CLASH = "The PDF contradicts itself:"
 
 
-def account(code=None, product=None, section=None, bal=None, rule=None, note=None, look=None, clash=None):
+def account(code=None, product=None, section=None, bal=None, rule=None, note=None, look=None, clash=None, end=None):
     """All following rows are for this account. account() = normal accounts again.
     section = "p12:heading": rows of that page are looked for below this heading.
-    bal, rule, note, look, clash: go to every row of this account (balance condition, its proof, its words, why to check,
-    where the PDF contradicts itself)."""
+    bal, rule, note, look, clash, end: go to every row of this account (balance condition, its proof, its words, why to check,
+    where the PDF contradicts itself, words behind the note of the row)."""
     page, _, heading = (section or "").partition(":")
-    now.update(account=code, product=product, page=page and int(page[1:]), heading=heading, bal=bal, rule=rule, note=note, look=look, clash=clash)
+    now.update(account=code, product=product, page=page and int(page[1:]), heading=heading, bal=bal, rule=rule, note=note, look=look, clash=clash, end=end)
 
 
 def add(page, service, fee, source, note=None, bal=None, freq=None, tax=None, look=None, nth=0, gap=3, up_to=False, lo=None, hi=None,
@@ -84,7 +84,7 @@ def add(page, service, fee, source, note=None, bal=None, freq=None, tax=None, lo
     eye = words that are a drawing in the PDF and not text. A person has to look at the page image.
     clash = the two figures and their pages, if the PDF contradicts itself. unnamed = the PDF does not name the channel."""
     clash = clash or now["clash"]
-    note = " ".join(filter(None, [f"Only for {now['product']}." if now["account"] else None, now["note"], note,
+    note = " ".join(filter(None, [f"Only for {now['product']}." if now["account"] else None, now["note"], note, now["end"],
                                   f"{CLASH} {clash}" if clash else None, UNNAMED if unnamed else None])) or None
     if now["heading"] and now["page"] == page:
         source = f">{now['heading']} | {source}"
@@ -190,7 +190,7 @@ def meezan():
     each(18, (BOUNCE, BOUNCE_COUNTER), "free", "8. Cheque Return Charges")
     add(18, STOP, "free", "11. Cheque Stop Payment")
     account(NAMED, "Meezan Plus Account", bal=200_000, rule="^Following waivers can be availed by Meezan Plus account holders who maintain monthly average "
-            "balance of Rs.200,000 or above**", note="Free only with a monthly average balance of Rs. 200,000 or above in the previous month, else the normal fee.")
+            f"balance of Rs.200,000 or above** | {PLUS_RULE}", note=f"Free only with a monthly average balance of Rs. 200,000 or above in the previous month, else the normal fee. {FIRST_MONTH}")
     add(19, CLEAR_CITY, "free", "Intercity Clearing through NIFT | Free")
     add(19, STOP, "free", "Stop Payment Request | Free")
     add(19, PO_CANCEL, "free", "Pay Order / Return Cancellation | Free", look="the PDF says 'Pay Order / Return Cancellation'")
@@ -424,7 +424,8 @@ def ubl():
     for product in ("UBL Mukammal Current Account", "UBL Digital Mukammal Account"):
         grid(12, NAMED, product, "UBL Mukammal Current Account / Digital Mukammal Account", [
             (ONLINE, branch), ((PO,), "Issuance of Cashier's Cheque /CBC | Free"), ((PO_CANCEL,), "Cancellation of CC/ CBC | Free"), ((CLEAR_CITY,), clear), ((PO_COPY,), copy)], **star)
-    grid(13, FREELANCER, "UBL Freelancer Account", "UBL Freelancer Account", [(ONLINE, "Inter Branch Online Transactions - Country Wide | #1 Free")], **star)
+    grid(13, FREELANCER, "UBL Freelancer Account", "UBL Freelancer Account", [
+        (ONLINE, "Inter Branch Online Transactions - Country Wide | #1 Free", f"{FREE_ANYWAY} {NOT_CLEAR}")], rule=FREELANCER_RULE, **star)
     account(FREELANCER, "UBL Freelancer Account", "p13:UBL Freelancer Account", bal=50_000,
             rule="^Note: Waivers can be availed by UBL Freelancer Account holders who maintain a YTD (year-to-date) average balance of PKR 50,000/-",
             look="the note about the balance has a star and this line has none; the balance is set to be safe")
@@ -905,7 +906,7 @@ def hbl():
     add(7, PO, "free", "(b) HBL Nisa Plus Current Account | ^Note (ii): No issuance charges on Banker's Cheque for:")
     add(7, PO_CANCEL, "free", "(b) Nisa Plus Current Account | ^(iv) Following are exempted from these charges:")
     add(18, STOP, "free", "(4) HBL Nisa Plus Current Accountholders are exempted from these charges")
-    account(SALARY, work, note="Current, saving and foreign currency account.")
+    account(SALARY, work, note="Current, saving and foreign currency account.", rule=WORK_RULE, end=SALARY_ACTIVE)
     add(7, PO, "free", "(c) HBL @Work Account (Current, Saving & FCY) | ^Note (ii): No issuance charges on Banker's Cheque for:")
     each(8, (DEPOSIT, WITHDRAW, CHEQUE), "free", f"{names} | {others}")
     add(5, OWN_BRANCH, "free", "Note: Free Intercity LFFT for HBL @Work Account (Current, Saving & FCY)", "Foreign currency, to another city.")
@@ -993,3 +994,8 @@ def konnect():
     add(25, ASK_OTHER, "4.67", f"{head} | Rs. 4.67/- per inquiry (Non-HBL ATM) | {incl}", **tax)
     add(25, BIO, "15", f"1 HBL ATM biometric verification | Rs.15 per transaction | {incl}", "At an HBL ATM.", **tax)
     add(25, RAAST_APP, "free", "21 Fund Transfer To RAAST ID | NIL", unnamed=True, look="stands under 'General Services', the PDF does not name the channel")
+    account(SENIOR, "HBL Konnect Pension account")
+    exempt = "^Note: Konnect Pension accounts are exempt from all charges (covering withdrawals, deposits, transfers, and other relevant services), except IBFT & ATM withdrawals from other than HBL network"
+    for service, note in ((AGENT_OUT, None), (AGENT_IN, None), (AGENT_SEND, "Not for a transfer to another bank."), (OWN_APP, "Not for a transfer to another bank."),
+                          (ATM_OWN, "Not at ATMs of other banks.")):
+        add(26, service, "free", exempt, note)

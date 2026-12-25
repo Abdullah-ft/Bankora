@@ -785,7 +785,7 @@
           "max_amount": null,
           "is_up_to": false,
           "currency": "PKR",
-          "condition_note": "e-PRC for the UBL Freelancer Account, free at any monthly average balance (below and above Rs. 500k).",
+          "condition_note": "e-PRC for the UBL Freelancer Account, free at any monthly average balance (below and above Rs. 500k). With a year-to-date average balance of Rs. 50,000 or above (PDF page 13), otherwise the normal fee. It is not fully clear if this balance rule covers this service: the star of the rule stands only at the debit card (PDF page 13).",
           "evidence": "E-PRC: Free Free"
         }
       ]

@@ -139,6 +139,7 @@ SPECIAL = {
         "ownapp+po+cancel+copy+send+in+out+cheque+own+stop+bounce+counter+ibftapp+ibftatm+ibft+same+rtgs: free@5000000; late: 10%x2",
     ("HBL", CON, "premium", "HBL Premium"): "in+out+po: free@2000000",
     ("HBL", CON, "premium", "HBL Preferred"): "in+out+po: free@500000",
+    ("HBL", CON, "senior_citizen", "HBL Konnect Pension account"): "agentout+agentin+agentsend+ownapp+atm: free",
     ("HBL", CON, "branchless", "HBL Konnect"):
         "agentsend: 10 30 60 78 96 108 126 144 156 186 204; agentout: 5 10 17 38 64 91 112 133 200 280 310 343 448 553; "
         "agentin: 30x2 35 48 55 65 70 120 150 180 210 240 270 0.5%; ownapp: freex2; ibftapp: 0.1%<200; atm: 12 25 40 50 60 75 90 100 125 150; "
@@ -200,7 +201,7 @@ MUST_SAY = [
     ("HBL", WITHDRAW, None, "560", r"another city, up to Rs. 500,000"), ("HBL", WITHDRAW, None, "0.18%", r"another city, over Rs. 500,000"),
     ("HBL", WITHDRAW, "senior citizens", None, r"Within the city"), ("HBL", LATE_LOCKER, None, None, r"yearly locker rent.*30 days"),
     ("HBL", PO, "Prestige", None, r"Rs. 5 million.*else the normal fee"), ("HBL", RTGS, "Pay Business", None, r"On top of the State Bank charge"),
-    ("HBL", AGENT_SEND, "Konnect", "30", r"Rs. 10 agent transfer charge is added"), ("HBL", ATM_OWN, "Konnect", None, r"Rs. 200,000.*Rs. 30,000"),
+    ("HBL", AGENT_SEND, "Konnect", "30", r"Rs. 10 agent transfer charge is added"), ("HBL", ATM_OWN, "Konnect", None, r"Rs. 200,000.*Rs. 30,000|Only for HBL Konnect Pension account"),
 ]
 
 # The PDF gives these fees without a channel. (bank, PDF page, words of product): services. No other row may say it.
@@ -532,7 +533,7 @@ show(not any(len(v) > 1 for v in clash.values()), "Two fees for the same thing a
 
 # 4. The loaded groups
 loaded = {name: json.loads((OUT / f"structured_banks_{name}.json").read_text(encoding="utf-8"))["rows"] for name in ("g1", "g2", "partA")}
-show([len(v) for v in loaded.values()] == [98, 124, 1174], "The loaded groups have 98, 124 and 1174 rows", str({k: len(v) for k, v in loaded.items()}))
+show([len(v) for v in loaded.values()] == [98, 124, 1188], "The loaded groups have 98, 124 and 1188 rows", str({k: len(v) for k, v in loaded.items()}))
 again = {r["service_name"] for v in loaded.values() for r in v} & {r["service_name"] for r in rows}
 show(not again, "No service of groups 1, 2 or Part A is used again", str(again))
 

@@ -30,13 +30,14 @@ BALANCE, MAINTAIN, CERTIFICATE = "balance confirmation certificate", "account ma
 STANDING = "standing instruction"
 COPY = "copy of paid cheque or old record"
 APP = "mobile or WhatsApp banking subscription"
+PROOF = "proof of life for pensioners"
 LOCKER, KEY, SECURITY = "locker annual fee", "locker key deposit", "locker security deposit instead of annual fee"
 BREAK, OPERATOR = "locker breaking charge", "locker operator change"
 KEY_NEW = "locker key replacement"
 
 CARD_SERVICES = [ISSUE, ANNUAL, REPLACE, SUPP, SUPP_REPLACE, LOW, DELIVERY, DISPUTE, SHOP, LIMIT, TOKEN, PERK]
 UPKEEP_SERVICES = [SERVICE, MEMBER, BENEFITS, COUNTER, CLOSE, WAKE, SMS, SMS_DIGITAL, BOOK, BOOK_SEND, BOOK_KEEP,
-                   DUPLICATE, STATEMENT, BALANCE, MAINTAIN, CERTIFICATE, STANDING, COPY, APP, LOCKER, KEY, SECURITY,
+                   DUPLICATE, STATEMENT, BALANCE, MAINTAIN, CERTIFICATE, STANDING, COPY, APP, PROOF, LOCKER, KEY, SECURITY,
                    BREAK, OPERATOR, KEY_NEW]
 # Every bank must have an answer for these: a general row, or a not_found row made by the program.
 CORE = {**{s: "card" for s in (ISSUE, ANNUAL, REPLACE, SUPP, DISPUTE, SHOP)},
@@ -74,8 +75,20 @@ FREQUENCY = {ISSUE: "one_time", ANNUAL: "yearly", REPLACE: "per_card", SUPP: "ye
              SMS_DIGITAL: "monthly", BOOK: "per_leaf", BOOK_SEND: "per_cheque_book", BOOK_KEEP: "per_leaf",
              DUPLICATE: "per_statement", STATEMENT: "per_statement", BALANCE: "per_certificate",
              MAINTAIN: "per_certificate", CERTIFICATE: "per_certificate", STANDING: "per_transaction",
-             COPY: "per_item", APP: "monthly", LOCKER: "yearly", KEY: "one_time", SECURITY: "one_time",
+             COPY: "per_item", APP: "monthly", PROOF: "per_transaction", LOCKER: "yearly", KEY: "one_time", SECURITY: "one_time",
              BREAK: "one_time", OPERATOR: "one_time", KEY_NEW: "per_item"}
+
+# Rules of a whole account that stand far from the fee line
+SALARY_ACTIVE = "Only for salary-active accounts (PDF page 27)."
+WORK_RULE = "^p27:Waivers and exemptions on HBL @Work accounts, as outlined in the SOBC, apply exclusively to salary-active accounts"
+FIRST_MONTH = "In the first month after the opening of the account, the balance must be at least Rs. 200,000 at the time of the transaction."
+PLUS_RULE = "^In the first month of opening an account, customer will be eligible for a waiver of the above services if account balance is at least PKR 200,000 at the time of the transaction"
+FREE_ANYWAY = "The waiver of this account needs a year-to-date average balance of Rs. 50,000 or above (PDF page 13)."  # without bal: the normal fee is free too
+WITH_50K = "With a year-to-date average balance of Rs. 50,000 or above (PDF page 13), otherwise the normal fee."
+NOT_CLEAR = "It is not fully clear if this balance rule covers this service: the star of the rule stands only at the debit card (PDF page 13)."
+FREELANCER_RULE = ("^Note: Waivers can be availed by UBL Freelancer Account holders who maintain a YTD (year-to-date) average balance of PKR 50,000/- or above "
+                   "in their current account relationship balance")
+UROOJ_RULE = "^p13:Note: Waivers can be availed by Urooj account holders who maintain a YTD (year-to-date) average balance of PKR 50,000/- or above in their current account relationship balance"
 
 rows, now = [], {}
 
@@ -344,12 +357,12 @@ def meezan():
     for card, first, second in plus:
         add(19, ISSUE, "free", f">Debit Card Issuance of following Cards will be offered without charges*: | {first} | Free",
             "One primary card only. The annual fee is charged, unless the balance is kept.", card)
-        add(19, ANNUAL, "free", f"{rule} | >Annual Fee of Debit Cards: | {second} | Free", keep, card, 200_000)
+        add(19, ANNUAL, "free", f"{rule} | >Annual Fee of Debit Cards: | {second} | Free | {PLUS_RULE}", f"{keep} {FIRST_MONTH}", card, 200_000)
     for service, label in ((SMS, "Meezan Plus Accounts SMS Alert (all transactions)"),
                            (BALANCE, "Balance Confirmation / Account Maintenance Certificate"),
                            (MAINTAIN, "Balance Confirmation / Account Maintenance Certificate"),
                            (DUPLICATE, "Duplicate Statement of Account")):
-        add(19, service, "free", f"{rule} | {label} | Free", keep, bal=200_000)
+        add(19, service, "free", f"{rule} | {label} | Free | {PLUS_RULE}", f"{keep} {FIRST_MONTH}", bal=200_000)
 
     account(ROSHAN, "Meezan Roshan Digital Account")
     year = ("Free for the first year, only for customers who sent money into their PKR Roshan account. "
@@ -488,6 +501,7 @@ def mcb():
     add(19, BOOK, "free", "Cheque Book | 1st Free Cheque Book only (10 leaves)", first_book, look=nayab)
     for service in (BALANCE, MAINTAIN):
         add(19, service, "free", "Bank Certificate | Free (Account Maintenance & Balance Confirmation Certificate)", both, look=nayab)
+    add(19, APP, "free", "MCB Live | Free", "MCB Live, the app of the bank.", look=nayab)
     for kind in paypak:
         add(19, ISSUE, "free", "Free Issuance only on PayPak Classic & PayPak Gold", "Only the issuance is free.", f"PayPak {kind}", look=nayab)
     gold = ("^*MCB Nayab Visa Debit Card Issuance / Annual / Renewal / Replacement fee where applicable will be charged "
@@ -506,6 +520,7 @@ def mcb():
         "No limit on cheque books, with a monthly average balance of Rs. 1,000,000 and above.", bal=1_000_000, nth=1, look=nayab)
     for service in (BALANCE, MAINTAIN):
         add(19, service, "free", "Bank Certificate | Free (Account Maintenance and Balance Confirmation Certificate)", both, look=nayab)
+    add(19, APP, "free", "MCB Live | Free", "MCB Live, the app of the bank.", look=nayab)
     add(19, SMS, "free", "OTC SMS Alerts | Free", look=nayab)
     tier = {100_000: "^Rs. 100,000 to <1,000,000", 1_000_000: "^Rs. 1,000,000 and above"}
     for kind in paypak:
@@ -549,6 +564,12 @@ def mcb():
     cut(22, ANNUAL, 50, "image:**MCB Teenager Account (Current & Savings): Debit Card: 50% discount on Visa Silver Card Annual Fee",
         listed(ANNUAL, "Visa Silver"), "The amount is computed: Rs. 3,500 list fee (page 24) minus the 50% discount (page 22). Current and saving account.",
         "Visa Silver", look="PDF page 22 has no text layer: typed from the page image")
+    teen = "image:**MCB Teenager Account (Current & Savings): Debit Card: "
+    for service in (ISSUE, ANNUAL):
+        add(22, service, "free", teen + "Free PayPak Classic Card (Issuance & Annual)", "Current and saving account.", "PayPak Classic",
+            look="PDF page 22 has no text layer: typed from the page image")
+    add(22, ISSUE, "free", teen + "Visa Silver Card (Free Issuance only)", "Current and saving account. Only the issuance is free.", "Visa Silver",
+        look="PDF page 22 has no text layer: typed from the page image")
     account(FREELANCER, "MCB Freelancer Pak Rupee Account", "p20:**MCB Freelancer Pak Rupee Account (Current & Savings)")
     add(20, BOOK, "free", "Cheque Book | 1st Free Cheque Book only (10 leaves)", first_book)
     for kind in paypak:
@@ -701,15 +722,19 @@ def ubl():
             "p12:UBL Asaan Account / Asaan Digital Account / Smart Digital Account")
     add(12, SERVICE, "free", "Minimum Balance Charges | #1 Zero", "No minimum balance charges.")
     named(12, WOMEN, "UBL Urooj Current Account", "Issuance/Annual*",
-          [(SERVICE, "Minimum Balance Charges", "#1 Free", 0, None), (SMS_DIGITAL, "UBL Go Green Digital SMS Alerts", "#1 Free", 0, None)],
+          [(SERVICE, "Minimum Balance Charges", "#1 Free", 0, None), ],
           "^p13:Note: Waivers can be availed by Urooj account holders who maintain a YTD (year-to-date) average balance of PKR 50,000/-",
           "#1 Free")
-    add(12, LOCKER, "free", "Locker Rent | 1st year rent is zero on lockers of", "First year only, all sizes.",
+    # the star of the balance rule stands at both columns of this table, so it is for every line
+    add(12, SMS_DIGITAL, "free", f"UBL Go Green Digital SMS Alerts | #1 Free | {UROOJ_RULE}", f"{FREE_ANYWAY} Free for normal accounts too (PDF page 42).",
+        look="the PDF does not say in words that Urooj is for women")
+    add(12, LOCKER, "free", f"Locker Rent | 1st year rent is zero on lockers of | {UROOJ_RULE}", f"First year only, all sizes. {WITH_50K}", bal=50_000,
         look="the PDF does not say in words that Urooj is for women")
     named(13, FREELANCER, "UBL Freelancer Account", "UBL Classic/Premium Debit Card Issuance/Annual*",
-          [(BOOK, "Cheque Book", "#1 Free", 0, None), (SMS, "SMS Alerts", "#1 Free", 0, None)],
-          "^Note: Waivers can be availed by UBL Freelancer Account holders who maintain a YTD (year-to-date) average balance of PKR 50,000/-",
+          [], "^Note: Waivers can be availed by UBL Freelancer Account holders who maintain a YTD (year-to-date) average balance of PKR 50,000/-",
           "#1 Free")
+    add(13, BOOK, "free", f"Cheque Book | #1 Free | {FREELANCER_RULE}", f"{FREE_ANYWAY} {NOT_CLEAR} Free for normal accounts too (PDF page 9).", look=STAR)
+    add(13, SMS, "free", f"SMS Alerts | #1 Free | {FREELANCER_RULE}", f"{WITH_50K} {NOT_CLEAR}", bal=50_000, look=STAR)
     account(SOHNI, "UBL Sohni Dharti Remittance Current Account", "p13:UBL Sohni Dharti Remittance Current Account")
     rule = "^Note: *Waivers can be availed by UBL Sohni Dharti Remittance account holders who maintain a YTD (year-to-date) average balance of Rs.50,000"
     add(13, ISSUE, "free", "Issuance of Pay Pak Debit Card | Free", None, "UBL PayPak Debit Card")
@@ -737,6 +762,7 @@ def ubl():
           title="UBL Good Citizen Account")
     account(YOUTH, "UBL First Minor Account", "p15:UBL First Minor Account")
     add(15, BOOK, "free", "Cheque Book Issuance | Free")
+    add(15, APP, "free", "UBL Net Banking / App | Free", "UBL net banking and app.")
     account(SENIOR, "UBL Pensioner Current Account", "p15:UBL Pensioner Current Account")
     add(15, SERVICE, "free", "Minimum Balance Charges | Zero", "No minimum balance charges.")
     for service in (ISSUE, ANNUAL):
@@ -768,15 +794,15 @@ def ubl():
                            (SMS, "17) SMS Alerts")):
         add(20, service, "free", f"{label} | Free | ^p19:{rule[1:]}", need, bal=3_000_000, look=clash)
 
-    for product, services in (("UBL @ Work Current Account (salary below PKR 25,000)", (STATEMENT, ISSUE, ANNUAL, SMS_DIGITAL)),
+    for product, services in (("UBL @ Work Current Account (salary below PKR 25,000)", (STATEMENT, ISSUE, ANNUAL, SMS_DIGITAL, APP)),
                                    ("UBL @ Work Current Plus Account (salary PKR 25,000 or more)",
-                                    (STATEMENT, ISSUE, ANNUAL, SMS_DIGITAL, BOOK)),
-                                   ("UBL @ Work Saving Account (salary PKR 25,000 or more)", (STATEMENT,))):
+                                    (STATEMENT, ISSUE, ANNUAL, SMS_DIGITAL, BOOK, APP)),
+                                   ("UBL @ Work Saving Account (salary PKR 25,000 or more)", (STATEMENT, APP))):
         account(SALARY, product, "p22:" + product.split(" (")[0])
         for service in services:
-            label = {STATEMENT: "E-Statements", SMS_DIGITAL: "UBL Go Green Digital SMS Alerts", BOOK: "Cheque Book"}.get(
+            label = {STATEMENT: "E-Statements", SMS_DIGITAL: "UBL Go Green Digital SMS Alerts", BOOK: "Cheque Book", APP: "Internet Banking & Bill Payment"}.get(
                 service, "Issuance/Annual Fee on Classic/Premium Debit Card")
-            add(22, service, "free", f"{label} | Free", "E-statement." if service == STATEMENT else None,
+            add(22, service, "free", f"{label} | Free", {STATEMENT: "E-statement.", APP: "Internet banking and bill payment."}.get(service),
                 card if service in (ISSUE, ANNUAL) else None)
 
     account(BRANCHLESS, "UBL Omni Wallet")
@@ -906,6 +932,7 @@ def ameen():
     add(75, BOOK, "free", f"^Cheque Book | Annual | #1 Free* | {rule}", YTD, bal=50_000, look=f"{slip}")
     add(75, LOCKER, "free", f"Locker rental-First year locker rental will be waived irrespective of locker size | ^1st year rental | {rule}",
         f"First year only, any size. {YTD}", bal=50_000, look=f"{slip}")
+    add(75, APP, "free", f"UBL Net Banking/App | #1 Free | {rule}", f"UBL net banking and app. {YTD}", bal=50_000)
     grid(76, FREELANCER, "UBL Ameen Freelancer Account", [
         (BOOK, "Cheque Book", "Free", 0), (ISSUE, "Issuance", "Free", 0), (ANNUAL, "Annual", "Free*", 0),
         (SMS, "SMS Alerts (Branch Banking & ADCs)", "Free*", 0)], rule + " average balance")
@@ -926,6 +953,7 @@ def ameen():
         (ISSUE, line, "#1 Free", 0), (ANNUAL, line, "#1 Free", 0), (REPLACE, line, "#1 Free", 0), (STATEMENT, "E-Statement", "#1 Free", 0),
         (BOOK, "Issuance of Cheque Book", "#1 Free", 0), (SMS_DIGITAL, "Digital SMS Alert Charges", "#1 Free", 0)],
         note="For companies with at least 50 employees.")
+    add(77, APP, "free", "Net Banking | #1 Free", "Net banking. For companies with at least 50 employees.")
 
     account(PREMIUM, "UBL Ameen Signature Priority Banking")
     rule = "^Waived on maintaining PKR 3 million monthly average balance in UBL Ameen"
@@ -1220,6 +1248,7 @@ def allied():
             bal=int(bal.replace(",", "")))
     account(FREELANCER, "Allied Freelancer Account")
     add(25, SERVICE, "free", f"{maintenance} | No Charges | @Allied Freelancer Account", gap=8)
+    add(25, APP, "free", "^Allied Freelancer Account | ^2. Free Access to Internet Banking", "Internet banking, current and saving account. Free for normal accounts too (PDF page 13).")
     account(WOMEN, "Allied Khanum Account (Current and Saving)")
     add(25, SERVICE, "free", f"{maintenance} | No Charges | @Current Account(Regular/Asaan)", gap=8)
     add(25, PERK, "free", "^No Charges | 2- Golootloo discounts through debit card", "Golootloo discounts when paying with the debit card.", freq="none",
@@ -1348,6 +1377,7 @@ def hbl():
         "All Konnect cards", tax="incl", gap=8)
     add(26, REPLACE, "800", "Card Replacement Charges | (ii) Rs. 800/- plus FED for Agent Co-badge Debit Card", None, "Agent Co-badge Debit Card", gap=8)
     add(25, SERVICE, "free", "Account Maintenance | NIL", "Account maintenance. No average minimum balance is required.")
+    add(25, PROOF, "free", "^General Services | Pensioner Proof of Life (POL) | NIL")
     account(SALARY, "HBL @Work Debit Card (Konnect)")
     add(26, ANNUAL, "1,500", f"HBL @Work Debit Card | Rs. 1,500/- per Debit Card | {incl}", f"No charge in the first year. {limit('200,000')}", "HBL @Work Debit Card", tax="incl",
         look="stands in the Konnect card list, but PDF page 21 gives @Work customers a free Classic card")
@@ -1374,14 +1404,19 @@ def hbl():
     add(17, SERVICE, "free", f"{exempt} | 10) Conventional Current Accounts", "Conventional Current Account.")
     add(17, SERVICE, "free", "Service Charges on FC Savings & | Free", "Foreign currency saving and current accounts.")
     account(NAMED, "HBL accounts other than the regular PLS Saving Account and the Conventional Current Account")
-    add(17, SERVICE, "50", f"Service Charges | Rs. 50/- Flat (including FED/ST) to be recovered on monthly basis | {rule}",
+    add(17, SERVICE, "50", f"Service Charges | Rs. 50/- Flat (including FED/ST) to be recovered on monthly basis | {rule} | ^6) Accounts in Unclaimed categories | "
+        "^7) Accounts of School Management Committee (SMCs) duly constituted by Education Deptt, Govt. of Sindh | ^8) Nominated accounts against all types of Term Deposits | "
+        "^11) Special Non-Chequeing Accounts of Exporters (Account Type-CP)",
         "Only if the monthly average balance is below Rs. 50,000. Not for salary and pension accounts of government staff, senior citizens, handicapped persons, Zakat, "
-        "students, deceased, loan servicing, @Work, Asaan and Basic Banking accounts.", bal=50_000, tax="incl")
+        "students, deceased, loan servicing, @Work, Asaan and Basic Banking accounts. Also not for unclaimed accounts, accounts of School Management Committees (Government of "
+        "Sindh), accounts nominated for term deposits, and special non-chequeing accounts of exporters. The page does not name HBL Nisa, HBL Rutba, HBL Money Club and "
+        "HBL Freelancer Digital, so it does not say if they pay.", bal=50_000, tax="incl")
     for code, product, words in ((SALARY, "HBL @Work Account (Current and Saving)", "12) HBL @Work Accounts (Current & Saving)"), (ASAAN, "HBL Asaan Account", "13) HBL Asaan Accounts"),
                                  (YOUTH, "HBL student accounts", "3) Accounts of Students"), (NAMED, "HBL Basic Banking Account", "14) Basic Banking Accounts"),
                                  (SENIOR, "HBL accounts of senior citizens", "senior citizens or physically handicapped")):
         account(code, product)
-        add(17, SERVICE, "free", f"{exempt} | {words}", "No service charge" + (", but see the Rs. 50 rule for missing salary." if code == SALARY else "."),
+        add(17, SERVICE, "free", f"{exempt} | {words}" + (f" | {WORK_RULE}" if code == SALARY else ""),
+            "No service charge" + (f", but see the Rs. 50 rule for missing salary. {SALARY_ACTIVE}" if code == SALARY else "."),
             look=None)
     account(SALARY, "HBL @Work Current Account")
     add(17, SERVICE, "50", "Service Charges on HBL @Work Account | Rs. 50/- (including FED/ST) will be applicable, in case the salary is not credited to HBL @Work Current account for 3 months "
@@ -1412,7 +1447,8 @@ def hbl():
     for code, product in ((SALARY, "HBL @Work Account"), (WOMEN, "HBL Nisa Account"), (NAMED, "HBL Mahana Amdan"), (NAMED, "HBL Money Club"),
                           (NAMED, "HBL Rutba"), (NAMED, "HBL CNY Account")):
         account(code, product)
-        add(18, BOOK, "free", ten, "Only the first cheque book of 10 leaves. The next ones at the normal fee.")
+        work = code == SALARY
+        add(18, BOOK, "free", ten + (f" | {WORK_RULE}" if work else ""), "Only the first cheque book of 10 leaves. The next ones at the normal fee." + (f" {SALARY_ACTIVE}" if work else ""))
     account()
     for label, fee, note in (("(i) Up to One year", "50", "up to 1 year old"), ("(ii) Above one year up to five years", "200", "above 1 to 5 years old"),
                              ("(iii) Above five years", "500", "above 5 years old")):
@@ -1434,6 +1470,8 @@ def hbl():
     account(SALARY, "HBL @Work Account")
     add(20, SMS, "free", "^Following categories of Accounts are exempt from recovery of “SMS Alert Charges”: | 8) HBL @Work", "Only for salary-active accounts (PDF page 27).")
     add(18, CERTIFICATE, "free", "HBL @Work Accounts are exempted from Bank Certificate Charges", "Bank certificate. Only for salary-active accounts (PDF page 27).")
+    account(SENIOR, "HBL pension accounts")
+    add(20, PROOF, "free", "Biometric at Branches for proof of | Nil | ^life against pension accounts | ^Biometric at Konnect agent location", "Biometric check at a branch or at a Konnect agent.")
     account()
     add(23, APP, "free", "^HBL Digital Channels (Mobile App/ WhatsApp Banking) | Subscription | Nil", "HBL Mobile App and WhatsApp Banking.")
     add(23, APP, "50", "Additional Device Registration for | Rs. 50/- (inclusive of FED/ST) at the time of registering the additional device",

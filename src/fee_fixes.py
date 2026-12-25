@@ -1,18 +1,21 @@
-"""The fee_item fixes that the account data of group 4 has shown: 30 rows get a missing condition, 19 rows are new.
+"""The fee_item fixes that the account data of group 4 has shown: 31 rows get a missing condition, 19 rows are new.
+The recipe files (banks_partA_rows.py, banks_partB_rows.py, group 2) have the same changes. The texts are taken from their JSON files, so a reload gives the same rows.
 
     python src/fee_fixes.py            # only reads: checks every row against the PDF and against the database
     python src/fee_fixes.py --review   # the same, and writes data/extracted/fee_fixes_review.md (before and after of every row) and the backup file
     python src/fee_fixes.py --try      # tests apply and undo on a temporary copy of the table, which is gone at the end. fee_item is only read
     python src/fee_fixes.py --apply    # writes to fee_item, all or nothing. ONLY after the user has approved the review file
-    python src/fee_fixes.py --undo     # puts the 30 rows back from the backup file and deletes the 19 new ones, all or nothing
+    python src/fee_fixes.py --undo     # puts the 31 rows back from the backup file and deletes the 19 new ones, all or nothing
 """
 import json
 import re
 import sys
 from decimal import Decimal
 
+from banks_partA_rows import FIRST_MONTH, FREE_ANYWAY, NOT_CLEAR, SALARY_ACTIVE, WITH_50K
 from check_accounts_g4 import DOC, PDF, on_page, only_picture
 from db import ROOT, ask, connect
+from extract_banks_g1 import squash
 
 REVIEW, BACKUP = ROOT / "data/extracted/fee_fixes_review.md", ROOT / "data/extracted/fee_fixes_backup.json"
 ROWS_BEFORE = 2220
@@ -20,13 +23,10 @@ FIELDS = ["doc_id", "category_id", "account_type_id", "bank_product_name", "card
           "max_amount", "is_up_to", "currency", "frequency", "tax_included", "tax_note", "waiver_balance", "condition_note", "pdf_page", "printed_page", "original_text", "is_checked"]
 CODES = {1: "HBL", 2: "UBL", 3: "MCB", 4: "ABL", 5: "MEEZAN"}
 
-# ---------- 30 rows that get a condition ----------
+# ---------- 31 rows that get a condition ----------
 
-SALARY_ACTIVE = "Only for salary-active accounts (PDF page 27)."
-FIRST_MONTH = "In the first month after the opening of the account, the balance must be at least Rs. 200,000 at the time of the transaction."
-YTD = "With a year-to-date average balance of Rs. 50,000 or above (PDF page 13), otherwise the normal fee."
-FREE_ANYWAY = "The waiver of this account needs a year-to-date average balance of Rs. 50,000 or above (PDF page 13)."  # no waiver_balance: without it the normal fee is taken, and that is free too
-NOT_NAMED = "The page does not name HBL Nisa, HBL Rutba, HBL Money Club and HBL Freelancer Digital, so it does not say if they pay."
+NOT_NAMED = ("Also not for unclaimed accounts, accounts of School Management Committees (Government of Sindh), accounts nominated for term deposits, and special non-chequeing accounts of "
+             "exporters. The page does not name HBL Nisa, HBL Rutba, HBL Money Club and HBL Freelancer Digital, so it does not say if they pay.")
 
 WORK_RULE = [(27, "Waivers and exemptions on HBL @Work accounts, as outlined in the SOBC, apply exclusively to salary-active accounts.")]
 PLUS_RULE = [(19, "In the first month of opening an account, customer will be eligible for a waiver of the above services if account balance is at"),
@@ -35,7 +35,9 @@ UROOJ_RULE = [(13, "*Note: Waivers can be availed by Urooj account holders who m
 FREELANCER_RULE = [(13, "*Note: Waivers can be availed by UBL Freelancer Account holders who maintain a YTD (year-to-date) average"),
                    (13, "balance of PKR 50,000/- or above in their current account relationship balance.")]
 SERVICE_CHARGE = [(17, "Note: Applicable where the monthly average balance is less than Rs. 50,000/- on all Current and"),
-                  (17, "Savings accounts other than regular PLS Saving Accounts and Conventional Current Accounts.")]
+                  (17, "Savings accounts other than regular PLS Saving Accounts and Conventional Current Accounts."),
+                  (17, "6) Accounts in Unclaimed categories"), (17, "7) Accounts of School Management Committee (SMCs) duly constituted by Education Deptt, Govt. of Sindh"),
+                  (17, "8) Nominated accounts against all types of Term Deposits"), (17, "11) Special Non-Chequeing Accounts of Exporters (Account Type-CP)")]
 
 
 def _change(ids, note, quotes, balance=None):
@@ -44,16 +46,17 @@ def _change(ids, note, quotes, balance=None):
 
 
 CHANGES = [
+    # Urooj: the star of the rule stands at both columns of the table, so it is for every line. Freelancer: only at the debit card line, so the note says that it is not clear.
     ("UBL: the Rs. 50,000 balance (8 rows)", [
         *_change([2998], f"{FREE_ANYWAY} Free for normal accounts too (PDF page 42).", UROOJ_RULE),
-        *_change([2999], YTD, UROOJ_RULE, 50_000),
-        *_change([1971, 1972, 1973], FREE_ANYWAY, FREELANCER_RULE),
-        *_change([3002], f"{FREE_ANYWAY} Free for normal accounts too (PDF page 9).", FREELANCER_RULE),
-        *_change([3003], YTD, FREELANCER_RULE, 50_000),
-        *_change([3897], YTD, FREELANCER_RULE)]),  # only in words, as in row 3910: the file of this group has no field for the balance and takes only one line of the PDF as proof
-    ("HBL @Work: only salary-active accounts (10 rows)", _change([2436, 2437, 2438, 2439, 2440, 2441, 2442, 2443, 2444, 3612], SALARY_ACTIVE, WORK_RULE)),
+        *_change([2999], WITH_50K, UROOJ_RULE, 50_000),
+        *_change([1971, 1972, 1973], f"{FREE_ANYWAY} {NOT_CLEAR}", FREELANCER_RULE),
+        *_change([3002], f"{FREE_ANYWAY} {NOT_CLEAR} Free for normal accounts too (PDF page 9).", FREELANCER_RULE),
+        *_change([3003], f"{WITH_50K} {NOT_CLEAR}", FREELANCER_RULE, 50_000),
+        *_change([3897], f"{WITH_50K} {NOT_CLEAR}", FREELANCER_RULE)]),  # only in words, as in row 3910: the file of this group has no field for the balance and one line of the PDF as proof
+    ("HBL @Work: only salary-active accounts (11 rows)", _change([2436, 2437, 2438, 2439, 2440, 2441, 2442, 2443, 2444, 3597, 3612], SALARY_ACTIVE, WORK_RULE)),
     ("Meezan Plus: the rule for the first month (11 rows)", _change([1748, 1749, 1750, 2669, 2671, 2673, 2675, 2676, 2677, 2678, 2679], FIRST_MONTH, PLUS_RULE)),
-    ("HBL Rs. 50 service charge: accounts that the page does not name (1 row)", _change([3596], NOT_NAMED, SERVICE_CHARGE)),
+    ("HBL Rs. 50 service charge: four more exemptions, and accounts that the page does not name (1 row)", _change([3596], NOT_NAMED, SERVICE_CHARGE)),
 ]
 
 # ---------- 19 new rows, for the 16 services ----------
@@ -70,7 +73,7 @@ def _new(number, bank, page, printed, category, account, product, service, frequ
     row = dict.fromkeys(FIELDS) | {
         "doc_id": DOC[bank], "category_id": category, "account_type_id": account, "bank_product_name": product, "card_type": "debit" if card else None, "card_name": card, "product_line": line,
         "service_name": service, "status": "free", "is_up_to": False, "currency": "PKR", "frequency": frequency, "waiver_balance": balance and Decimal(balance),
-        "condition_note": " ".join(filter(None, [f"Only for {product}.", note])), "pdf_page": page, "printed_page": str(printed), "original_text": ": ".join(quotes), "is_checked": True}
+        "condition_note": " ".join(filter(None, [f"Only for {product}.", note])), "pdf_page": page, "printed_page": str(printed), "original_text": None, "is_checked": True}
     return number, row, quotes
 
 
@@ -85,7 +88,7 @@ NEW = [
     _new(3, "HBL", 25, 25, UPKEEP, BRANCHLESS, "HBL Konnect", PROOF, "per_transaction", ["General Services", "Pensioner Proof of Life (POL)", "NIL"]),
     _new(4, "UBL", 15, 8, UPKEEP, YOUTH, "UBL First Minor Account", APP, "monthly", ["UBL First Minor Account", "UBL Net Banking / App Free"], "UBL net banking and app."),
     _new(5, "UBL", 75, 68, UPKEEP, WOMEN, "UBL Ameen Urooj Account", APP, "monthly",
-         ["Segment - UBL Ameen Urooj Account", "Note: Following free services shall be provided on maintaining Rs. 50,000/- or above YTD (year-to-date)", "UBL Net Banking/App Free Free"],
+         ["Segment - UBL Ameen Urooj Account", "Note: Following free services shall be provided on maintaining Rs. 50,000/- or above YTD (year-to-date)", "UBL Net Banking/App Free"],
          "UBL net banking and app. With a year-to-date average balance of Rs. 50,000 or above, otherwise the normal fee.", line="islamic", balance=50_000),
     _new(6, "MCB", 19, 17, UPKEEP, NAMED, "MCB Nayab Savings Account", APP, "monthly", ["**MCB Nayab Savings Account", "MCB Live Free"], "MCB Live, the app of the bank."),
     _new(7, "MCB", 19, 17, UPKEEP, NAMED, "MCB Nayab Current Account", APP, "monthly", ["**MCB Nayab Current Account", "MCB Live Free"], "MCB Live, the app of the bank."),
@@ -97,29 +100,45 @@ NEW = [
          "Internet banking, current and saving account. Free for normal accounts too (PDF page 13)."),
     *(_new(13 + n, "UBL", 22, 15, UPKEEP, SALARY, product, APP, "monthly", [f"UBL @ Work {name} Account", "Internet Banking & Bill Payment Free"], "Internet banking and bill payment.")
       for n, (name, product) in enumerate(WORK.items())),
-    _new(16, "UBL", 77, 70, UPKEEP, SALARY, "UBL Ameen @ Work UBL Ameen Employee Banking Account", APP, "monthly", ["UBL Ameen Employee Banking Account", "Net Banking Free Free"],
+    _new(16, "UBL", 77, 70, UPKEEP, SALARY, "UBL Ameen @ Work UBL Ameen Employee Banking Account", APP, "monthly", ["UBL Ameen Employee Banking Account", "Net Banking Free"],
          "Net banking. For companies with at least 50 employees.", line="islamic"),
 ]
 
 
 # ---------- before and after ----------
 
-def _quoted(row, quotes):
-    """The words of the PDF for the row, with the words for the new condition behind them"""
-    more = " ".join((f"[PDF page {page}] " if page != row["pdf_page"] and n == 0 else "") + words for n, (page, words) in enumerate(quotes))
-    return f"{row['original_text']}: {more}"
+def file_rows():
+    """The rows of the three JSON files that a reload would write"""
+    return [r for name in ("partA", "partB", "g2") for r in json.loads((ROOT / f"data/extracted/structured_banks_{name}.json").read_text(encoding="utf-8"))["rows"]]
+
+
+def in_files(row, files):
+    """The words of the PDF in the JSON file for this row. Exactly one row must have the same account, service, condition and balance."""
+    fits = [r for r in files if CODES[row["doc_id"]] == r["bank_code"] and all(r[k] == row[k] for k in ("bank_product_name", "service_name", "card_name", "product_line", "condition_note", "pdf_page"))
+            and (r.get("waiver_balance") or 0) == (row["waiver_balance"] or 0) and r["status"] == row["status"]]
+    if len(fits) != 1:
+        sys.exit(f"{len(fits)} rows in the JSON files for {row['bank_product_name']}, {row['service_name']}: {row['condition_note']}")
+    return fits[0]["original_text"]
+
+
+def fill_new():
+    """The new rows get their words of the PDF. Apply and undo both need them."""
+    files = file_rows()
+    for _, row, _ in NEW:
+        row["original_text"] = in_files(row, files)
 
 
 def planned(stored):
     """[(title, [(id, before, after, quotes)])]. stored = {fee_id: row}"""
-    out = []
+    out, files = [], file_rows()
     for title, changes in CHANGES:
         rows = []
         for n, note, quotes, balance in changes:
             before = {k: stored[n][k] for k in FIELDS}
-            after = before | {"condition_note": f"{before['condition_note']} {note}", "original_text": before["original_text"] if quotes is SERVICE_CHARGE or n == 3897 else _quoted(before, quotes)}
+            after = before | {"condition_note": f"{before['condition_note']} {note}"}
             if balance:
                 after["waiver_balance"] = Decimal(balance)
+            after["original_text"] = in_files(after, files)
             rows.append((n, before, after, quotes))
         out.append((title, rows))
     return out
@@ -143,12 +162,15 @@ def check(plan):
         for n, before, after, quotes in rows:
             bank = CODES[before["doc_id"]]
             bad += [f"{n}: page {page} does not have {words!r}" for page, words in quotes if not on_page(bank, page, words)]
+            if n != 3897:  # one line of the PDF is the proof in group 2
+                bad += [f"{n}: {words!r} is not in the words kept with the row" for _, words in quotes if squash(words.removeprefix("Note: ")) not in squash(after["original_text"])]
             own = re.split(r": |\[PDF page \d+\]", before["original_text"])
             bad += [f"{n}: page {before['pdf_page']} does not have {part.strip()!r}" for part in own if part.strip() and not on_page(bank, before["pdf_page"], part.strip(" :"))]
             if after["condition_note"] == before["condition_note"]:
                 bad.append(f"{n}: nothing changes")
     for number, row, quotes in NEW:
         bank = CODES[row["doc_id"]]
+        bad += [f"new {number}: {words!r} is not in the words kept with the row" for words in quotes if squash(words.split("Segment - ")[-1]) not in squash(row["original_text"])]
         if not only_picture(bank, row["pdf_page"]):
             bad += [f"new {number}: page {row['pdf_page']} does not have {words!r}" for words in quotes if not on_page(bank, row["pdf_page"], words)]
         if is_there(row):
@@ -164,7 +186,7 @@ def _show(value):
 
 def review(plan):
     changed, total = sum(len(rows) for _, rows in plan), ROWS_BEFORE + len(NEW)
-    out = ["# Fixes for fee_item: before and after", "", "Nothing of this is in the database. It is written only after your approval.", "",
+    out = ["# Fixes for fee_item: before and after", "", "The user has approved these rows. Written with --apply, taken back with --undo.", "",
            f"- {changed} rows change. They keep their number, their fee and their page. {len(NEW)} rows are new. No row is deleted.",
            f"- fee_item: {ROWS_BEFORE:,} rows before, {total:,} after.", ""]
     for title, rows in plan:
@@ -176,7 +198,7 @@ def review(plan):
             for field in ("condition_note", "waiver_balance"):
                 if before[field] != after[field]:
                     out += [f"- {field} before: {_show(before[field])}", f"- {field} after: {_show(after[field])}"]
-            out.append("")
+            out += [f"- original_text after: {after['original_text']}", ""]
     out += [f"## New rows ({len(NEW)} rows for the 16 services)", "", "Before: there is no row. Every new row has status free, no amount, currency PKR.", ""]
     for number, row, quotes in NEW:
         read = " (read from the picture of the page, it has no text)" if only_picture(CODES[row["doc_id"]], row["pdf_page"]) else ""
@@ -237,6 +259,7 @@ def try_it(plan):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    fill_new()
     if "--undo" in sys.argv:
         with connect() as conn:  # all or nothing
             return undo(conn)
