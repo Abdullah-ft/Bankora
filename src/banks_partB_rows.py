@@ -429,9 +429,9 @@ def ubl():
     account(FREELANCER, "UBL Freelancer Account", "p13:UBL Freelancer Account", bal=50_000,
             rule="^Note: Waivers can be availed by UBL Freelancer Account holders who maintain a YTD (year-to-date) average balance of PKR 50,000/-",
             look="the note about the balance has a star and this line has none; the balance is set to be safe")
-    add(13, ATM_OTHER, "free", "ATM - Off Us Transactions | #1 Free", "Free only with a year-to-date average balance of Rs. 50,000 or above, else Rs. 35 (PDF page 40).")
+    add(13, ATM_OTHER, "free", "ATM - Off Us Transactions | #1 Free", f"Free only with a year-to-date average balance of Rs. 50,000 or above, else Rs. 35 (PDF page 40). {NOT_CLEAR}")
     add(13, IBFT_APP, "free", "Inter Bank Funds Transfer (App/ Net banking) | #1 Free",
-        "Free only with a year-to-date average balance of Rs. 50,000 or above, else the normal fee: 0.1% or Rs. 200, whichever is lower, above Rs. 25,000 per month (PDF page 10).")
+        f"Free only with a year-to-date average balance of Rs. 50,000 or above, else the normal fee: 0.1% or Rs. 200, whichever is lower, above Rs. 25,000 per month (PDF page 10). {NOT_CLEAR}")
     grid(13, SOHNI, "UBL Sohni Dharti Remittance Current Account", "UBL Sohni Dharti Remittance Current Account", [
         (ONLINE, "Inter Branch Online Transaction - Country wide | Free"), ((PO, PO_CANCEL, PO_COPY), "Cashier's Cheque (Issuance/Cancellation/Duplicate) | Free")], **star)
     normal = "else the normal fee, which is also free (PDF page 9). The branch manager decides case by case."

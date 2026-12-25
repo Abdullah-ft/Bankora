@@ -160,7 +160,7 @@ def fee_lookup(bank, service, name=None):
         if cards and all(paypak_only(c["card_name"]) for c in cards) and any(r["category"] == "pay_abroad" for r in rows):
             message = PAYPAK_NOTE
         if not rows:
-            status, message = "no_own_fee", f"The PDF has no separate fee for {name!r} here. other_rows are the general fees."
+            status = "no_own_fee"
     if len(kind_given) == 1:  # the customer said which kind: the other kind is not a main row
         opposite = [r for r in rows if _kind(r) not in (None, *kind_given)]
         rows, other = [r for r in rows if r not in opposite], other + opposite
