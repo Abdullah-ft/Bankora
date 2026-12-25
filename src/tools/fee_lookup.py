@@ -2,7 +2,7 @@
 import re
 
 from db import ask
-from tools.common import ALL_CARDS, CARD_TYPES, FEES, fee_of_card, find_bank, hay, matching, name_words, paypak_only, PAYPAK_NOTE, show, terms, unknown_bank, words
+from tools.common import ALL_CARDS, CARD_TYPES, FEES, fee_of_card, find_bank, has_fees, hay, matching, name_words, no_fees_of, paypak_only, PAYPAK_NOTE, show, terms, unknown_bank, words
 
 SERVICE_FILLERS = {"fee", "charge", "cost", "price", "the", "my", "a", "an", "of", "for", "on", "in"}
 KINDS = {"current", "saving", "pls", "regular", "normal"}  # not the name of one product
@@ -96,7 +96,8 @@ def fee_lookup(bank, service, name=None):
     service  words of the service ("cheque book") or a fee group ("pay_abroad")
     name     card or account, if the customer gave one: "Visa Silver", "Teenager", "debit card"
 
-    status   ok, no_own_fee (nothing for this card or account), ask (an input is missing), unknown_bank, unknown_service, unknown_name
+    status   ok, no_own_fee (nothing for this card or account), ask (an input is missing), unknown_bank, unknown_service, unknown_name,
+             no_data (the Islamic fees of HBL, MCB and Allied)
     rows     the fees that fit. Without a name: only the general fees
     other_rows   with an account or account_type: only for that special account, never to be given to a normal customer.
                  The others are general fees of the bank, or for the kind of account (current, saving) that was not asked for
@@ -109,6 +110,8 @@ def fee_lookup(bank, service, name=None):
     code, line = find_bank(bank)
     if not code:
         return unknown_bank(bank)
+    if not has_fees(code, line):
+        return no_fees_of(code, line)
     services, every = _find_services(service, code)
     if not services:
         return {"status": "unknown_service", "message": f"No service of {code} fits {service!r}. This does not mean it is free.",

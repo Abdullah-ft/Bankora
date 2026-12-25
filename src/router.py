@@ -27,7 +27,7 @@ from answers import BANK_NAMES, say
 from db import ask as query
 from db import remember, run
 from tools import tax
-from tools.common import ALL_CARDS, CARD_TYPES, FILLERS, PAYPAK_NOTE, find_bank, words
+from tools.common import ALL_CARDS, CARD_TYPES, FILLERS, PAYPAK_NOTE, find_bank, has_fees, words
 from tools.cost_calculator import PURCHASE, cost_calculator
 from tools.fee_lookup import KINDS, fee_lookup
 from tools.regs_search import regs_search
@@ -66,6 +66,10 @@ ALL_BANKS = ["HBL", "UBL", "MCB", "Allied Bank", "Meezan Bank"]
 SAYS_ALL_BANKS = r"(?i)\b(?:all|each|every|which|compare|five|5|har|sab|sabhi|saa?r[aei]|tamam|kis|kin|kaun ?s[aei]|kon ?s[aei]|cheapest|lowest|sast[aei])" \
                  r"(?: of| the| these| five| 5| pakistani| se)* banks?\b|\bbanks? (?:mein|me) se\b"
 SAYS_COMPARE = r"(?i)\bcompar|\bvs\b|versus|\bthan\b|cheap|sast[aei]|lowest|least|muqabl"
+# The data has Islamic fees only of UBL Ameen and Meezan. HBL, MCB and Allied: say that they are missing, never give the conventional fee instead
+SAYS_ISLAMIC, SAYS_CONVENTIONAL = r"(?i)\bislamic?\b|\bshari['\u2019]?ah?\b|\briba\b", r"(?i)\bconventional\b"
+# "Does HBL have Islamic accounts?" has no other words than these and SMALL_WORDS
+HAS_WORDS = set(words("does islamic islami banking has have offer offers any there provide give deta dete deti available kind type current saving branch window also bhi koi which can i open"))
 ISSUE, ANNUAL = "card issuance fee", "card annual fee"
 SAYS_ISSUE = r"(?i)\bissu|joining|\bnew\b|\bnay[aie]\b|banwa|\bapply|lagwa"
 # "What debit cards does Meezan offer?", "HBL ke kitne debit card hain?"
@@ -140,6 +144,9 @@ class State(TypedDict, total=False):
     services: list
     sbp: bool          # the customer asks about SBP
     compare: list      # the banks to put side by side, in the customer's words. Empty: one bank, known["bank"]
+    compared: list     # the same banks as they were named, before those without Islamic fees are taken out
+    no_islamic: list   # the banks whose Islamic fees are asked for, but are not in the data
+    nothing: bool      # that is so for every bank of the question: there is no fee to give
     listing: bool      # the customer asks which cards a bank has
     open: dict         # {what: options}: details that change the answer. All cases were shown, and the next message can choose one
     happened: list     # what happened to the customer ("key lost"): brings the other fees on the subject, and a note if the list does not link them
@@ -370,6 +377,48 @@ def _which_banks(message, banks, known, before):
     return [] if banks else before or ([] if known.get("bank") else ALL_BANKS)
 
 
+def _line_said(question):
+    """The kind of banking that was named last: {"islamic"}, {"conventional"}, both, or nothing"""
+    for message in reversed(question.split("\n")):
+        said = {kind for kind, words_ in (("islamic", SAYS_ISLAMIC), ("conventional", SAYS_CONVENTIONAL)) if re.search(words_, message)}
+        if said:
+            return said
+    return set()
+
+
+def _without_islamic(new, message, banks, before):
+    """Takes out the banks whose Islamic fees are asked for but are not in the data. banks = those that this message names, before = those that were
+    taken out of the question that goes on"""
+    said, known, rules_only = _line_said(new["question"]), new["known"], new["route"] in ("rules", "out_of_scope") or new["not_covered"]
+    if rules_only and not banks and not before and not re.search(SAYS_ALL_BANKS, message):
+        return {}  # "Can an Islamic bank take a fee?" is not about the banks in the data
+    gone, left = [], []
+    for bank in new["compare"] or (banks[:1] if new["route"] == "out_of_scope" else [known.get("bank")]):
+        code, line = find_bank(bank)
+        lines = {line} if line and len(said) != 1 else said  # "HBL conventional or UBL Islamic": each bank has its own word
+        if code and "islamic" in lines and not has_fees(code, "islamic"):
+            gone.append(BANK_NAMES[code])
+            if lines == {"islamic"}:
+                if not new["compare"]:
+                    known["bank"] = f"{BANK_NAMES[code]} Islamic"  # kept for the next question, like "UBL Ameen"
+                continue
+        if new["compare"] and code == "UBL" and not line and lines == {"islamic"}:
+            bank = compare.bank_name(code, "islamic")
+        elif not new["compare"] and code and line == "islamic" and not has_fees(code, line):  # "and the conventional account?"
+            known["bank"] = bank = BANK_NAMES[code]
+        left.append(bank)
+    return {"compare": left if new["compare"] else [], "no_islamic": list(dict.fromkeys(gone)), "nothing": bool(gone) and not left}
+
+
+def _asks_if_there(state):
+    """ "Does HBL have Islamic accounts?": nothing in the data says yes or no, so the reply is only that the Islamic fees are missing"""
+    return state["nothing"] and not set(words(state["message"])) - SMALL_WORDS - HAS_WORDS
+
+
+def _no_islamic_text(state):
+    return [say(state["language"], "no islamic", bank=bank) for bank in state.get("no_islamic") or []]
+
+
 def _asks_which_cards(message):
     return bool(re.search(ASKS_WHICH_CARDS, message) and re.search(SAYS_HAS, message) and not re.search(OTHER_THAN_LIST, message)
                 and (not re.search(SAYS_FEE, message) or re.search(SAYS_OFFER, message)))
@@ -498,7 +547,7 @@ def understand(state):
 
     new = {"known": known, "language": turn["language"], "pending": None, "views": [], "texts": [], "cases": [], "log": log, "reply": "", "sections": [],
            "rewrite": turn["rewrite"] or message, "formal": turn.get("formal") or (state.get("formal") if goes_on else None) or "", "foreign": foreign,
-           "compare": _which_banks(message, banks, known, goes_on and state.get("compare")), "missing": [], "tables": [], "valid": {}, "open": {},
+           "compare": _which_banks(message, banks, known, goes_on and state.get("compared")), "no_islamic": [], "nothing": False, "missing": [], "tables": [], "valid": {}, "open": {},
            "question": f"{before}\n{message}" if goes_on else message,
            "shown": f"{state['shown']}\n{message}" if goes_on and (pending or chosen) else message}
     if goes_on and (pending or chosen):  # an answer to our question does not change what was asked
@@ -516,6 +565,8 @@ def understand(state):
         new |= {"route": turn["route"], "not_covered": turn["not_covered"], "sbp": sbp, "asked": [], "dont_know": state.get("dont_know") or [] if goes_on else [],
                 "services": turn["services"] or (state.get("services") or [] if goes_on else [])}
     new["listing"] = lists_cards or goes_on and bool(state.get("listing")) and set(new["services"]) == {ISSUE, ANNUAL}
+    new["compared"] = new["compare"]
+    new |= _without_islamic(new, message, banks, goes_on and state.get("no_islamic"))
     if new["compare"] and new["route"] == "fee" and PURCHASE in new["services"] and known.get("amount"):  # "paid 30,000 by card, which bank is cheapest?"
         new["route"] = "cost"
     new["happened"] = turn["happened"] or (state.get("happened") or [] if goes_on else [])
@@ -710,6 +761,8 @@ def fee(state):
     language, known = state["language"], state["known"]
     if state["not_covered"]:
         return {"texts": [say(language, state["not_covered"])]}
+    if state["nothing"]:
+        return {}
     if not state["compare"] and (stop := _unknown_bank(state)):
         return stop
     if state.get("listing"):
@@ -838,6 +891,8 @@ def _rates(state, question):
 
 def cost(state):
     language, known = state["language"], state["known"]
+    if state["nothing"]:
+        return {}
     if not state["compare"] and (stop := _unknown_bank(state)):
         return stop
     unknown = [what for what, key in (("region", "region"), ("filer or non-filer", "filer")) if not known.get(key)]
@@ -902,6 +957,10 @@ def rules(state):
     """The rules of SBP, and first those in the PDF of the bank if the customer named one"""
     bank = None if state.get("compare") else state["known"].get("bank")
     views, texts = list(state.get("views") or []), list(state.get("texts") or [])
+    if state.get("nothing"):
+        bank = None
+    elif bank and not has_fees(*find_bank(bank)):  # the PDF is the conventional one
+        bank = None
     if bank and not find_bank(bank)[0]:
         if not texts:
             texts.append(say(state["language"], "unknown bank", name=bank))
@@ -967,7 +1026,7 @@ def _reply(sections):
 def _facts(state):
     """(the sections that the program writes, the section with the sources)"""
     language, views, tables = state["language"], state.get("views") or [], state.get("tables") or []
-    sections = [{"kind": "note", "text": "\n".join(filter(None, state.get("texts") or [])), "cases": state.get("cases") or []}, *tables]
+    sections = [{"kind": "note", "text": "\n".join(filter(None, [*_no_islamic_text(state), *(state.get("texts") or [])])), "cases": state.get("cases") or []}, *tables]
     fees = [view for view in views if view["tool"] == "fee_lookup"]
     if fees:
         sections.append({"kind": "fees", "text": answers.fees_text(fees, language), "tables": answers.fee_tables(fees, language)})
@@ -1012,13 +1071,14 @@ def ask(state):
 
 
 def refuse(state):
-    return _reply([{"kind": "note", "text": say(state["language"], state["not_covered"] or "out of scope")}])
+    why = [] if _asks_if_there(state) else [say(state["language"], state["not_covered"] or "out of scope")]
+    return _reply([{"kind": "note", "text": "\n".join([*_no_islamic_text(state), *why])}])
 
 
 # ---------- the graph ----------
 
 def _first(state):
-    if state["not_covered"] and state["route"] != "both" or state["route"] == "out_of_scope":
+    if state["not_covered"] and state["route"] != "both" or state["route"] == "out_of_scope" or _asks_if_there(state):
         return "refuse"
     if state["route"] == "both":
         return "cost" if PURCHASE in state["services"] and (state["known"].get("amount") or state["foreign"]) else "fee"

@@ -5,7 +5,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from db import ask, run
 from tools import tax
-from tools.common import (ALL_CARDS, CARD_TYPES, FEES, MCB_FREE, MEANING, fee_of_card, find_bank, hay, matching, name_words, paypak_only,
+from tools.common import (ALL_CARDS, CARD_TYPES, FEES, MCB_FREE, MEANING, fee_of_card, find_bank, has_fees, hay, matching, name_words, no_fees_of, paypak_only,
                           PAYPAK_NOTE, plain, show, terms, unknown_bank, words)
 
 PURCHASE = "foreign purchase (POS / online)"
@@ -122,6 +122,7 @@ def cost_calculator(bank=None, card=None, amount_pkr=None, region=None, filer=No
 
     status  ok; ask (see "ask": what is missing or unclear, with options); no_total (a part is not known, so there is no total);
             may_not_work (a PayPak-only card: no total, paypak_fee has the row if the PDF gives one); unknown_bank;
+            no_data (the Islamic fees of HBL, MCB and Allied);
             out_of_date (no fee or tax for this day)
     day     date of the purchase, today if empty. Before the first day of the bank's list, that first day is used.
     """
@@ -129,6 +130,8 @@ def cost_calculator(bank=None, card=None, amount_pkr=None, region=None, filer=No
         code, line = find_bank(bank)
         if not code:
             return unknown_bank(bank)
+        if not has_fees(code, line):
+            return no_fees_of(code, line)
     else:
         code = line = None
     questions = [] if code else [{"what": "bank", "options": [b["code"] for b in ask("select code from public.bank order by code")]}]

@@ -13,10 +13,11 @@ MONTHLY, YTD, YEARLY = "monthly average", "year-to-date average", "yearly averag
 ACCOUNTS = []  # {key, bank, line, type, name, fee_names, rows}
 
 
-def account(key, bank, line, kind, name, *rows, fee_names=(), split=False):
+def account(key, bank, line, kind, name, *rows, fee_names=(), split=False, type_note=None):
     """fee_names = the names of this account in fee_item, for the comparison with the fees that are already stored.
-    split = the review shows the services that are always free apart from those that need a balance"""
-    ACCOUNTS.append({"key": key, "bank": bank, "line": line, "type": kind, "name": name, "fee_names": list(fee_names), "rows": list(rows), "split": split})
+    split = the review shows the services that are always free apart from those that need a balance
+    type_note = where the type comes from, if the PDF does not say it"""
+    ACCOUNTS.append({"key": key, "bank": bank, "line": line, "type": kind, "name": name, "fee_names": list(fee_names), "rows": list(rows), "split": split, "type_note": type_note})
 
 
 def _row(kind, text, page, *quote, **more):
@@ -358,7 +359,7 @@ PLUS_CARDS = (("PayPak", "Meezan PayPak Debit Card"), ("Visa Silver Card", "Meez
               ("Mastercard Classic Card", "Meezan Master Classic Debit Card"), ("Visa Gold Card", "Meezan VISA– Gold Debit Card"))
 PLUS_200 = {"balance": 200000, "basis": MONTHLY}
 PLUS_WAIVERS = ("Following waivers can be availed by Meezan Plus account holders who maintain monthly", "average balance of Rs.200,000 or above**:")
-account("meezan_plus", "MEEZAN", "islamic", "not stated", "Meezan Plus Account",
+account("meezan_plus", "MEEZAN", "islamic", "current remunerative", "Meezan Plus Account",
         NO_WHO, NO_HOLD, NO_CHARGE,
         free(SMS_DIGITAL, "SMS alerts for digital transactions", 19, "(i) Meezan Plus Account – SMS Alert (ADC – Digital Alerts Only) Free"),
         *[free(ISSUE, "ISSUANCE only of one primary debit card: PayPak, Visa Silver, Mastercard Classic or Visa Gold", 19, "Debit Card Issuance of following Cards will be offered without", quote.replace("VISA–", "Visa"),
@@ -380,7 +381,8 @@ account("meezan_plus", "MEEZAN", "islamic", "not stated", "Meezan Plus Account",
         waiver("Page 12 has this account only in the line \"Saving A/C / Remunerative Current A/C\"; for \"Current A/C\" it says \"Not Applicable\". The PDF does not say more about the type.", 12,
                "Premium Plus", "Applicable", seen_in_picture=True),
         waiver("All other services have the normal fees.", 19, "Rest of the service charges will be applicable as per the Schedule of Charges."),
-        fee_names=["Meezan Plus Account"], split=True)
+        fee_names=["Meezan Plus Account"], split=True,
+        type_note="The type is from the Meezan website, checked on 2026-12-25, not from the PDF: the page of the account calls it a \"current remunerative account\". The list of accounts of the same site puts it under \"Special Savings Accounts\".")
 account("meezan_saving", "MEEZAN", "islamic", "saving", "Meezan savings account (the PDF gives no product name)",
         NO_WHO, NO_HOLD, NO_CHARGE,
         free("cheque book safekeeping and destruction", "Safekeeping and destruction of a cheque book that is not collected", 12, "(xiii) Cheque Book Safekeeping &", "Saving A/C /", seen_in_picture=True),

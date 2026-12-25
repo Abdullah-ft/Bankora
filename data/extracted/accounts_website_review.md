@@ -4,12 +4,22 @@
 They are kept apart from the PDF facts (`accounts_review.md`, `accounts_groups_review.md`). Nothing is loaded into the database, and there are no fee amounts here.
 
 - "not found" = the pages of the site do not say it. It does not mean free or zero.
-- "not checked: the website refuses access" = nobody has looked yet. It is not "not found".
-- The exact words are in `structured_accounts_g4_web.csv`, column `quote`. The text of each quoted page is in `data/raw_web`; it is the whole page, so it also contains fees, but none is used here.
+- "website, read by me" = the user read the page on 2026-12-25 and gave the text.
+- "web search, page not opened" = found by a web search on 2026-12-25. Nobody has opened the page, so there are no words of it.
+- No mark = a page that the program read and saved.
+- "not found: the website refuses access, the page was not opened" = the page may say it, nobody has looked.
+- The exact words are in `structured_accounts_g4_web.csv`, column `quote`. The text of each quoted page is in `data/raw_web`, only on the PC of the user and not in git; it is the whole page, so it also contains fees, but none is used here.
+
+## Rules for these facts
+
+- No fee rows from websites. "Zero service charges" is only a claim of the bank. It does not mean that cards or cheque books are free.
+- Where the website and the PDF differ, chat answers use the PDF.
+- The "not found" rows of the PDF files stay as they are.
+- HBL and Allied also have Islamic accounts, but their Islamic fee schedules are not in the data. Chat answers say "Islamic fees for this bank are not in my data", never that the bank has no Islamic account.
 
 ## Pages for you to open
 
-These sites refuse access by a program. I did not get around it. I have not opened the addresses below, so some of them may be old.
+These sites refuse access by a program. Claude Code did not get around it. Nobody has opened the addresses below, so some of them may be old.
 
 **HBL** (a bot check answers with error 403):
 
@@ -18,6 +28,7 @@ These sites refuse access by a program. I did not get around it. I have not open
 - <https://www.hbl.com/personal/accounts/hbl-nisa/hbl-nisa-plus-current-account>
 - <https://www.hbl.com/personal/accounts/current/hbl-freelancer-digital-account>
 - <https://www.hbl.com/personal/accounts/hbl-digital-accounts/hbl-freelancer-account>
+- <https://www.hbl.com/islamic/islamic-accounts/islamic-current/hbl-islamic-asaanaccount>
 
 **MCB** (a bot check answers with error 403):
 
@@ -30,7 +41,9 @@ These sites refuse access by a program. I did not get around it. I have not open
 
 **Allied Bank** (a bot check answers with error 403):
 
-- <https://www.abl.com/personal/accounts/>
+- <https://www.abl.com/personal/accounts/current/allied-asaan-account/>
+- <https://www.abl.com/minimum-balance-pakistani-banks/>
+- <https://www.abl.com/islamic/islamic-vs-conventional-banking/>
 - <https://www.abl.com/personal-banking/everyday-accounts/khanum-asaan-account/>
 - <https://www.abl.com/personal/accounts/allied-khanum-services/>
 - <https://www.abl.com/wp-content/uploads/2025/08/Deposit-Products-Mapping-%E2%80%93-Conventional-vs.-Islamic.pdf>
@@ -44,16 +57,17 @@ These sites refuse access by a program. I did not get around it. I have not open
 
 ## Your three questions
 
-**Does Allied have an Asaan account?** not checked: the Allied website refuses access. The PDF names Asaan only as a variant of the Youth, Senior Citizen and Khanum accounts. Please open the first Allied page of the list above.
+**Does Allied have an Asaan account?** Yes, by the website, read by me. By a web search it has a current and a saving variant (page not opened). The PDF names Asaan only as a variant of the Youth, Senior Citizen and Khanum accounts. Words: "Designed specifically for individuals who may not have formal income documentation, this account makes banking simple, accessible, and inclusive." ([page](https://www.abl.com/personal/accounts/), website, read by me).
 
 **Does Meezan have a salary account?** Yes, by the website: "Meezan Payroll Partner". It works through the employer; the page does not say that a person can open it alone. The PDF names only "Meezan Payroll Partner (MPP)". Words: "A salary account with no minimum balance requirement" ([page](https://www.meezanbank.com/payroll-partner/)).
 
-**Which type is Meezan Plus, current or saving?** The website does not give one answer. The page of the account calls it a "current remunerative account", which is a current account that pays profit (Mudarabah). The list of accounts puts it under "Special Savings Accounts". So the type stays "not stated" until you decide. Words: "This comprehensive, current remunerative account is based on the Islamic principle of Mudarabah" ([page](https://www.meezanbank.com/plus-account/)); "Special Savings Accounts" ([page](https://www.meezanbank.com/bank-accounts/)); "Meezan Plus Account Learn More" ([page](https://www.meezanbank.com/bank-accounts/)).
+**Which type is Meezan Plus, current or saving?** Current remunerative, decided by the user from the website. The page of the account calls it a "current remunerative account", which is a current account that pays profit (Mudarabah). The list of accounts puts it under "Special Savings Accounts". The PDF does not say the type. Words: "This comprehensive, current remunerative account is based on the Islamic principle of Mudarabah" ([page](https://www.meezanbank.com/plus-account/)); "Special Savings Accounts" ([page](https://www.meezanbank.com/bank-accounts/)); "Meezan Plus Account Learn More" ([page](https://www.meezanbank.com/bank-accounts/)).
 
 ## Conflicts (listed, not resolved)
 
 ### PDF and website
 
+- **Allied Bank (conventional):** The website has an Allied Asaan Account. The PDF names Asaan only as a variant of the Youth, Senior Citizen and Khanum accounts. Words: "Designed specifically for individuals who may not have formal income documentation" ([page](https://www.abl.com/personal/accounts/), website, read by me); [page](https://www.abl.com/personal/accounts/current/allied-asaan-account/), web search, page not opened; "Allied Youth/Youth Asaan" (PDF page 23).
 - **Meezan Bank (islamic):** Accounts for women, children, teenagers and freelancers have their own pages on the website. The PDF names only the cards "Women First Card" and "Kids & Teens Card" and nothing for freelancers. Words: "Meezan Women First Account" ([page](https://www.meezanbank.com/women-account/)); "Meezan Kids Club Account" ([page](https://www.meezanbank.com/kids-club-account/)); "Meezan Teens Club Account" ([page](https://www.meezanbank.com/teens-club-account/)); "Meezan Freelancer Account" ([page](https://www.meezanbank.com/freelancer-accounts/)); "Women First Card" (PDF page 14); "Kids & Teens Card" (PDF page 14).
 - **UBL Ameen (islamic):** Balance for the free services with a star of the Ameen Mukammal, Urooj and Freelancer accounts: the PDF says Rs. 50,000, the website Rs. 25,000 (year-to-date average). This is not a balance to open the account. It is listed because the numbers differ. Words: "Additional Benefits on maintaining Rs: 25,000/- or above YTD average balance" ([page](https://www.ubldigital.com/Banking/UBL-Ameen/Retail-Banking-Products/Ameen-Mukammal-Current-Account)); "25,000/- or above YTD average balance in Current/Saving account of UBL Ameen Urooj Account Segment" ([page](https://www.ubldigital.com/Banking/UBL-Ameen/Retail-Banking-Products/UBL-Ameen-Urooj-Account)); "maintaining Rs. 25,000/- or above YTD average balance" ([page](https://www.ubldigital.com/Banking/UBL-Ameen/Retail-Banking-Products/UBL-Ameen-Freelancer-Account)); "Note: Following free services shall be provided on maintaining Rs. 50,000/- or above YTD" (PDF page 74); "Note: Following free services shall be provided on maintaining Rs. 50,000/- or above YTD (year-to-date)" (PDF page 75); "Note: Following free services shall be provided on maintaining Rs. 50,000/- or above YTD (year-to-date) average balance" (PDF page 76).
 - **UBL (conventional):** Balance for the extra benefits of Urooj (cashback, school fee insurance): the PDF says Rs. 500,000. The Urooj page of the website says Rs. 500,000 too, but its questions page says Rs. 100,000. Also not a balance to open the account. Words: "average balance of Rs.500,000 and above" ([page](https://www.ubldigital.com/Deposits/UBL-Urooj-Account)); "other benefits on maintaining an average balance of Rs.100k & above during the last month" ([page](https://www.ubldigital.com/Deposits/UBL-Urooj-Account/FAQs)); "Balance below Rs. 500k of Rs. 500k and Above" (PDF page 12).
@@ -61,7 +75,8 @@ These sites refuse access by a program. I did not get around it. I have not open
 
 ### Website against itself
 
-- **Meezan Bank (islamic):** Type of Meezan Plus: "current remunerative account" on its own page, under "Special Savings Accounts" in the list. PDF page 12 has it in one line for "Saving A/C / Remunerative Current A/C", which fits both. Words: "current remunerative account" ([page](https://www.meezanbank.com/plus-account/)); "Special Savings Accounts" ([page](https://www.meezanbank.com/bank-accounts/)); "remunerative" (PDF page 12).
+- **Allied Bank (conventional):** Conventional current account: one page gives an opening deposit of PKR 1,000, another says that it needs a minimum balance of Rs. 25,000. Both are from a web search, the pages were not opened. Words: [page](https://www.abl.com/minimum-balance-pakistani-banks/), web search, page not opened; [page](https://www.abl.com/islamic/islamic-vs-conventional-banking/), web search, page not opened.
+- **Meezan Bank (islamic):** Type of Meezan Plus: "current remunerative account" on its own page (this is the type that the user chose), under "Special Savings Accounts" in the list. PDF page 12 has it in one line for "Saving A/C / Remunerative Current A/C", which fits both. Words: "current remunerative account" ([page](https://www.meezanbank.com/plus-account/)); "Special Savings Accounts" ([page](https://www.meezanbank.com/bank-accounts/)); "remunerative" (PDF page 12).
 - **UBL (conventional):** Highest balance of the UBL Asaan Digital Account (also the Islamic one): PKR 3 million at the top of the page, PKR 1,000,000 in its questions, and PKR 1 million on the page "Open a Bank Account Online". The State Bank allows up to PKR 3,000,000. Words: "Maximum balance limit of PKR 3 Million" ([page](https://www.ubldigital.com/UBL-Asaan-Digital-Account)); "A maximum credit balance limit of PKR 1,000,000 is allowed for Asaan Digital Account." ([page](https://www.ubldigital.com/UBL-Asaan-Digital-Account)); "Maximum Balance limit of PKR 1 Million" ([page](https://www.ubldigital.com/Open-a-Bank-Account-Online)); "Max Credit Balance: PKR 3,000,000 Debit:" (State Bank framework page 18).
 - **UBL Ameen (islamic):** UBL Ameen Urooj: only for "resident" women in one place, for women who live abroad too in another. Words: "Exclusively for Resident Women Individuals only." ([page](https://www.ubldigital.com/Banking/UBL-Ameen/Retail-Banking-Products/UBL-Ameen-Urooj-Account)); "Pakistani females (either Resident or NRP) are eligible to open this account" ([page](https://www.ubldigital.com/Banking/UBL-Ameen/Retail-Banking-Products/UBL-Ameen-Urooj-Account)).
 - **UBL (conventional):** UBL Freelancer: 18 years or more on the page "Open a Bank Account Online", but the Freelancer page says that a minor can open an account with a guardian (it stands in the part about the foreign currency account). Words: "Freelancers; 18+ years; Pakistani Resident Individuals" ([page](https://www.ubldigital.com/Open-a-Bank-Account-Online)); "Minor can open an account along with the guardian" ([page](https://www.ubldigital.com/UBL-Freelancer-Account)).
@@ -88,7 +103,9 @@ These sites refuse access by a program. I did not get around it. I have not open
 
 ## HBL (conventional)
 
-Not checked: the website refuses access. This is the state of all 16 entries of the PDF files:
+### All entries of the PDF files (16)
+
+Who it is for, and the deposit or balance to open it: not found: the website refuses access, the page was not opened.
 
 - HBL Conventional Current Account
 - HBL Regular PLS Saving Account
@@ -106,6 +123,15 @@ Not checked: the website refuses access. This is the state of all 16 entries of 
 - HBL: pension accounts of the Government (no product name)
 - HBL Konnect Pension account
 - HBL Freelancer Digital Account
+
+## HBL (islamic)
+
+No PDF of this data has the Islamic fees of the bank. Chat answers say "Islamic fees for this bank are not in my data".
+
+### HBL Islamic Asaan Current Account
+
+- **Who it is for:** Resident Pakistanis only. ([page](https://www.hbl.com/islamic/islamic-accounts/islamic-current/hbl-islamic-asaanaccount), web search, page not opened)
+- **Deposit or balance to open it:** Opens with Rs. 100. ([page](https://www.hbl.com/islamic/islamic-accounts/islamic-current/hbl-islamic-asaanaccount), web search, page not opened)
 
 ## UBL (conventional)
 
@@ -290,11 +316,17 @@ On the website: **UBL Ameen Zindagi Account (the PDF does not say for whom it is
 
 ## MCB (conventional)
 
-Not checked: the website refuses access. This is the state of all 22 entries of the PDF files:
+### MCB Asaan Account
+
+- **Deposit or balance to open it:** Opening deposit PKR 100. No minimum balance. ([page](https://www.mcb.com.pk/personal/deposit-accounts/current-deposit/mcb-asaan-account), web search, page not opened)
+- **Who it is for:** not found: the website refuses access, the page was not opened
+
+### Other entries of the PDF files (21)
+
+Who it is for, and the deposit or balance to open it: not found: the website refuses access, the page was not opened.
 
 - MCB regular current account
 - MCB regular savings account
-- MCB Asaan Account
 - MCB Direct: MCB Asaan Digital Current Account and Savings Account (also the two Remittances accounts)
 - MCB Salary Club Current Account
 - MCB Salary Club Savings Account
@@ -317,12 +349,32 @@ Not checked: the website refuses access. This is the state of all 22 entries of 
 
 ## Allied Bank (conventional)
 
-Not checked: the website refuses access. This is the state of all 16 entries of the PDF files:
+### Allied Current Account (categories 1001, 1008)
 
-- Allied Current Account (categories 1001, 1008)
+- **Deposit or balance to open it:** Opening deposit PKR 1,000. Another page of the site gives a minimum balance of Rs. 25,000, see "Conflicts". ([page](https://www.abl.com/minimum-balance-pakistani-banks/), web search, page not opened)
+- **Deposit or balance to open it:** Minimum balance Rs. 25,000 for the conventional current account, see "Conflicts". ([page](https://www.abl.com/islamic/islamic-vs-conventional-banking/), web search, page not opened)
+- **Who it is for:** not found: the website refuses access, the page was not opened
+
+### Allied Asaan Account (the PDF has no such account)
+
+- **Who it is for:** Individuals who may have no formal papers about their income, people in Pakistan without a bank account or with little access to banks. ([page](https://www.abl.com/personal/accounts/), website, read by me)
+- **Who it is for:** Residents with a CNIC or SNIC. ([page](https://www.abl.com/personal/accounts/current/allied-asaan-account/), web search, page not opened)
+- **Deposit or balance to open it:** No minimum balance. ([page](https://www.abl.com/personal/accounts/), website, read by me)
+- **Deposit or balance to open it:** No minimum balance. ([page](https://www.abl.com/personal/accounts/current/allied-asaan-account/), web search, page not opened)
+- **Deposit or balance to open it:** Opening deposit PKR 100. ([page](https://www.abl.com/minimum-balance-pakistani-banks/), web search, page not opened)
+- **Variants:** Current and saving, conventional. ([page](https://www.abl.com/personal/accounts/current/allied-asaan-account/), web search, page not opened)
+- **Claim of the bank:** "zero service charges". This is only the claim of the bank. It does not mean that cards or cheque books are free. ([page](https://www.abl.com/personal/accounts/), website, read by me)
+
+### Allied Basic Banking Account
+
+- **Deposit or balance to open it:** Opening deposit PKR 1,000. ([page](https://www.abl.com/minimum-balance-pakistani-banks/), web search, page not opened)
+- **Who it is for:** not found: the website refuses access, the page was not opened
+
+### Other entries of the PDF files (13)
+
+Who it is for, and the deposit or balance to open it: not found: the website refuses access, the page was not opened.
+
 - Allied Regular Saving Account
-- Allied Asaan Account: not found
-- Allied Basic Banking Account
 - Allied Salary Management Account, current (categories 1015, 1024, 1027, 1028)
 - Allied Salary Management Account, saving (categories 6029, 6030)
 - Allied Khanum Current Account (Regular/Asaan)
@@ -434,4 +486,4 @@ On the website: **Meezan Digital Freelancer Account (current and savings)**
 
 ## Count
 
-89 entries of the PDF files, 208 rows: 78 found, 22 not found, 108 not checked.
+89 entries of the PDF files and 1 only from the website, 216 rows: 91 found (78 website, 3 website, read by me, 10 web search, page not opened), 125 not found.

@@ -458,6 +458,62 @@ def test_users():
     show(not wide, "no line of a table is wider than the terminal", str(wide[:1]))
 
 
+def test_islamic():
+    """The data has no Islamic fees of HBL, MCB and Allied. The reply says so. It never gives the conventional fee instead, and never says that the bank has no Islamic account."""
+    missing = "{}: Islamic fees for this bank are not in my data."
+    book, hbl = dict(services=["cheque book"]), missing.format("HBL")
+    never = ["PKR 40", "PDF page", "has no", "no Islamic account", "no data for", "Conventional"]
+
+    def check(state, text, needs, no=never):
+        wrong = [n for n in needs if n not in state["reply"] + _flat(state)] + [f"!{n}" for n in no if n in state["reply"] + _flat(state)]
+        show(not wrong, text, f"{wrong}\n{state['reply']}{_flat(state)}")
+    for n, (message, bank, name) in enumerate((("HBL Islamic account cheque book fee?", "HBL", "HBL"), ("HBL Islamic account cheque book fee?", "HBL Islamic", "HBL"), ("Allied Islamic cheque book fee?", "Allied", "Allied Bank"),
+                                               ("What is the cheque book fee at MCB Islamic Bank?", "MCB Islamic Bank", "MCB"))):
+        state, fake = play(f"i{n}", message, turn("fee", banks=[bank], **book))
+        check(state, f"{message} ({bank})", [missing.format(name)])
+        show(len(fake.seen) == 1 and not state.get("pending"), "    one LLM call and no question back")
+    state, _ = play("i0", "and for a pay order?", turn("fee", continues=True, services=["banker's cheque or pay order, issuance"]))
+    check(state, "    the next question is still about HBL Islamic", [hbl], [*never, "PKR"])
+    state, _ = play("i0", "debit card annual fee?", turn("fee", services=["card annual fee"], card="debit card"))
+    check(state, "    also a new question that names no bank", [hbl], [*never, "PKR"])
+    state, _ = play("i0", "conventional", turn("fee", continues=True))
+    check(state, "    \"conventional\" gives the fees that are there", ["PKR", "PDF page"], ["not in my data"])
+    state, _ = play("i1", "HBL cheque book fee?", turn("fee", banks=["HBL"], **book))
+    check(state, "    HBL named again without \"Islamic\": the normal fee", ["PKR 40"], ["not in my data"])
+    state, _ = play("i5", "HBL Islamic account ki cheque book fee kitni hai?", turn("fee", language="ur", banks=["HBL"], **book))
+    check(state, "Roman Urdu", ["HBL: is bank ki Islamic fees mere data mein nahi hain."])
+    state, _ = play("i6", "HBL Islamic account cheque book fee?", None)
+    check(state, "all models fail: the same", [hbl])
+    state, _ = play("i7", "30000 purchase on Amazon with my HBL Islamic debit card, total cost?", turn("cost", banks=["HBL"], card="debit card", amount=30000))
+    check(state, "cost abroad: no total from the conventional fee", [hbl], [*never, "PKR"])
+    state, _ = play("i8", "HBL conventional and Islamic cheque book fee?", turn("fee", banks=["HBL"], **book))
+    check(state, "both kinds asked: the conventional fee, and that the Islamic one is missing", [hbl, "PKR 40"], ["has no", "no Islamic account"])
+    state, _ = play("i9", "Which bank has the cheapest cheque book for an Islamic account?", turn("fee", **book))
+    check(state, "all banks: a table of UBL Ameen and Meezan, and the three others are missing", [hbl, missing.format("MCB"), missing.format("Allied Bank"), "\nUBL Ameen: ", "\nMeezan Bank: "], ["PKR 40", "\nHBL: free", "\nHBL: PKR", "\nMCB: PKR", "\nMCB: free", "\nAllied Bank: PKR", "\nAllied Bank: free", "\nUBL: "])
+    show([b for b in state["compare"]] == ["UBL Ameen", "Meezan Bank"], "    only those two are compared", str(state["compare"]))
+    state, _ = play("i9", "and pay order?", turn("fee", continues=True, services=["banker's cheque or pay order, issuance"]))
+    check(state, "    the next question about them says it again", [hbl, "\nMeezan Bank: "], ["\nHBL: "])
+    state, _ = play("i10", "Compare Meezan and HBL Islamic cheque book fee", turn("fee", banks=["Meezan", "HBL"], **book))
+    check(state, "HBL Islamic next to Meezan", [hbl, "Meezan Bank: "], ["\nHBL: ", "PKR 40,"])
+    state, _ = play("i11", "Compare HBL Islamic and MCB Islamic cheque book fee", turn("fee", banks=["HBL Islamic", "MCB Islamic"], **book))
+    check(state, "two banks without Islamic data", [hbl, missing.format("MCB")])
+    for n, values in enumerate((dict(route="rules"), dict(route="out_of_scope"), dict(route="fee", not_covered="account benefits"), dict(route="rules", not_covered="account benefits"))):
+        for i, message in enumerate(("Does HBL have an Islamic account?", "Kya HBL ka Islamic account hai?")):
+            state, fake = play(f"i12.{n}.{i}", message, turn(banks=["HBL"], language="ur" if i else "en", **values))
+            text = ("HBL: is bank ki Islamic fees mere data mein nahi hain." if i else hbl)
+            show(state["reply"].strip() == text, f"{message} ({', '.join(values.values())}): only this sentence", state["reply"])
+            show(len(fake.seen) == 1, "    no LLM writes about it")
+    state, fake = play("i13", "Which documents does HBL need for an Islamic account of a minor?", turn("rules", banks=["HBL"], rewrite="documents to open an account for a minor"), None)
+    seen = [t["id"] if "id" in t else str(t) for v in state["views"] for t in v["texts"]] if state["views"] else []
+    check(state, "documents: the rules of SBP, and nothing from the conventional PDF of HBL", [hbl], ["no Islamic account", "HBL Conventional"])
+    show(bool(seen) and all("HBL" not in str(v.get("bank") or v.get("source") or "") for v in state["views"]), "    only SBP texts", str([{k: v[k] for k in v if k != "texts"} for v in state["views"]]))
+    state, _ = play("i14", "Why does an Islamic bank take fees?", turn("rules", rewrite="Why does an Islamic bank take fees?"), None)
+    check(state, "a question about Islamic banks in general names no bank", [], ["not in my data"])
+    for n, (message, bank) in enumerate((("UBL Islamic cheque book fee?", "UBL"), ("Meezan Islamic account cheque book fee?", "Meezan"), ("UBL Ameen cheque book fee?", "UBL Ameen"))):
+        state, _ = play(f"i15.{n}", message, turn("fee", banks=[bank], **book))
+        check(state, f"{message}: the Islamic fee that is in the data", ["PDF page"], ["not in my data", "conventional"])
+
+
 def test_size():
     """Each call must stay well under the 8,000 tokens per minute of Groq. 3 characters are never less than one token here (measured: about 4)."""
     longest = "x" * 300
@@ -484,6 +540,8 @@ def offline(part=0):
         test_causes()
     if part in (0, 6):
         test_users()
+    if part in (0, 7):
+        test_islamic()
 
 
 def test_texts():

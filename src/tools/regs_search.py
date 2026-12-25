@@ -1,7 +1,7 @@
 """Tool 3: rules and conditions from the text of the SBP framework and the bank PDFs."""
 from db import ask
 from search import FIELDS, search
-from tools.common import find_bank, unknown_bank
+from tools.common import find_bank, has_fees, no_fees_of, unknown_bank
 
 
 def regs_search(original, rewrite=None, bank=None, k=5):
@@ -15,9 +15,11 @@ def regs_search(original, rewrite=None, bank=None, k=5):
         return {"status": "ask", "ask": [{"what": "question", "options": []}], "chunks": []}
     code = None
     if (bank or "").strip() and bank.strip().upper() != "SBP":
-        code, _ = find_bank(bank)
+        code, line = find_bank(bank)
         if not code:
             return unknown_bank(bank)
+        if not has_fees(code, line):  # the PDF is the conventional one
+            return {**no_fees_of(code, line), "chunks": []}
     hits = search(original, rewrite, code, k)
     ids = [h["id"] for h in hits]
     around = ask(f"""with all_chunks as (

@@ -2,22 +2,39 @@
 
 These facts are kept apart from the PDF facts: they show the terms of the day in CHECKED, the PDFs are for January to June 2027, and the PDF
 always wins. Only: who the account is for, the deposit or balance needed to open it, the limits of Asaan accounts, and three questions.
-No fee amounts. The text of each quoted page is in data/raw_web (first line = address, second line = date).
+No fee amounts. The text of each quoted page is in data/raw_web (first line = address, second line = date). That folder is only on the PC of the
+user, not in git, because it holds whole pages of the banks. The check needs it.
 
 A row of WEB belongs to an account of the PDF files by "key". "web_name" = the name on the website, if one PDF account has several pages or
-if only the website has the account. HBL, MCB and Allied refuse automated access: their accounts get the status "refused", not "not found".
+if only the website has the account. Each fact has a source: SAVED (page read by the program and saved), READ_BY_ME (page read by the user, who gave
+the text) or SEARCH (web search, page not opened, so there are no words of the page). HBL, MCB and Allied refuse automated access: what
+nobody has found for their accounts is "not found".
 """
 CHECKED = "2026-12-25"
+SAVED, READ_BY_ME, SEARCH = "website", "website, read by me", "web search, page not opened"
+ALLIED_LIST = "https://www.abl.com/personal/accounts/"
+READ = {  # address: (bank, the words that the user read there)
+    ALLIED_LIST: ("ABL", "Designed specifically for individuals who may not have formal income documentation, this account makes banking simple, accessible, and inclusive. With no minimum balance requirement "
+                  "and zero service charges, it's the ideal solution for unbanked or underbanked individuals in Pakistan."),
+}
+ABL_ASAAN_PAGE, ABL_MINIMUM, ABL_COMPARED = "https://www.abl.com/personal/accounts/current/allied-asaan-account/", "https://www.abl.com/minimum-balance-pakistani-banks/", "https://www.abl.com/islamic/islamic-vs-conventional-banking/"
+MCB_ASAAN_PAGE, HBL_ISLAMIC_PAGE = "https://www.mcb.com.pk/personal/deposit-accounts/current-deposit/mcb-asaan-account", "https://www.hbl.com/islamic/islamic-accounts/islamic-current/hbl-islamic-asaanaccount"
+RULES = [  # of the user
+    "No fee rows from websites. \"Zero service charges\" is only a claim of the bank. It does not mean that cards or cheque books are free.",
+    "Where the website and the PDF differ, chat answers use the PDF.",
+    "The \"not found\" rows of the PDF files stay as they are.",
+    "HBL and Allied also have Islamic accounts, but their Islamic fee schedules are not in the data. Chat answers say \"Islamic fees for this bank are not in my data\", never that the bank has no Islamic account.",
+]
 SITES = {"HBL": "https://www.hbl.com/", "UBL": "https://www.ubldigital.com/", "MCB": "https://www.mcb.com.pk/", "ABL": "https://www.abl.com/", "MEEZAN": "https://www.meezanbank.com/"}
 REFUSED = {  # bank: (what happened, pages for the user). The addresses are not checked, because the sites can not be opened by a program.
     "HBL": ("a bot check answers with error 403", ["https://www.hbl.com/personal/accounts", "https://www.hbl.com/personal/accounts/hbl-nisa/hbl-nisa-asaan-account",
                                                    "https://www.hbl.com/personal/accounts/hbl-nisa/hbl-nisa-plus-current-account", "https://www.hbl.com/personal/accounts/current/hbl-freelancer-digital-account",
-                                                   "https://www.hbl.com/personal/accounts/hbl-digital-accounts/hbl-freelancer-account"]),
+                                                   "https://www.hbl.com/personal/accounts/hbl-digital-accounts/hbl-freelancer-account", HBL_ISLAMIC_PAGE]),
     "MCB": ("a bot check answers with error 403", ["https://www.mcb.com.pk/personal/deposit-accounts", "https://www.mcb.com.pk/personal/deposit-accounts/current-deposit",
-                                                   "https://www.mcb.com.pk/personal/deposit-accounts/current-deposit/mcb-asaan-account", "https://www.mcb.com.pk/personal/deposit-accounts/savings-deposit/fun-club-banking-for-kids",
+                                                   MCB_ASAAN_PAGE, "https://www.mcb.com.pk/personal/deposit-accounts/savings-deposit/fun-club-banking-for-kids",
                                                    "https://www.mcb.com.pk/privilege/privilege-deposit-accounts/privilege-current-deposit/mcb-salary-club-current-account",
                                                    "https://www.mcb.com.pk/assets/documents/K16-NCB-Nayab-Current-and-MCB-Nayab-Savings-Account.pdf"]),
-    "ABL": ("a bot check answers with error 403", ["https://www.abl.com/personal/accounts/", "https://www.abl.com/personal-banking/everyday-accounts/khanum-asaan-account/",
+    "ABL": ("a bot check answers with error 403", [ABL_ASAAN_PAGE, ABL_MINIMUM, ABL_COMPARED, "https://www.abl.com/personal-banking/everyday-accounts/khanum-asaan-account/",
                                                    "https://www.abl.com/personal/accounts/allied-khanum-services/",
                                                    "https://www.abl.com/wp-content/uploads/2025/08/Deposit-Products-Mapping-%E2%80%93-Conventional-vs.-Islamic.pdf"]),
 }
@@ -25,10 +42,16 @@ CLOSED = ["https://www.ubldigital.com/portals/0/Pdf/Employee-Banking-Account-T&C
           "https://www.ubldigital.com/portals/0/pdf/Key-Fact-Statements-Conventional-Banking.xlsx", "https://www.ubldigital.com/portals/0/pdf/Key-Fact-Statement-Ameen-Banking.xlsx"]
 
 WEB = {}  # key: [row]
+ONLY_WEB = [{"key": "hbl_islamic_asaan", "bank": "HBL", "line": "islamic", "type": "asaan", "name": "HBL Islamic Asaan Current Account"}]  # accounts that no PDF file has
 
 
-def _row(kind, status, text, page=None, quote=(), web_name=None):
-    return {"kind": kind, "status": status, "text": text, "page": page, "quote": list(quote), "web_name": web_name}
+def _row(kind, status, text, page=None, quote=(), web_name=None, source=SAVED):
+    """page = the name of a saved page, or an address"""
+    return {"kind": kind, "status": status, "text": text, "page": page, "quote": list(quote), "web_name": web_name, "source": READ_BY_ME if page in READ else source}
+
+
+def searched(kind, address, text, name=None):
+    return _row(kind, "found", text, address, (), name, SEARCH)
 
 
 def who(page, text, *quote, name=None):
@@ -196,13 +219,29 @@ web("meezan_islamic_no_freelancers", who("meezan-freelancer-accounts", "Freelanc
         "This account is offered only to New to Bank customers. Only one Digital Freelancer Account will be offered per customer.", name=DIGITAL_FREE),
     opens("meezan-digital-freelancer-account", "No initial deposit.", "No initial deposit requirement", name=DIGITAL_FREE))
 
+# ---------- HBL, MCB and Allied: read by the user, or from a web search ----------
+ABL_ASAAN = "Allied Asaan Account"
+web("abl_asaan", who(ALLIED_LIST, "Individuals who may have no formal papers about their income, people in Pakistan without a bank account or with little access to banks.",
+                     "Designed specifically for individuals who may not have formal income documentation", "unbanked or underbanked individuals in Pakistan", name=ABL_ASAAN),
+    searched("who_for", ABL_ASAAN_PAGE, "Residents with a CNIC or SNIC.", ABL_ASAAN),
+    opens(ALLIED_LIST, "No minimum balance.", "With no minimum balance requirement", name=ABL_ASAAN),
+    searched("open", ABL_ASAAN_PAGE, "No minimum balance.", ABL_ASAAN), searched("open", ABL_MINIMUM, "Opening deposit PKR 100.", ABL_ASAAN),
+    searched("variant", ABL_ASAAN_PAGE, "Current and saving, conventional.", ABL_ASAAN),
+    _row("claim", "found", "\"zero service charges\". This is only the claim of the bank. It does not mean that cards or cheque books are free.", ALLIED_LIST, ["zero service charges"], ABL_ASAAN))
+web("abl_current", searched("open", ABL_MINIMUM, "Opening deposit PKR 1,000. Another page of the site gives a minimum balance of Rs. 25,000, see \"Conflicts\"."),
+    searched("open", ABL_COMPARED, "Minimum balance Rs. 25,000 for the conventional current account, see \"Conflicts\"."))
+web("abl_basic", searched("open", ABL_MINIMUM, "Opening deposit PKR 1,000."))
+web("mcb_asaan", searched("open", MCB_ASAAN_PAGE, "Opening deposit PKR 100. No minimum balance."))
+web("hbl_islamic_asaan", searched("who_for", HBL_ISLAMIC_PAGE, "Resident Pakistanis only."), searched("open", HBL_ISLAMIC_PAGE, "Opens with Rs. 100."))
+
 # ---------- the three questions ----------
 QUESTIONS = [  # (question, bank, status, answer, [(page, quote)])
-    ("Does Allied have an Asaan account?", "ABL", "refused", "not checked: the Allied website refuses access. The PDF names Asaan only as a variant of the Youth, Senior Citizen and Khanum accounts. Please open the first Allied page of the list above.", []),
+    ("Does Allied have an Asaan account?", "ABL", "found", "Yes, by the website, read by me. By a web search it has a current and a saving variant (page not opened). The PDF names Asaan only as a variant of the Youth, Senior Citizen and Khanum accounts.",
+     [(ALLIED_LIST, "Designed specifically for individuals who may not have formal income documentation, this account makes banking simple, accessible, and inclusive.")]),
     ("Does Meezan have a salary account?", "MEEZAN", "found", "Yes, by the website: \"Meezan Payroll Partner\". It works through the employer; the page does not say that a person can open it alone. The PDF names only \"Meezan Payroll Partner (MPP)\".",
      [(PAYROLL, "A salary account with no minimum balance requirement")]),
-    ("Which type is Meezan Plus, current or saving?", "MEEZAN", "contradiction", "The website does not give one answer. The page of the account calls it a \"current remunerative account\", which is a current account that pays profit (Mudarabah). The list of accounts puts it "
-     "under \"Special Savings Accounts\". So the type stays \"not stated\" until you decide.",
+    ("Which type is Meezan Plus, current or saving?", "MEEZAN", "decided", "Current remunerative, decided by the user from the website. The page of the account calls it a \"current remunerative account\", which is a current account that pays profit (Mudarabah). The list of accounts puts it "
+     "under \"Special Savings Accounts\". The PDF does not say the type.",
      [(PLUS, "This comprehensive, current remunerative account is based on the Islamic principle of Mudarabah"), ("meezan-bank-accounts", "Special Savings Accounts"), ("meezan-bank-accounts", "Meezan Plus Account Learn More")]),
 ]
 
@@ -232,7 +271,11 @@ SBP = [  # (kind, text, PDF page, quotes)
 SBP_OPEN = "not found: the framework names no opening deposit and no minimum balance for Asaan accounts"
 
 # ---------- conflicts, listed and not resolved ----------
-CONFLICTS = [  # (kind, bank, line, text, [(website page, quote)], [(PDF bank or "SBP", PDF page, quote)])
+CONFLICTS = [  # (kind, bank, line, text, [(website page, quote or None for a web search)], [(PDF bank or "SBP", PDF page, quote)])
+    ("PDF and website", "ABL", "conventional", "The website has an Allied Asaan Account. The PDF names Asaan only as a variant of the Youth, Senior Citizen and Khanum accounts.",
+     [(ALLIED_LIST, "Designed specifically for individuals who may not have formal income documentation"), (ABL_ASAAN_PAGE, None)], [("ABL", 23, "Allied Youth/Youth Asaan")]),
+    ("Website against itself", "ABL", "conventional", "Conventional current account: one page gives an opening deposit of PKR 1,000, another says that it needs a minimum balance of Rs. 25,000. Both are from a web search, the pages were not opened.",
+     [(ABL_MINIMUM, None), (ABL_COMPARED, None)], []),
     ("PDF and website", "MEEZAN", "islamic", "Accounts for women, children, teenagers and freelancers have their own pages on the website. The PDF names only the cards \"Women First Card\" and \"Kids & Teens Card\" and nothing for freelancers.",
      [(WOMEN, "Meezan Women First Account"), ("meezan-kids-club-account", "Meezan Kids Club Account"), ("meezan-teens-club-account", "Meezan Teens Club Account"), ("meezan-freelancer-accounts", "Meezan Freelancer Account")],
      [("MEEZAN", 14, "Women First Card"), ("MEEZAN", 14, "Kids & Teens Card")]),
@@ -244,7 +287,7 @@ CONFLICTS = [  # (kind, bank, line, text, [(website page, quote)], [(PDF bank or
      [(UROOJ, "average balance of Rs.500,000 and above"), (UROOJ_FAQ, "other benefits on maintaining an average balance of Rs.100k & above during the last month")], [("UBL", 12, "Balance below Rs. 500k of Rs. 500k and Above")]),
     ("PDF and website", "UBL", "conventional", "The PDF has a Urooj Savings Account and the Urooj page of the website too. The questions page of the website says that Urooj pays no profit.",
      [(UROOJ, "This account is also available in Savings variant"), (UROOJ_FAQ, "No, profit on deposits will not be paid on UBL Urooj account.")], [("UBL", 16, "UBL Urooj Savings Account")]),
-    ("Website against itself", "MEEZAN", "islamic", "Type of Meezan Plus: \"current remunerative account\" on its own page, under \"Special Savings Accounts\" in the list. PDF page 12 has it in one line for \"Saving A/C / Remunerative Current A/C\", which fits both.",
+    ("Website against itself", "MEEZAN", "islamic", "Type of Meezan Plus: \"current remunerative account\" on its own page (this is the type that the user chose), under \"Special Savings Accounts\" in the list. PDF page 12 has it in one line for \"Saving A/C / Remunerative Current A/C\", which fits both.",
      [(PLUS, "current remunerative account"), ("meezan-bank-accounts", "Special Savings Accounts")], [("MEEZAN", 12, "remunerative")]),
     ("Website against itself", "UBL", "conventional", "Highest balance of the UBL Asaan Digital Account (also the Islamic one): PKR 3 million at the top of the page, PKR 1,000,000 in its questions, and PKR 1 million on the page \"Open a Bank Account Online\". The State Bank allows up to PKR 3,000,000.",
      [(ASAAN_DIGITAL, "Maximum balance limit of PKR 3 Million"), (ASAAN_DIGITAL, "A maximum credit balance limit of PKR 1,000,000 is allowed for Asaan Digital Account."), (ONLINE, "Maximum Balance limit of PKR 1 Million")], [("SBP", 18, "Max Credit Balance: PKR 3,000,000 Debit:")]),

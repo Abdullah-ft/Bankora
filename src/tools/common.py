@@ -31,17 +31,27 @@ def words(text):
 
 
 def find_bank(text):
-    """(code, product line or None). (None, None) = not one of the banks in the database."""
+    """(code, product line or None). (None, None) = not one of the banks in the database. "HBL Islamic" is found too, see has_fees."""
     said = set(words(text)) - BANK_FILLERS
     ameen, conventional = "ameen" in said, "conventional" in said  # "UBL conventional" = not UBL Ameen
-    said -= {"ameen", "conventional"}
+    islamic = ameen or bool(said & {"islamic", "islami"})
+    said -= {"ameen", "conventional", "islamic", "islami"}
     if ameen and not said:
         said = {"ubl"}
     fits = [b["code"] for b in ask("select code, name from public.bank")
             if said and said <= {b["code"].lower(), *words(b["name"])}]
     if len(fits) != 1 or (ameen and fits != ["UBL"]):
         return None, None
-    return fits[0], "islamic" if ameen else "conventional" if conventional else None
+    return fits[0], "islamic" if islamic else "conventional" if conventional else None
+
+
+def has_fees(code, line):
+    """False: this bank has only the other fee list in the data, for example HBL Islamic. That says nothing about the accounts of the bank."""
+    return not line or bool(ask("select 1 from public.v_fee where bank = %s and product_line = %s limit 1", (code, line)))
+
+
+def no_fees_of(code, line):
+    return {"status": "no_data", "message": f"{line.capitalize()} fees for this bank ({code}) are not in the data. This does not mean that the bank has no {line} accounts."}
 
 
 def unknown_bank(text):

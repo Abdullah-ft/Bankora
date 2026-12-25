@@ -1,6 +1,6 @@
 # Review: account types and free services (group 4, step 1)
 
-From the five bank PDFs only (January to June 2027). Nothing is loaded into the database. "not found" = the PDF does not say it; it does not mean free or zero.
+From the five bank PDFs only (January to June 2027). One exception: the type of Meezan Plus is from the bank website. Nothing is loaded into the database. "not found" = the PDF does not say it; it does not mean free or zero.
 Every line has its PDF page. The exact words of the PDF are in `structured_accounts_g4.csv`, column `quote`.
 Premium debit cards (for example Visa Signature or Visa Infinite) with their own balance rules are not listed here: they belong to the card, not to the account.
 
@@ -581,7 +581,7 @@ Conditions and limits:
 - Charged: the annual, replacement and supplementary fees of the debit card, at the normal fees. (PDF page 16)
 
 ### Meezan Plus Account
-Type: not stated, islamic
+Type: current remunerative, islamic. The type is from the Meezan website, checked on 2026-12-25, not from the PDF: the page of the account calls it a "current remunerative account". The list of accounts of the same site puts it under "Special Savings Accounts".
 
 - **Who it is for:** not found
 - **Balance needed to have the account:** not found

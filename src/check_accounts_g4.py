@@ -154,7 +154,7 @@ def free_lines(rows):
 
 def review(differ):
     out = ["# Review: account types and free services (group 4, step 1)", "",
-           "From the five bank PDFs only (January to June 2027). Nothing is loaded into the database. \"not found\" = the PDF does not say it; it does not mean free or zero.",
+           "From the five bank PDFs only (January to June 2027). One exception: the type of Meezan Plus is from the bank website. Nothing is loaded into the database. \"not found\" = the PDF does not say it; it does not mean free or zero.",
            "Every line has its PDF page. The exact words of the PDF are in `structured_accounts_g4.csv`, column `quote`.",
            "Premium debit cards (for example Visa Signature or Visa Infinite) with their own balance rules are not listed here: they belong to the card, not to the account.", "",
            f"{len(ACCOUNTS)} accounts: {', '.join(f'{BANKS[b]} {line} {sum(a['bank'] == b and a['line'] == line for a in ACCOUNTS)}' for b, line, _ in GENERAL)}.", ""]
@@ -162,7 +162,7 @@ def review(differ):
         out += [f"## {BANKS[bank]}{' Ameen' if (bank, line) == ('UBL', 'islamic') else ''} ({line})", ""]
         for a in (a for a in ACCOUNTS if (a["bank"], a["line"]) == (bank, line)):
             rows = a["rows"]
-            out += [f"### {a['name']}", f"Type: {a['type']}, {line}", ""]
+            out += [f"### {a['name']}", f"Type: {a['type']}, {line}" + (f". {a['type_note']}" if a["type_note"] else ""), ""]
             for kind, title in TITLES.items():
                 out += [f"- **{title}:** {r['text']}" + source(r) for r in rows if r["kind"] == kind]
             free, needs = [r for r in rows if r["kind"] == "free"], []
@@ -198,10 +198,10 @@ def save(name, rows, **more):
 
 
 def write(differ):
-    rows = [{"account_key": a["key"], "bank": a["bank"], "product_line": a["line"], "account_type": a["type"], "account_name": a["name"], **r, "quote": " [...] ".join(r["quote"]) or None}
+    rows = [{"account_key": a["key"], "bank": a["bank"], "product_line": a["line"], "account_type": a["type"], "account_type_note": a.get("type_note"), "account_name": a["name"], **r, "quote": " [...] ".join(r["quote"]) or None}
             for a in [*ACCOUNTS, *({"key": f"{b.lower()}_{line}_all", "bank": b, "line": line, "type": "all normal accounts", "name": f"All normal {BANKS[b]} accounts ({line})", "rows": rows} for b, line, rows in GENERAL)]
             for r in a["rows"]]
-    note = "Group 4, step 1. From the PDFs only, read by Claude Code, approved by the user on 2026-12-25 with two fixes (Meezan Plus added, debit card issuance only), not loaded. quote = words of the PDF; [...] joins parts from the same page."
+    note = "Group 4, step 1. From the PDFs only (the type of Meezan Plus is from the bank website, decided by the user), read by Claude Code, approved by the user on 2026-12-25 with two fixes (Meezan Plus added, debit card issuance only), not loaded. quote = words of the PDF; [...] joins parts from the same page."
     unclear = [{"bank": b, "product_line": line, "text": t, "quotes": [{"pdf_page": p, "quote": q} for p, q in quotes]} for b, line, t, quotes in UNCLEAR]
     save("structured_accounts_g4", rows, check_note=note, is_checked=False, unclear=unclear, differences_to_fee_item=differ)
     (OUT / "accounts_review.md").write_text(review(differ), encoding="utf-8")

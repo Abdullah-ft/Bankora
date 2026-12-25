@@ -165,9 +165,20 @@ def regs():
     show(regs_search(" ")["status"] == "ask", "No question: ask")
 
 
+def islamic():
+    """HBL, MCB and Allied: the data has no Islamic fees. The tools say so and never give the conventional ones."""
+    from tools.regs_search import regs_search
+    for bank in ("HBL Islamic", "MCB Islamic Bank", "Allied Islamic"):
+        for a in (fee_lookup(bank, "cheque book"), cost_calculator(bank, "debit card", 30000), regs_search("What is the cheque book fee?", None, bank)):
+            show(a["status"] == "no_data" and "PKR 40" not in json.dumps(a) and not a.get("rows") and not a.get("chunks"), f"{bank}: no data", str(a)[:300])
+    for bank in ("HBL", "HBL conventional", "UBL Islamic", "UBL Ameen", "Meezan Islamic"):
+        a = fee_lookup(bank, "cheque book")
+        show(a["status"] == "ok" and a["rows"], f"{bank}: fees as before", str(a)[:300])
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    parts = {"fees": fees, "cost": cost, "regs": regs}
+    parts = {"fees": fees, "cost": cost, "regs": regs, "islamic": islamic}
     for name in sys.argv[1:] or parts:
         parts[name]()
     print(f"{done - failed} of {done} passed.")
