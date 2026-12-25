@@ -25,6 +25,7 @@ import accounts as account_facts
 import answers
 import compare
 import llm
+import yearly
 from answers import BANK_NAMES, say
 from db import ask as query
 from db import remember, run
@@ -102,7 +103,7 @@ route:
   A question about all banks, or which bank is cheapest or gives something free, has the same route as for one bank ("fee" or "cost"). banks is then [].
   A question which debit cards a bank has or offers is "fee", with the services "card annual fee" and "card issuance fee". not_covered is then null.
   "accounts" = facts about a bank account itself: which accounts a bank has (for women, students, pensioners ...), who can open an account, its opening \
-deposit or minimum balance, its monthly charge, the limits of an Asaan account, what is free with one named account, or a comparison of accounts. \
+deposit or minimum balance, its monthly charge, the limits of an Asaan account, what is free with one named account, all that an account costs in a year ("what will be cut from me?"), or a comparison of accounts. \
 Not the documents for an account and not what a bank may do ("rules"), and not the fee of one service such as a cheque book, a card or a locker, also if an account is named ("fee").
   "both" = the message asks for a fee or a cost AND ALSO for a rule or condition, or it asks what happens at a bank after something went wrong \
 (lost, late, refused, damaged), because that can cost a fee and can have a rule
@@ -130,7 +131,7 @@ currency: the currency of that amount if the customer names one that is not rupe
 region: the province or city in new_message, in the customer's words, else null.
 filer: "filer" or "non-filer" if new_message says it, else null.
 about: for "accounts": what is asked, a list of "list" (which accounts there are), "who" (who can open it), "open" (deposit or balance), "charge" (monthly charge), \
-"free" (free services and benefits), "limit", "type". Else [].
+"free" (free services and benefits), "limit", "type", "costs" (all that the bank takes from the account in a year, no single fee). Else [].
 groups: for "accounts": the persons that new_message names, a list of "women", "senior citizens", "youth and minors", "students", "pensioners", "freelancers". Else [].
 dont_know: true if new_message says that the customer does not know the answer to our_question, or wants to see all. Else false.
 
@@ -273,7 +274,8 @@ def _checked(turn, message, pending):
         filer = None
     kinds = {k.lower() for k in re.findall(r"(?i)\b(debit|credit) card", message)}  # the LLM can miss it
     said_card = f"{min(kinds)} card" if len(kinds) == 1 else None
-    return {"banks": [b for b in turn["banks"] if any(_said(w, message) for w in words(b) if w != "bank")],
+    allied = {"abl", "allied"} & set(words(message))  # two names of one bank: the LLM can give the other one
+    return {"banks": [b for b in turn["banks"] if any(_said(w, message) for w in words(b) if w != "bank") or allied and find_bank(b)[0] == "ABL"],
             "card": _only_said(turn["card"], message) or said_card, "account": _only_said(turn["account"], message), "filer": filer,
             "amount": str(amount) if amount is not None else None, "region": region_of(turn["region"] or "") if region_of(message) else None}
 
@@ -490,11 +492,15 @@ def _about_accounts(new, state, turn, message, value, banks, goes_on, chosen):
             return {"route": "fee", "services": turn["services"] or ["account service charge"]}  # the fee list has it
         is_it = account_facts.is_about_accounts(message, turn["route"], turn["services"], turn["not_covered"], bool(banks), named) \
             or after and own and set(turn["services"]) <= account_facts.CHARGES and turn["not_covered"] != "credit card basics" and turn["route"] != "rules"
+        is_it = is_it or bool(after and state.get("about") == ["costs"] and not own and len(words(message)) <= 6  # "and at HBL?"
+                              and not re.search(account_facts.ONE_SERVICE, message) and not re.search(account_facts.PROFIT, message))
     if not is_it:
         return {"route": "out_of_scope", "not_covered": turn["not_covered"] or "account benefits"} if turn["route"] == "accounts" else {}
     about = own or turn.get("about") or []  # the LLM can add a topic that was not asked, so the customer's words come first
     if goes_on and not own and after:
         about = state.get("about") or about
+    if "costs" in about and re.search(account_facts.ONE_SERVICE, message) and own != ["costs"]:  # one fee, whatever the LLM makes of it
+        return {"route": "fee", "services": turn["services"] or services_in(message)}
     groups = groups or ([] if types else [g for g in turn.get("groups") or []])
     if after and not groups and not types and not value["account"] and not state.get("picked"):
         groups, types = state.get("groups") or [], state.get("types") or []
@@ -1047,6 +1053,8 @@ def accounts(state):
     """The facts about accounts. The program writes them, no LLM."""
     language, message = state["language"], state["message"]
     banks = state["compare"] or ([] if state["nothing"] else [state["known"].get("bank")])
+    if "costs" in state["about"]:
+        return _year(state, banks)
     if not banks and "asaan" not in state["types"]:  # Islamic accounts of banks whose Islamic data is missing
         return _reply([{"kind": "note", "text": "\n".join(_no_islamic_text(state)), "cases": []}])
     found = account_facts.answer(state["question"], message, banks, language, state["about"], state["groups"], state["types"], state["account_said"],
@@ -1054,6 +1062,17 @@ def accounts(state):
     notes = [*_no_islamic_text(state), *([say(language, "account benefits")] if re.search(account_facts.PROFIT, message) else [])]
     out = _reply([{"kind": "note", "text": "\n".join(notes), "cases": []}, *found["sections"]])
     return {**out, "picked": found["picked"], "open": {"bank": ALL_BANKS, "account": found["names"]}}
+
+
+def _year(state, banks):
+    """What an account costs in a year: all regular fees from the fee list, no LLM"""
+    if banks == ALL_BANKS and not re.search(SAYS_ALL_BANKS, state["question"]):  # no bank was named
+        banks = []
+    texts = [{"kind": "note", "text": "\n".join(_no_islamic_text(state)), "cases": []}]
+    if state["nothing"]:
+        return _reply(texts)
+    found = yearly.answer(state["question"], state["known"].get("account"), banks, state["language"])
+    return {**_reply([*texts, *found["sections"]]), "picked": [], "open": {"bank": ALL_BANKS, "account": found["names"]}}
 
 
 # ---------- 3. the answer ----------

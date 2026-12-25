@@ -2,7 +2,7 @@
 
     python src/test_router.py                # all
     python src/test_router.py offline        # no LLM: number check, fallbacks, questions (fake models)
-    python src/test_router.py offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures), 5 (their causes), 6 (questions of real users), 7 (Islamic) or 8 (accounts)
+    python src/test_router.py offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures), 5 (their causes), 6 (questions of real users), 7 (Islamic), 8 (accounts) or 9 (what an account costs in a year)
     python src/test_router.py live 1 3       # part 1 of 3 of the cases with the real models
     python src/test_router.py live 1 3 --show    # also prints the answers
     python src/test_router.py live --cases 4,24  # only these cases
@@ -23,7 +23,8 @@ import answers
 import compare
 import llm
 import router
-from db import ROOT
+import yearly
+from db import remember, ROOT
 
 # The fee of MCB for an online transfer to another bank (PDF page 25), and nothing about a transfer to another country (PDF page 39)
 MCB_IBFT = ["other-bank transfer (IBFT), app or internet", "0.1%", "PKR 200", "Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower",
@@ -633,6 +634,102 @@ def test_accounts():
     show(not bad, "every account and every topic can be told, and unknown is never free or zero", "\n".join(bad[:5]))
 
 
+YEAR = "What will be cut from me in a year?"
+# (message, what the LLM reads, words that the reply must have or must not have). Each is asked with a right reading, with two wrong ones, and without a model
+YEARLY = [
+    (f"I have UBL Asaan account. {YEAR}", dict(banks=["UBL"], account="Asaan account"),
+     ["UBL Asaan Account (conventional)", "- debit card annual fee, UBL PayPak Debit Card: PKR 2,000, yearly, tax is extra (PDF page 41)", "debit card annual fee, UBL VISA Premium Plus Debit Card: PKR 4,000, yearly",
+      "- SMS alerts, branch transactions: PKR 250, monthly, tax is extra. Taken every month, no matter how many SMS are sent (PDF page 42)",
+      "- account service charge: free, monthly. No minimum balance charges (PDF page 12)", "- SMS alerts, digital transactions: free, monthly",
+      "- ATM withdrawal, other bank's ATM: PKR 35, per transaction, tax is extra. 1Link and Mnet ATMs (PDF page 40)", "other-bank transfer (IBFT), app or internet: 0.1%", "cheque book: free, per leaf",
+      "I give no yearly total", "UBL Ameen Asaan Account", "!PDF page 81", "!PDF page 82", "!Account (islamic)", "!Which account"]),
+    (f"I have ABL Asaan account. {YEAR}", dict(banks=["ABL"], account="Asaan account"),
+     ["Allied Asaan Account (conventional)", "- debit card annual fee, UPI PayPak Basic: PKR 2,200, yearly, tax is extra. One fee for issuance, annual and renewal, taken in advance (PDF page 9)",
+      "SMS alerts, branch transactions: PKR 250, monthly, tax is extra. Current account (PDF page 16)", "SMS alerts, branch transactions: PKR 425, monthly, tax is extra. Saving account (PDF page 16)",
+      "- account service charge, Allied current accounts other than the regular Current Account: PKR 50, monthly, tax is included. Only if the monthly average balance is below Rs. 25,000",
+      "The PDF does not name this account in this rule", "\"zero service charges\"", "website, 25 December 2026", "- SMS alerts, digital transactions", "does not mean that it is free",
+      "cheque book: PKR 35, per leaf", "cheque book: PKR 45, per leaf", "!Youth", "!Vouch", "!USD", "!account service charge: free", "!Ameen", "!Regular Current Account in Rupees"]),
+    (f"I have Meezan Asaan account. {YEAR}", dict(banks=["Meezan"], account="Asaan account"),
+     ["Meezan Asaan Current Account (islamic)", "- debit card annual fee, PayPak: PKR 2,500, yearly, tax is extra. Only on activated cards (PDF page 14)", "SMS alerts, branch transactions: PKR 250, monthly",
+      "SMS alerts, branch transactions, Meezan Asaan Current Account: free, monthly. Only for the first subscription (PDF page 16)", "One free primary card per account", "cheque book: free, per leaf. Current account (PDF page 12)",
+      "cheque book: PKR 25, per leaf", "Not found in the PDF. This does not mean that it is free:", "- account service charge", "!Student", "!USD", "!Ameen", "!account service charge: free"]),
+    (f"I have HBL Asaan account. {YEAR}", dict(banks=["HBL"], account="Asaan account"),
+     ["HBL Asaan Account (conventional)", "- debit card annual fee, PayPak Chip: PKR 2,200, yearly, tax is extra (PDF page 20)", "debit card issuance fee, PayPak Chip: free, one time. Free for the first year. The normal annual fee is charged from the second year (PDF page 21)",
+      "SMS alerts, branch transactions: PKR 325, monthly, tax is extra", "SMS alerts, digital transactions: free", "- account service charge: free, monthly. No service charge (PDF page 17)", "ATM withdrawal, other bank's ATM: PKR 35",
+      "cheque book: PKR 40, per leaf", "- debit card issuance fee (other cards)", "!Nisa Asaan", "!USD", "!below Rs. 50,000", "!Ameen"]),
+    ("Mera UBL Asaan account hai. Saal mein mere account se kya kya katega?", dict(banks=["UBL"], account="Asaan account", language="ur"),
+     ["UBL Asaan Account (conventional)", "Har saal ya mahine", "debit card annual fee, UBL PayPak Debit Card: PKR 2,000, yearly, tax alag hai (PDF page 41)", "PKR 250, monthly, tax alag hai", "Free:", "Istemal par", "Saal ka total nahi",
+      "UBL Ameen Asaan Account", "!tax is extra", "!I give"]),
+    (f"I have UBL Ameen Asaan account. {YEAR}", dict(banks=["UBL Ameen"], account="Asaan account"),
+     ["UBL Ameen Asaan Account (islamic)", "UBL Ameen PayPak Debit Card: PKR 2,000, yearly, tax is extra (PDF page 81)", "PDF page 82", "cheque book: free, per leaf (PDF page 74)", "- account service charge\n", "!PDF page 41", "!PDF page 42", "!account service charge: free"]),
+    ("I have MCB Asaan account. Which charges will I pay per year?", dict(banks=["MCB"], account="Asaan account"),
+     ["MCB Asaan Account (conventional)", "SMS alerts, branch transactions: PKR 135, monthly", "PayPak Classic, PayPak Gold: PKR 2,500, yearly", "- account service charge\n", "MCB: free means Rs. 1 plus tax", "!PKR 250", "!Remittance", "!Regular current"]),
+    ("What are the yearly charges of the HBL current account?", dict(banks=["HBL"], account="current account"),
+     ["HBL", "- account service charge: free, monthly. Conventional Current Account (PDF page 17)", "A Conventional Current Account pays nothing", "!Regular PLS", "!Asaan"]),
+    ("How much will HBL Nisa Saving cost me per year?", dict(banks=["HBL"], account="Nisa Saving"),
+     ["HBL", "Nisa", "PKR 50, monthly", "does not name HBL Nisa", "!account service charge: free"]),
+]
+
+
+def test_yearly():
+    """What an account costs in a year: all regular costs, what is free, and what depends on use. The program writes it, whatever the LLM makes of the question."""
+    for n, (message, read, needs) in enumerate(YEARLY):
+        right = dict(route="accounts", about=["costs"], **read)
+        readings = [right, {**right, "route": "fee", "about": [], "services": ["card annual fee"]}, {**right, "about": ["list"]}, None]
+        replies = []
+        for i, reading in enumerate(readings):
+            state, fake = play(f"y{n}.{i}", message, reading and turn(**reading))
+            replies.append(state["reply"])
+            show(len(fake.seen) == 1, "    one call, no LLM writes") if len(fake.seen) != 1 else None
+        missing = [x for x in needs if not _fits({"reply": replies[0]}, x)]
+        show(not missing, message, f"missing {missing}\n{replies[0]}")
+        wrong = [i for i, r in enumerate(replies) if r != replies[0]]
+        show(not wrong, "    the same with a wrong reading and without a model", f"readings {wrong}\n{replies[wrong[0]] if wrong else ''}")
+
+    # questions that are not about all costs stay as they were
+    for n, (message, reading, route, need) in enumerate((
+            ("Asaan Digital Account", turn("accounts", account="Asaan Digital Account", about=["list"]), "accounts", "Which account do you want to know more about?"),
+            ("UBL Asaan Digital Account", turn("accounts", banks=["UBL"], account="Asaan Digital Account", about=["list"]), "accounts", "Accounts in my data:"),
+            ("Which Asaan accounts does UBL have?", turn("accounts", banks=["UBL"], account="Asaan accounts", about=["list"]), "accounts", "Accounts in my data:"),
+            ("What is the annual fee of the debit card on my UBL Asaan account?", turn("fee", services=["card annual fee"], banks=["UBL"], account="Asaan account", card="debit card"), "fee", "UBL, card annual fee:"),
+            ("What does UBL charge for SMS alerts per year on my account?", turn("fee", services=router.SMS, banks=["UBL"]), "fee", "UBL, SMS alerts, branch transactions:"),
+            ("Allied current account monthly service charge?", turn("fee", services=["account service charge"], banks=["Allied"], account="current account"), "fee", "Allied Bank, account service charge"),
+            ("Monthly charge on HBL Nisa Saving", turn("accounts", banks=["HBL"], account="Nisa Saving", about=["charge"]), "accounts", "not stated for this account"))):
+        state, _ = play(f"yo{n}", message, reading)
+        show(state["route"] == route and need in state["reply"] and "yearly total" not in state["reply"], f"not a question about all costs: {message}", f"{state['route']}\n{state['reply']}")
+
+    # a chat that goes on
+    play("yc", YEARLY[0][0], turn("accounts", about=["costs"], **YEARLY[0][1]))
+    state, _ = play("yc", "and Ameen?", turn("accounts", continues=True, banks=["Ameen"]))
+    show("UBL Ameen Asaan Account (islamic)" in state["reply"] and "PDF page 81" in state["reply"] and "PDF page 41" not in state["reply"], "the same for the Ameen account", state["reply"])
+    state, _ = play("yc", "and at HBL?", turn("fee", continues=True, banks=["HBL"]))
+    show("HBL Asaan Account (conventional)" in state["reply"] and "PKR 325" in state["reply"], "    and at another bank", state["reply"])
+    state, _ = play("yc", "HBL cheque book fee", turn("fee", services=["cheque book"], banks=["HBL"]))
+    show(state["route"] == "fee" and "yearly total" not in state["reply"] and "PKR 40, per leaf" in state["reply"], "    and then one fee", state["reply"])
+
+    state, _ = play("yn1", "What will be cut from my account in a year?", turn("fee", services=["card annual fee"]))
+    show("Which bank and which account" in state["reply"] and "PKR" not in state["reply"], "without a bank: we ask for it", state["reply"])
+    state, _ = play("yn1", "UBL Asaan", turn("accounts", continues=True, banks=["UBL"], account="Asaan", about=["list"]))
+    show("UBL Asaan Account (conventional)" in state["reply"] and "PKR 2,000, yearly" in state["reply"], "    and the answer to that brings the costs", state["reply"])
+    state, _ = play("yn2", f"I have UBL Rainbow account. {YEAR}", turn("accounts", banks=["UBL"], account="Rainbow account", about=["costs"]))
+    show("no such account in my data" in state["reply"] and "PKR" not in state["reply"], "an account that is not in the data gets no costs", state["reply"])
+    state, _ = play("yn3", f"I have HBL Islamic Asaan account. {YEAR}", turn("accounts", banks=["HBL"], account="Islamic Asaan account", about=["costs"]))
+    show("Islamic fees for this bank are not in my data" in state["reply"] and "PKR" not in state["reply"], "HBL Islamic: no conventional costs instead", state["reply"])
+
+    # every account of the fee lists: no fee twice, none that is unknown reads like free, no line of another account
+    bad = []
+    with remember():  # the same rows for each account
+        for language in ("en", "ur"):
+            for bank, line, name in yearly.names():
+                if language == "ur" and bank != "HBL":
+                    continue
+                out = yearly.answer("", name, [f"{answers.BANK_NAMES[bank]}{' Ameen' if (bank, line) == ('UBL', 'islamic') else ''}"], language)
+                lines = [x for x in "\n".join(s["text"] for s in out["sections"] if s["kind"] != "valid").split("\n") if x.startswith("- ")]
+                if not lines or len(lines) != len(set(lines)) or any("None" in x or "not_found" in x or re.search(r"\d", x) and "PDF page" not in x and "website" not in x for x in lines):
+                    bad.append(f"{bank} {name} {language}: " + "\n".join(lines))
+    show(not bad, "every account of the fee lists: each line once and with its page", "\n\n".join(bad[:4]))
+
+
 def test_size():
     """Each call must stay well under the 8,000 tokens per minute of Groq. 3 characters are never less than one token here (measured: about 4)."""
     longest = "x" * 300
@@ -661,6 +758,8 @@ def offline(part=0):
         test_users()
     if part in (0, 8):
         test_accounts()
+    if part in (0, 9):
+        test_yearly()
     if part in (0, 7):
         test_islamic()
 

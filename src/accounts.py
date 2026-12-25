@@ -13,7 +13,7 @@ from tools.common import find_bank, words
 
 TYPE_NOTE = "Page 12 has this account only in"  # a condition of the data that is about the type of the account
 MAX_FULL, MAX_TABLE, MAX_ITEMS = 3, 14, 4  # accounts that are told in full; accounts in one table; free services in a cell or an overview
-TOPICS = ("list", "who", "open", "charge", "free", "limit", "type")
+TOPICS = ("list", "who", "open", "charge", "free", "limit", "type", "costs")
 CHARGES = {"account service charge", "monthly fee for account benefits"}
 NAMED = "name"
 
@@ -35,6 +35,13 @@ ALL_THAT_IS_FREE = r"(?i)\bwhat\b[^?.]{0,25}\bfree\b|\bkya\b[^?.]{0,40}\b(free|m
 NAMES_OF_ALL = r"(?i)^\W*(which|what|list|show|kaun ?s[aei]|kon ?s[aei])\W+(\w+\W+){0,3}accounts\b"  # "Which accounts does Allied have?"
 OTHER_SUBJECT = r"(?i)\bdocuments?\b|\bkaghaz|\bdormant|\bclos(e|ing)\b|\brefus|\binkaa?r|\bblock|\bfreez|\bcomplain|\bshikayat|\bhow long\b|\bkitne din\b|\bbiometric|\bwithout (a )?visit"
 PROFIT = r"(?i)\bprofit|\bmunaf|\binterest\b|\breturn rate"
+# "What will be cut from me in a year?": all regular costs of an account (yearly.py), and not one fee whose name the customer says
+TAKES = r"(?i)\b(cut|deduct\w*|debited|kaa?t\w{0,6}|kitoti)\b|\btaken? (away )?(from|out of) m[ey]\b"
+YEAR = r"(?i)\b(year(ly|s)?|annual(ly)?|saa?l|saalana|salana|per annum|12 months)\b"
+COSTS = r"(?i)\b(charges?|fees?|costs?|expenses?|deductions?|kharch\w*|pay)\b"
+EVERY_COST = r"(?i)\b(all|total|regular|hidden|kaun ?kaun ?s[aei]|kya kya)\b (of )?((the|my|yearly|annual|monthly|bank|regular) ){0,2}(charges|fees|costs|deductions|kharch\w*)\b"
+ONE_SERVICE = r"(?i)\bche(que|ck)|\bcards?\b|\bsms\b|\balerts?\b|\blockers?\b|\batm\b|\btransfer|\bibft\b|\braast\b|\brtgs\b|\bpay ?order|\bdrafts?\b|\bstatement|\bcertificate|\bremit|" \
+              r"\bsend|\bbhej|\bwithdraw|\bnikal|\bservice charge|\bmonthly (charge|fee)|\bmaintenance|\btax|\bzakat|\bwithholding|\bloan|\bmark-?up|\bpurchase|\bkhareed|\babroad|\bbahar\b|\bbiometric"
 COMPARE = r"(?i)\bcompar|\bvs\b|versus|\bmuqabl"
 BEST = r"(?i)\bbest\b|\bbehtar(een)?\b|\bach[chai]+\b|\brecommend|\bsuggest|\bshould i (open|choose|take)\b"
 
@@ -133,8 +140,25 @@ def _name_words(p):
 
 # ---------- what is asked ----------
 
+def asks_all_costs(message):
+    """True for what an account costs in a year. Only the sentence that asks counts: "I have a debit card. What will be cut from me?" is not about the card."""
+    if re.search(OTHER_SUBJECT, message) or re.search(PROFIT, message):
+        return False
+    about_account = bool(re.search(SAYS_ACCOUNT, message) or types_in(message))
+    for sentence in re.split(r"[.?!\n]+", message):
+        if re.search(ONE_SERVICE, sentence):
+            continue
+        takes, yearly = re.search(TAKES, sentence), re.search(YEAR, sentence)
+        if takes and (about_account or yearly and re.search(r"(?i)\b(me|my|mujh\w*|mer[aei])\b", sentence)) or about_account and (yearly and re.search(COSTS, sentence) or re.search(EVERY_COST, sentence)):
+            return True
+    return False
+
+
 def topics_in(message):
-    found = [t for t in TOPICS if re.search(f"(?i){ASKS[t]}", message)]
+    if asks_all_costs(message):
+        return ["costs"]
+    found = [t for t in ASKS if re.search(f"(?i){ASKS[t]}", message)]
+    found.sort(key=TOPICS.index)
     return [t for t in found if t != "list"] or found
 
 
@@ -169,6 +193,8 @@ def is_about_accounts(message, route, services, not_covered, with_bank, named):
     """True if the question is for this file, and not for the fees or the rules. named() = the products that the message names; it asks the database, so
     it is only called if the answer depends on it. with_bank = the message names a bank: "who can open an Asaan account?" without one is about the rules."""
     topics, selects = topics_in(message), bool(groups_in(message) or types_in(message))
+    if topics == ["costs"]:
+        return True
     if re.search(OTHER_SUBJECT, message) and route != "accounts" or re.search(r"(?i)\b(credit|debit) cards?\b", message) and route != "accounts":
         return False
     if route == "accounts" or not_covered == "account benefits":
