@@ -7,13 +7,15 @@ They are kept apart from the PDF facts (`accounts_review.md`, `accounts_groups_r
 - "website, read by me" = the user read the page on 2026-12-25 and gave the text.
 - "web search, page not opened" = found by a web search on 2026-12-25. Nobody has opened the page, so there are no words of it.
 - No mark = a page that the program read and saved.
-- "not found: the website refuses access, the page was not opened" = the page may say it, nobody has looked.
+- "not checked, the site refused access" = the page may say it, nobody has looked.
 - The exact words are in `structured_accounts_g4_web.csv`, column `quote`. The text of each quoted page is in `data/raw_web`, only on the PC of the user and not in git; it is the whole page, so it also contains fees, but none is used here.
 
 ## Rules for these facts
 
 - No fee rows from websites. "Zero service charges" is only a claim of the bank. It does not mean that cards or cheque books are free.
 - Where the website and the PDF differ, chat answers use the PDF.
+- Web search facts are never shown in a chat answer, as long as nobody has opened the page.
+- "not checked, the site refused access" is said with these words, never as "not found" or "does not exist".
 - The Rs. 25,000 minimum balance of the Allied current account (website) is never shown in a chat answer.
 - The "not found" rows of the PDF files stay as they are.
 - HBL and Allied also have Islamic accounts, but their Islamic fee schedules are not in the data. Chat answers say "Islamic fees for this bank are not in my data", never that the bank has no Islamic account.
@@ -107,7 +109,7 @@ These sites refuse access by a program. Claude Code did not get around it. Nobod
 
 ### All entries of the PDF files (16)
 
-Who it is for, and the deposit or balance to open it: not found: the website refuses access, the page was not opened.
+Who it is for, and the deposit or balance to open it: not checked, the site refused access.
 
 - HBL Conventional Current Account
 - HBL Regular PLS Saving Account
@@ -132,8 +134,8 @@ No PDF of this data has the Islamic fees of the bank. Chat answers say "Islamic 
 
 ### HBL Islamic Asaan Current Account
 
-- **Who it is for:** Resident Pakistanis only. ([page](https://www.hbl.com/islamic/islamic-accounts/islamic-current/hbl-islamic-asaanaccount), web search, page not opened)
-- **Deposit or balance to open it:** Opens with Rs. 100. ([page](https://www.hbl.com/islamic/islamic-accounts/islamic-current/hbl-islamic-asaanaccount), web search, page not opened)
+- **Who it is for:** Resident Pakistanis only. ([page](https://www.hbl.com/islamic/islamic-accounts/islamic-current/hbl-islamic-asaanaccount), web search, page not opened) **Not for chat answers.**
+- **Deposit or balance to open it:** Opens with Rs. 100. ([page](https://www.hbl.com/islamic/islamic-accounts/islamic-current/hbl-islamic-asaanaccount), web search, page not opened) **Not for chat answers.**
 
 ## UBL (conventional)
 
@@ -320,12 +322,12 @@ On the website: **UBL Ameen Zindagi Account (the PDF does not say for whom it is
 
 ### MCB Asaan Account
 
-- **Deposit or balance to open it:** Opening deposit PKR 100. No minimum balance. ([page](https://www.mcb.com.pk/personal/deposit-accounts/current-deposit/mcb-asaan-account), web search, page not opened)
-- **Who it is for:** not found: the website refuses access, the page was not opened
+- **Deposit or balance to open it:** Opening deposit PKR 100. No minimum balance. ([page](https://www.mcb.com.pk/personal/deposit-accounts/current-deposit/mcb-asaan-account), web search, page not opened) **Not for chat answers.**
+- **Who it is for:** not checked, the site refused access
 
 ### Other entries of the PDF files (21)
 
-Who it is for, and the deposit or balance to open it: not found: the website refuses access, the page was not opened.
+Who it is for, and the deposit or balance to open it: not checked, the site refused access.
 
 - MCB regular current account
 - MCB regular savings account
@@ -353,28 +355,28 @@ Who it is for, and the deposit or balance to open it: not found: the website ref
 
 ### Allied Current Account (categories 1001, 1008)
 
-- **Deposit or balance to open it:** Opening deposit PKR 1,000. ([page](https://www.abl.com/minimum-balance-pakistani-banks/), web search, page not opened)
+- **Deposit or balance to open it:** Opening deposit PKR 1,000. ([page](https://www.abl.com/minimum-balance-pakistani-banks/), web search, page not opened) **Not for chat answers.**
 - **Deposit or balance to open it:** Minimum balance Rs. 25,000 for the conventional current account. It differs from the PDF and from another page of the site, see "Conflicts". ([page](https://www.abl.com/islamic/islamic-vs-conventional-banking/), web search, page not opened) **Not for chat answers.**
-- **Who it is for:** not found: the website refuses access, the page was not opened
+- **Who it is for:** not checked, the site refused access
 
 ### Allied Asaan Account (the PDF has no such account)
 
 - **Who it is for:** Individuals who may have no formal papers about their income, people in Pakistan without a bank account or with little access to banks. ([page](https://www.abl.com/personal/accounts/), website, read by me)
-- **Who it is for:** Residents with a CNIC or SNIC. ([page](https://www.abl.com/personal/accounts/current/allied-asaan-account/), web search, page not opened)
+- **Who it is for:** Residents with a CNIC or SNIC. ([page](https://www.abl.com/personal/accounts/current/allied-asaan-account/), web search, page not opened) **Not for chat answers.**
 - **Deposit or balance to open it:** No minimum balance. ([page](https://www.abl.com/personal/accounts/), website, read by me)
-- **Deposit or balance to open it:** No minimum balance. ([page](https://www.abl.com/personal/accounts/current/allied-asaan-account/), web search, page not opened)
-- **Deposit or balance to open it:** Opening deposit PKR 100. ([page](https://www.abl.com/minimum-balance-pakistani-banks/), web search, page not opened)
-- **Variants:** Current and saving, conventional. ([page](https://www.abl.com/personal/accounts/current/allied-asaan-account/), web search, page not opened)
+- **Deposit or balance to open it:** No minimum balance. ([page](https://www.abl.com/personal/accounts/current/allied-asaan-account/), web search, page not opened) **Not for chat answers.**
+- **Deposit or balance to open it:** Opening deposit PKR 100. ([page](https://www.abl.com/minimum-balance-pakistani-banks/), web search, page not opened) **Not for chat answers.**
+- **Variants:** Current and saving, conventional. ([page](https://www.abl.com/personal/accounts/current/allied-asaan-account/), web search, page not opened) **Not for chat answers.**
 - **Claim of the bank:** "zero service charges". This is only the claim of the bank. It does not mean that cards or cheque books are free. ([page](https://www.abl.com/personal/accounts/), website, read by me)
 
 ### Allied Basic Banking Account
 
-- **Deposit or balance to open it:** Opening deposit PKR 1,000. ([page](https://www.abl.com/minimum-balance-pakistani-banks/), web search, page not opened)
-- **Who it is for:** not found: the website refuses access, the page was not opened
+- **Deposit or balance to open it:** Opening deposit PKR 1,000. ([page](https://www.abl.com/minimum-balance-pakistani-banks/), web search, page not opened) **Not for chat answers.**
+- **Who it is for:** not checked, the site refused access
 
 ### Other entries of the PDF files (13)
 
-Who it is for, and the deposit or balance to open it: not found: the website refuses access, the page was not opened.
+Who it is for, and the deposit or balance to open it: not checked, the site refused access.
 
 - Allied Regular Saving Account
 - Allied Salary Management Account, current (categories 1015, 1024, 1027, 1028)
@@ -488,4 +490,4 @@ On the website: **Meezan Digital Freelancer Account (current and savings)**
 
 ## Count
 
-89 entries of the PDF files and 1 only from the website, 216 rows: 91 found (78 website, 3 website, read by me, 10 web search, page not opened), 125 not found.
+89 entries of the PDF files and 1 only from the website, 216 rows: 91 found (78 website, 3 website, read by me, 10 web search, page not opened), 22 not found, 103 not checked.

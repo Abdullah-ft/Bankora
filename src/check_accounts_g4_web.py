@@ -20,7 +20,7 @@ from db import ROOT
 PAGES = ROOT / "data/raw_web"
 EVERY = [*ACCOUNTS, *SPECIAL, *ONLY_WEB]
 KIND = {"who_for": "Who it is for", "open": "Deposit or balance to open it", "limit": "Limits", "variant": "Variants", "claim": "Claim of the bank"}
-NOBODY = "not found: the website refuses access, the page was not opened"
+NOBODY = "not checked, the site refused access"  # the words of the user for a chat answer
 
 
 @cache
@@ -43,11 +43,11 @@ def in_pdf(bank, number, quote):
 
 
 def account_rows():
-    """Each account with its website rows. For the banks that refuse access, a missing field is "not found"."""
+    """Each account with its website rows. For the banks that refuse access, a missing field is "not_opened"."""
     for a in EVERY:
         rows = list(WEB.get(a["key"], []))
         if a["bank"] in REFUSED:
-            rows += [{"kind": k, "status": "not_found", "text": NOBODY, "page": None, "quote": [], "web_name": None, "for_chat": True, "source": SAVED} for k in ("who_for", "open") if not any(r["kind"] == k for r in rows)]
+            rows += [{"kind": k, "status": "not_opened", "text": NOBODY, "page": None, "quote": [], "web_name": None, "for_chat": True, "source": SAVED} for k in ("who_for", "open") if not any(r["kind"] == k for r in rows)]
         yield a, rows
 
 
@@ -67,7 +67,9 @@ def check():
     marked = {s: sum(r["source"] == s for _, r in found) for s in (READ_BY_ME, SEARCH)}
     show(marked == {READ_BY_ME: 3, SEARCH: 10}, f"{marked[READ_BY_ME]} rows read by the user, {marked[SEARCH]} rows of a web search", str(marked))
     bad = [a["key"] for a, rows in account_rows() for r in rows if r["status"] != "found" and (r["page"] or r["quote"] or not r["text"].startswith("not "))]
-    show(not bad, "\"not found\" has no page and no words", str(bad))
+    show(not bad, "\"not found\" and \"not checked\" have no page and no words", str(bad))
+    wrong = [a["key"] for a, rows in account_rows() for r in rows if (r["status"] == "not_opened") != (r["text"] == NOBODY) or r["status"] == "not_opened" and a["bank"] not in REFUSED]
+    show(not wrong, "\"not checked, the site refused access\" is its own status, only for HBL, MCB and Allied", str(wrong))
     gaps = [f"{a['key']}: {k}" for a, rows in account_rows() for k in ("who_for", "open") if not any(r["kind"] == k for r in rows)]
     show(not gaps, "every entry has who it is for and the deposit, also if it is \"not found\"", str(gaps))
     used = sorted({p for p, _ in quotes if p not in READ})
@@ -83,9 +85,10 @@ def check():
     show(islamic == [a["key"] for a in ONLY_WEB], "the Islamic account of HBL is only in the website facts, not in the PDF files", str(islamic))
     fees = [r["text"] for _, r in found if r["kind"] != "claim" and re.search(r"(?i)\b(fees?|charges?|waive[dr]?|per leaf|cashback|interest)\b", r["text"])]
     show(not fees, "no fee and no \"interest\" in the rows", str(fees))
-    hidden = [(a["key"], r["page"]) for a, r in found if not r["for_chat"]]
+    wrong = [a["key"] for a, rows in account_rows() for r in rows if r["for_chat"] == (r["source"] == SEARCH)]
+    show(not wrong, "the web search facts, and only they, are not for chat answers", str(wrong))
     shown = [r["text"] for a, r in found if a["key"] == "abl_current" and r["for_chat"] and "25,000" in r["text"]]
-    show([k for k, _ in hidden] == ["abl_current"] and hidden[0][1].endswith("/islamic-vs-conventional-banking/") and not shown, "the Rs. 25,000 of the Allied current account is not for chat answers", f"{hidden} {shown}")
+    show(not shown, "so the Rs. 25,000 of the Allied current account is not either", str(shown))
     claims = [(a["key"], r["text"]) for a, r in found if r["kind"] == "claim"]
     show([k for k, _ in claims] == ["abl_asaan"] and "only the claim of the bank" in claims[0][1] and "does not mean that cards or cheque books are free" in claims[0][1], "\"zero service charges\" stands only as the claim of the bank", str(claims))
     plus = next(a for a in ACCOUNTS if a["key"] == "meezan_plus")
@@ -149,15 +152,15 @@ def review(_):
             title = f"{a['group'].capitalize()} (the PDF has no such account)" if a["type"] == "not found" else a["name"].replace(': not found (only "Meezan Payroll Partner" is named)', "")
             out += [f"### {title}", "", *lines(rs)]
         out += ["### Names that belong to no group", "", *(f"- {n}: {text}. Words: {proof(q)}." for b, l, n, text, q in NAMES if (b, l) == (bank, line)), ""] if any((b, l) == (bank, line) for b, l, *_ in NAMES) else []
-    count = {s: sum(r["status"] == s for _, r in rows) for s in ("found", "not_found")}
-    out += ["## Count", "", f"{len(EVERY) - len(ONLY_WEB)} entries of the PDF files and {len(ONLY_WEB)} only from the website, {len(rows)} rows: {count['found']} found ({', '.join(f'{sum(r['source'] == s for _, r in rows if r['status'] == 'found')} {s}' for s in (SAVED, READ_BY_ME, SEARCH))}), {count['not_found']} not found."]
+    count = {s: sum(r["status"] == s for _, r in rows) for s in ("found", "not_found", "not_opened")}
+    out += ["## Count", "", f"{len(EVERY) - len(ONLY_WEB)} entries of the PDF files and {len(ONLY_WEB)} only from the website, {len(rows)} rows: {count['found']} found ({', '.join(f'{sum(r['source'] == s for _, r in rows if r['status'] == 'found')} {s}' for s in (SAVED, READ_BY_ME, SEARCH))}), {count['not_found']} not found, {count['not_opened']} not checked."]
     return "\n".join(out) + "\n"
 
 
 def write(found):
-    rows = [{"source": r["source"], "account_key": a["key"], "bank": a["bank"], "product_line": a["line"], "account_name": a["name"], "web_name": r["web_name"], "kind": r["kind"], "status": r["status"], "for_chat": r["for_chat"], "text": r["text"],
+    rows = [{"source": r["source"], "account_key": a["key"], "bank": a["bank"], "product_line": a["line"], "account_type": a["type"], "account_name": a["name"], "web_name": r["web_name"], "kind": r["kind"], "status": r["status"], "for_chat": r["for_chat"], "text": r["text"],
              "page_address": page(r["page"])[0] if r["page"] else None, "pdf_page": None, "date_checked": CHECKED if r["text"] != NOBODY else None, "quote": " [...] ".join(r["quote"]) or None} for a, rs in account_rows() for r in rs]
-    rows += [{"source": "SBP rule", "account_key": "sbp_asaan", "bank": None, "product_line": None, "account_name": "Asaan Account (rule for all banks)", "web_name": None, "kind": k, "status": "found", "for_chat": True, "text": text, "page_address": None, "pdf_page": p,
+    rows += [{"source": "SBP rule", "account_key": "sbp_asaan", "bank": None, "product_line": None, "account_type": "asaan", "account_name": "Asaan Account (rule for all banks)", "web_name": None, "kind": k, "status": "found", "for_chat": True, "text": text, "page_address": None, "pdf_page": p,
               "date_checked": None, "quote": " [...] ".join(q).replace("\uf0b7 ", "")} for k, text, p, q in SBP]
     save("structured_accounts_g4_web", rows, check_note="Group 4, part B. Website facts of the day in date_checked, not loaded. source says who read the page: website = Claude Code; website, read by me = the user; web search, page not opened = nobody. The PDF always wins. quote = words of the page; [...] joins parts of the same page.", is_checked=False, rules=RULES,
          questions=[{"question": q, "status": s, "answer": t, "quotes": [{"page_address": page(p)[0], "quote": w} for p, w in ws]} for q, _, s, t, ws in QUESTIONS],

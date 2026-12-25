@@ -8,7 +8,7 @@ user, not in git, because it holds whole pages of the banks. The check needs it.
 A row of WEB belongs to an account of the PDF files by "key". "web_name" = the name on the website, if one PDF account has several pages or
 if only the website has the account. Each fact has a source: SAVED (page read by the program and saved), READ_BY_ME (page read by the user, who gave
 the text) or SEARCH (web search, page not opened, so there are no words of the page). HBL, MCB and Allied refuse automated access: what
-nobody has found for their accounts is "not found".
+nobody has looked up for their accounts gets the status "not_opened", not "not_found".
 """
 CHECKED = "2026-12-25"
 SAVED, READ_BY_ME, SEARCH = "website", "website, read by me", "web search, page not opened"
@@ -22,6 +22,8 @@ MCB_ASAAN_PAGE, HBL_ISLAMIC_PAGE = "https://www.mcb.com.pk/personal/deposit-acco
 RULES = [  # of the user
     "No fee rows from websites. \"Zero service charges\" is only a claim of the bank. It does not mean that cards or cheque books are free.",
     "Where the website and the PDF differ, chat answers use the PDF.",
+    "Web search facts are never shown in a chat answer, as long as nobody has opened the page.",
+    "\"not checked, the site refused access\" is said with these words, never as \"not found\" or \"does not exist\".",
     "The Rs. 25,000 minimum balance of the Allied current account (website) is never shown in a chat answer.",
     "The \"not found\" rows of the PDF files stay as they are.",
     "HBL and Allied also have Islamic accounts, but their Islamic fee schedules are not in the data. Chat answers say \"Islamic fees for this bank are not in my data\", never that the bank has no Islamic account.",
@@ -52,7 +54,7 @@ def _row(kind, status, text, page=None, quote=(), web_name=None, source=SAVED):
 
 
 def searched(kind, address, text, name=None):
-    return _row(kind, "found", text, address, (), name, SEARCH)
+    return {**_row(kind, "found", text, address, (), name, SEARCH), "for_chat": False}
 
 
 def who(page, text, *quote, name=None):
@@ -230,7 +232,7 @@ web("abl_asaan", who(ALLIED_LIST, "Individuals who may have no formal papers abo
     searched("variant", ABL_ASAAN_PAGE, "Current and saving, conventional.", ABL_ASAAN),
     _row("claim", "found", "\"zero service charges\". This is only the claim of the bank. It does not mean that cards or cheque books are free.", ALLIED_LIST, ["zero service charges"], ABL_ASAAN))
 web("abl_current", searched("open", ABL_MINIMUM, "Opening deposit PKR 1,000."),
-    {**searched("open", ABL_COMPARED, "Minimum balance Rs. 25,000 for the conventional current account. It differs from the PDF and from another page of the site, see \"Conflicts\"."), "for_chat": False})
+    searched("open", ABL_COMPARED, "Minimum balance Rs. 25,000 for the conventional current account. It differs from the PDF and from another page of the site, see \"Conflicts\"."))
 web("abl_basic", searched("open", ABL_MINIMUM, "Opening deposit PKR 1,000."))
 web("mcb_asaan", searched("open", MCB_ASAAN_PAGE, "Opening deposit PKR 100. No minimum balance."))
 web("hbl_islamic_asaan", searched("who_for", HBL_ISLAMIC_PAGE, "Resident Pakistanis only."), searched("open", HBL_ISLAMIC_PAGE, "Opens with Rs. 100."))
