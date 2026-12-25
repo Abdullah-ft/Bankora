@@ -2,7 +2,7 @@
 
     python src/test_router.py                # all
     python src/test_router.py offline        # no LLM: number check, fallbacks, questions (fake models)
-    python src/test_router.py offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures), 5 (their causes), 6 (questions of real users), 7 (Islamic), 8 (accounts) or 9 (what an account costs in a year)
+    python src/test_router.py offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures), 5 (their causes), 6 (questions of real users), 7 (Islamic), 8 (accounts), 9 (what an account costs in a year) or 10 (the same for every account)
     python src/test_router.py live 1 3       # part 1 of 3 of the cases with the real models
     python src/test_router.py live 1 3 --show    # also prints the answers
     python src/test_router.py live --cases 4,24  # only these cases
@@ -638,36 +638,55 @@ YEAR = "What will be cut from me in a year?"
 # (message, what the LLM reads, words that the reply must have or must not have). Each is asked with a right reading, with two wrong ones, and without a model
 YEARLY = [
     (f"I have UBL Asaan account. {YEAR}", dict(banks=["UBL"], account="Asaan account"),
-     ["UBL Asaan Account (conventional)", "- debit card annual fee, UBL PayPak Debit Card: PKR 2,000, yearly, tax is extra (PDF page 41)", "debit card annual fee, UBL VISA Premium Plus Debit Card: PKR 4,000, yearly",
-      "- SMS alerts, branch transactions: PKR 250, monthly, tax is extra. Taken every month, no matter how many SMS are sent (PDF page 42)",
+     ["UBL Asaan Account (conventional)", "Every year or month:\n- SMS alerts, branch transactions: PKR 250, monthly, tax is extra. Taken every month, no matter how many SMS are sent (PDF page 42)\n",
+      "Debit card annual fee. You pay only for the card that you have. Yearly, tax is extra (PDF page 41):\n- PKR 2,000: UBL PayPak Debit Card\n- PKR 2,500: UBL UnionPay Debit Card\n"
+      "- PKR 3,000: UBL Mastercard Premium Debit Card, UBL VISA Premium Debit Card\n- PKR 4,000: UBL VISA Premium Plus Debit Card\n",
       "- account service charge: free, monthly. No minimum balance charges (PDF page 12)", "- SMS alerts, digital transactions: free, monthly",
-      "- ATM withdrawal, other bank's ATM: PKR 35, per transaction, tax is extra. 1Link and Mnet ATMs (PDF page 40)", "other-bank transfer (IBFT), app or internet: 0.1%", "cheque book: free, per leaf",
-      "I give no yearly total", "UBL Ameen Asaan Account", "!PDF page 81", "!PDF page 82", "!Account (islamic)", "!Which account"]),
+      "- ATM withdrawal, other bank's ATM: PKR 35, per transaction, tax is extra. 1Link and Mnet ATMs (PDF page 40)",
+      "- other-bank transfer (IBFT), app or internet; ATM, two different rules in the PDF: PDF pages 10, 38 and 40 say free up to Rs. 25,000 per month for all of these together, then 0.1% of the amount or PKR 200 per transfer, "
+      "whichever is lower, tax is included. PDF page 38 also says free from Rs. 1 to 50,000.\n",
+      "- cheque book: free, per leaf. PLS (saving) accounts, all currencies. All other accounts, all currencies (PDF page 9)\n",
+      "- cheque book, customized on order, 3 sizes: PKR 8.25 to 14.30, per leaf, tax is included (PDF page 11)\n",
+      "I give no yearly total", "UBL Ameen Asaan Account", "!contradicts", "!Not clear", "!PDF page 81", "!PDF page 82", "!Account (islamic)", "!Which account"]),
     (f"I have ABL Asaan account. {YEAR}", dict(banks=["ABL"], account="Asaan account"),
-     ["Allied Asaan Account (conventional)", "- debit card annual fee, UPI PayPak Basic: PKR 2,200, yearly, tax is extra. One fee for issuance, annual and renewal, taken in advance (PDF page 9)",
-      "SMS alerts, branch transactions: PKR 250, monthly, tax is extra. Current account (PDF page 16)", "SMS alerts, branch transactions: PKR 425, monthly, tax is extra. Saving account (PDF page 16)",
-      "- account service charge, Allied current accounts other than the regular Current Account: PKR 50, monthly, tax is included. Only if the monthly average balance is below Rs. 25,000",
+     ["Allied Asaan Account (conventional)", "Every year or month:\n- SMS alerts, branch transactions: PKR 250, monthly, tax is extra. Current account (PDF page 16)\n"
+      "- SMS alerts, branch transactions: PKR 425, monthly, tax is extra. Saving account (PDF page 16)\nDebit card annual fee.",
+      "Yearly, tax is extra. One fee for issuance, annual and renewal, taken in advance (PDF page 10):\n- PKR 2,200: UPI PayPak Basic (PDF page 9)\n- PKR 2,900: UPI & PayPak Classic, UPI & PayPak Classic Plus\n"
+      "- PKR 3,200: UPI & PayPak Gold & Visa Sapphire\n- PKR 3,400: Visa Classic\n- PKR 5,000: UPI Platinum\n- PKR 6,000: Visa Platinum & Visa Sapphire 200\n"
+      "- PKR 21,000: Visa Premium. A monthly fee of Rs. 3,000 is added when the balance is not kept\n- free: Virtual Debit Card\n- free: Visa Infinite. Free only with a monthly average balance of Rs. 5 million",
+      "else Rs. 8,000 per month", "blocked after 2 months",
+      "Not clear, ask the bank:\n- account service charge, Allied current accounts other than the regular Current Account: PKR 50, monthly, tax is included. Only if the monthly average balance is below Rs. 25,000",
+      "- account service charge, Allied saving products other than the Regular Saving Account: PKR 50, monthly, tax is included. Only if the monthly average balance is below Rs. 10,000",
       "The PDF does not name this account in this rule", "\"zero service charges\"", "website, 25 December 2026", "- SMS alerts, digital transactions", "does not mean that it is free",
+      "- own-bank transfer, branch: free, per transaction. Current account: Within the city and to another city. Saving account: Within the city (PDF page 2)\n",
+      "- mobile or WhatsApp banking subscription: free, monthly and yearly. myABL internet and app banking, registration. myABL internet and app banking, yearly subscription (PDF page 13)\n",
       "cheque book: PKR 35, per leaf", "cheque book: PKR 45, per leaf", "!Youth", "!Vouch", "!USD", "!account service charge: free", "!Ameen", "!Regular Current Account in Rupees"]),
     (f"I have Meezan Asaan account. {YEAR}", dict(banks=["Meezan"], account="Asaan account"),
-     ["Meezan Asaan Current Account (islamic)", "- debit card annual fee, PayPak: PKR 2,500, yearly, tax is extra. Only on activated cards (PDF page 14)", "SMS alerts, branch transactions: PKR 250, monthly",
+     ["Meezan Asaan Current Account (islamic)", "Yearly, tax is extra. Only on activated cards (PDF page 14):\n- PKR 2,500: PayPak\n- PKR 3,500: Visa Classic Card, Mastercard Classic Card\n",
+      "- PKR 30,000: Mastercard World Card. Only issued with a first deposit or an average monthly balance of at least PKR 500,000 (PDF page 16)\n", "SMS alerts, branch transactions: PKR 250, monthly",
       "SMS alerts, branch transactions, Meezan Asaan Current Account: free, monthly. Only for the first subscription (PDF page 16)", "One free primary card per account", "cheque book: free, per leaf. Current account (PDF page 12)",
       "cheque book: PKR 25, per leaf", "Not found in the PDF. This does not mean that it is free:", "- account service charge", "!Student", "!USD", "!Ameen", "!account service charge: free"]),
     (f"I have HBL Asaan account. {YEAR}", dict(banks=["HBL"], account="Asaan account"),
-     ["HBL Asaan Account (conventional)", "- debit card annual fee, PayPak Chip: PKR 2,200, yearly, tax is extra (PDF page 20)", "debit card issuance fee, PayPak Chip: free, one time. Free for the first year. The normal annual fee is charged from the second year (PDF page 21)",
+     ["HBL Asaan Account (conventional)", "Yearly, tax is extra (PDF page 20):\n- PKR 2,200: PayPak Chip\n", "debit card issuance fee, PayPak Chip: free, one time. Free for the first year. The normal annual fee is charged from the second year (PDF page 21)",
       "SMS alerts, branch transactions: PKR 325, monthly, tax is extra", "SMS alerts, digital transactions: free", "- account service charge: free, monthly. No service charge (PDF page 17)", "ATM withdrawal, other bank's ATM: PKR 35",
-      "cheque book: PKR 40, per leaf", "- debit card issuance fee (other cards)", "!Nisa Asaan", "!USD", "!below Rs. 50,000", "!Ameen"]),
+      "cheque book: PKR 40, per leaf", "- debit card issuance fee (other cards)", "!Not clear", "!Nisa Asaan", "!USD", "!below Rs. 50,000", "!Ameen"]),
     ("Mera UBL Asaan account hai. Saal mein mere account se kya kya katega?", dict(banks=["UBL"], account="Asaan account", language="ur"),
-     ["UBL Asaan Account (conventional)", "Har saal ya mahine", "debit card annual fee, UBL PayPak Debit Card: PKR 2,000, yearly, tax alag hai (PDF page 41)", "PKR 250, monthly, tax alag hai", "Free:", "Istemal par", "Saal ka total nahi",
-      "UBL Ameen Asaan Account", "!tax is extra", "!I give"]),
+     ["UBL Asaan Account (conventional)", "Har saal ya mahine", "Debit card annual fee. Sirf us card ki lagti hai jo aap ke paas hai. Yearly, tax alag hai (PDF page 41):\n- PKR 2,000: UBL PayPak Debit Card\n", "PKR 250, monthly, tax alag hai", "Free:",
+      "Istemal par", "PDF mein do alag rules hain: ", "PDF pages 10, 38 aur 40 par", "customized, order par, 3 sizes: PKR 8.25 se 14.30, per leaf", "Saal ka total nahi", "UBL Ameen Asaan Account", "!tax is extra", "!I give", "!two different"]),
     (f"I have UBL Ameen Asaan account. {YEAR}", dict(banks=["UBL Ameen"], account="Asaan account"),
-     ["UBL Ameen Asaan Account (islamic)", "UBL Ameen PayPak Debit Card: PKR 2,000, yearly, tax is extra (PDF page 81)", "PDF page 82", "cheque book: free, per leaf (PDF page 74)", "- account service charge\n", "!PDF page 41", "!PDF page 42", "!account service charge: free"]),
+     ["UBL Ameen Asaan Account (islamic)", "Yearly, tax is extra (PDF page 81):\n- PKR 2,000: UBL Ameen PayPak Debit Card\n", "PDF page 82", "cheque book: free, per leaf (PDF page 74)", "- account service charge\n", "!two different", "!PDF page 41", "!PDF page 42", "!account service charge: free"]),
     ("I have MCB Asaan account. Which charges will I pay per year?", dict(banks=["MCB"], account="Asaan account"),
-     ["MCB Asaan Account (conventional)", "SMS alerts, branch transactions: PKR 135, monthly", "PayPak Classic, PayPak Gold: PKR 2,500, yearly", "- account service charge\n", "MCB: free means Rs. 1 plus tax", "!PKR 250", "!Remittance", "!Regular current"]),
+     ["MCB Asaan Account (conventional)", "SMS alerts, branch transactions: PKR 135, monthly", "- PKR 2,500: PayPak Classic, PayPak Gold\n", "- PKR 12,000, quarterly: Visa Signature. Taken every quarter. Waived with a quarterly average of Rs. 2 million",
+      "- account service charge\n", "MCB: free means Rs. 1 plus tax", "!PKR 250", "!Remittance", "!Regular current"]),
     ("What are the yearly charges of the HBL current account?", dict(banks=["HBL"], account="current account"),
-     ["HBL", "- account service charge: free, monthly. Conventional Current Account (PDF page 17)", "A Conventional Current Account pays nothing", "!Regular PLS", "!Asaan"]),
+     ["HBL", "- account service charge: free, monthly. Conventional Current Account (PDF page 17)", "A Conventional Current Account pays nothing", "!Not clear", "!Regular PLS", "!Asaan"]),
     ("How much will HBL Nisa Saving cost me per year?", dict(banks=["HBL"], account="Nisa Saving"),
-     ["HBL", "Nisa", "PKR 50, monthly", "does not name HBL Nisa", "!account service charge: free"]),
+     ["HBL", "Nisa", "Not clear, ask the bank:\n- account service charge, HBL accounts other than", "PKR 50, monthly", "does not name HBL Nisa", "!account service charge: free"]),
+    (f"I have a UBL Urooj account. {YEAR}", dict(banks=["UBL"], account="Urooj account"),
+     ["UBL Urooj Current Account", "- SMS alerts, digital transactions: free, monthly. UBL Urooj Current Account (PDF page 12). The waiver of this account needs a year-to-date average balance of Rs. 50,000 or above (PDF page 13). "
+      "Free for normal accounts too (PDF page 42). Normal accounts: PKR and foreign currency accounts (PDF page 42)\n"]),
+    (f"I have an Allied Rising Star account. {YEAR}", dict(banks=["Allied"], account="Rising Star account"),
+     ["Rising Star", "- account service charge: not taken from this account. The PKR 50 rule names it as an exception (PDF page 15)\n", "!Not clear", "!does not name this account"]),
 ]
 
 
@@ -710,13 +729,16 @@ def test_yearly():
     state, _ = play("yn1", "What will be cut from my account in a year?", turn("fee", services=["card annual fee"]))
     show("Which bank and which account" in state["reply"] and "PKR" not in state["reply"], "without a bank: we ask for it", state["reply"])
     state, _ = play("yn1", "UBL Asaan", turn("accounts", continues=True, banks=["UBL"], account="Asaan", about=["list"]))
-    show("UBL Asaan Account (conventional)" in state["reply"] and "PKR 2,000, yearly" in state["reply"], "    and the answer to that brings the costs", state["reply"])
+    show("UBL Asaan Account (conventional)" in state["reply"] and "- PKR 2,000: UBL PayPak" in state["reply"], "    and the answer to that brings the costs", state["reply"])
     state, _ = play("yn2", f"I have UBL Rainbow account. {YEAR}", turn("accounts", banks=["UBL"], account="Rainbow account", about=["costs"]))
     show("no such account in my data" in state["reply"] and "PKR" not in state["reply"], "an account that is not in the data gets no costs", state["reply"])
     state, _ = play("yn3", f"I have HBL Islamic Asaan account. {YEAR}", turn("accounts", banks=["HBL"], account="Islamic Asaan account", about=["costs"]))
     show("Islamic fees for this bank are not in my data" in state["reply"] and "PKR" not in state["reply"], "HBL Islamic: no conventional costs instead", state["reply"])
 
-    # every account of the fee lists: no fee twice, none that is unknown reads like free, no line of another account
+
+def test_yearly_all():
+    """Every account of the fee lists"""
+    # no fee twice, none that is unknown reads like free, no line of another account
     bad = []
     with remember():  # the same rows for each account
         for language in ("en", "ur"):
@@ -724,9 +746,17 @@ def test_yearly():
                 if language == "ur" and bank != "HBL":
                     continue
                 out = yearly.answer("", name, [f"{answers.BANK_NAMES[bank]}{' Ameen' if (bank, line) == ('UBL', 'islamic') else ''}"], language)
-                lines = [x for x in "\n".join(s["text"] for s in out["sections"] if s["kind"] != "valid").split("\n") if x.startswith("- ")]
-                if not lines or len(lines) != len(set(lines)) or any("None" in x or "not_found" in x or re.search(r"\d", x) and "PDF page" not in x and "website" not in x for x in lines):
+                blocks = [s["text"].split("\n") for s in out["sections"] if s["kind"] != "valid"]
+                lines = [x for b in blocks for x in b if x.startswith("- ")]
+                paged = [x for b in blocks for x in b if x.startswith("- ") and "PDF page" not in b[0]]  # the heading of the card prices gives the page for its lines
+                free = [x.split(": free")[0] for b in blocks if b[0] == "Free:" for x in b[1:] if ": free" in x and "card" not in x.split(": free")[0]]  # two cards are two services
+                if not lines or len(lines) != len(set(lines)) or len(free) != len(set(free)) or any("None" in x or "not_found" in x for x in lines) \
+                        or any(re.search(r"\d", x) and "PDF page" not in x and "website" not in x for x in paged):
                     bad.append(f"{bank} {name} {language}: " + "\n".join(lines))
+                fits = yearly._find([name], bank, line)
+                dropped = [r["fee_id"] for r in yearly.collect(bank, line, fits, yearly.kind_of(fits))["regular"] if r["service"] == "card annual fee" and r["status"] == "charged" and answers._fee(r) not in "\n".join(lines)]
+                if dropped:
+                    bad.append(f"{bank} {name} {language}: prices not shown {dropped}")
     show(not bad, "every account of the fee lists: each line once and with its page", "\n\n".join(bad[:4]))
 
 
@@ -760,6 +790,8 @@ def offline(part=0):
         test_accounts()
     if part in (0, 9):
         test_yearly()
+    if part in (0, 10):
+        test_yearly_all()
     if part in (0, 7):
         test_islamic()
 
