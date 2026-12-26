@@ -16,7 +16,7 @@ export function Calculators({ here, language }: { here: (typeof PAGES)[number]["
           key={path}
           href={path}
           aria-current={here === path ? "page" : undefined}
-          className="flex min-h-10 items-center rounded-md px-3 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current]:bg-background aria-[current]:text-foreground aria-[current]:shadow-sm"
+          className="flex min-h-10 items-center rounded-md px-3 text-sm font-medium focus-line text-muted-foreground transition-colors hover:text-foreground aria-[current]:bg-background aria-[current]:text-foreground aria-[current]:shadow-sm"
         >
           {text(name, language)}
         </Link>

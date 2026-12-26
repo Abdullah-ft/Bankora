@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BankMark } from "@/components/bank-mark";
 import { DataTable, type Column } from "@/components/answer/data-table";
 import { text } from "@/lib/text";
 import type { AbroadBank, AbroadFee, AbroadPayment, AbroadPaymentBank, AbroadRates, Language } from "@/lib/types";
@@ -21,9 +22,12 @@ export function feeInWords(fee: AbroadFee, language: Language) {
 
 function BankName({ bank, language }: { bank: AbroadBank; language: Language }) {
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span className="font-medium">{bank.name}</span>
-      {bank.lowest && <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">{text("lowestFee", language)}</span>}
+    <span className="flex items-center gap-3">
+      <BankMark bank={bank.bank} />
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="font-medium">{bank.name}</span>
+        {bank.lowest && <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">{text("lowestFee", language)}</span>}
+      </span>
     </span>
   );
 }
@@ -45,8 +49,8 @@ export function FeesAbroad({ rates, language }: { rates: AbroadRates; language: 
     { head: text("page", language), cell: pageOf },
   ];
   return (
-    <div className="@container flex flex-col gap-3">
-      <DataTable over={text("cardAbroad", language)} title={text("normalFees", language)} columns={columns} rows={rates.banks} />
+    <div className="panel arrive @container flex flex-col gap-3 p-4 sm:p-6">
+      <DataTable over={text("cardAbroad", language)} title={text("normalFees", language)} columns={columns} rows={rates.banks} middle />
       {rates.why && <p>{text(rates.why === "unknown" ? "noLowestFeeUnknown" : "noLowestFeeOverlap", language)}</p>}
     </div>
   );
@@ -74,41 +78,49 @@ export function PaymentAbroad({ result, language }: { result: AbroadPayment; lan
     { head: text("page", language), cell: pageOf },
   ];
   return (
-    <section ref={top} tabIndex={-1} aria-label={text("result", language)} className="@container flex scroll-mt-36 flex-col gap-3 outline-none sm:scroll-mt-28">
+    <section ref={top} tabIndex={-1} aria-label={text("result", language)} className="panel arrive @container flex scroll-mt-40 flex-col gap-3 p-4 outline-none sm:scroll-mt-36 sm:p-6">
       <p className="font-medium">
         {`${money(result.amount)}, ${text(result.filer ? "isFiler" : "isNotFiler", language)}, ${result.region}`}
       </p>
-      <DataTable over={text("cardAbroad", language)} title={text("extraCosts", language)} columns={columns} rows={result.banks} />
+      <DataTable over={text("cardAbroad", language)} title={text("extraCosts", language)} columns={columns} rows={result.banks} middle />
       {result.why && <p>{text("noLowestFeeUnknown", language)}</p>}
       <p className="text-sm text-muted-foreground">{text("lowToHigh", language)}</p>
     </section>
   );
 }
 
-/** What the visitor must know: the use, the card, what is missing in the total, and the notes of single banks */
-export function AboutAbroad({ rates, language }: { rates: AbroadRates | null; language: Language }) {
-  const page = (pages: number[]) => `(${text("page", language)} ${pages.join(", ")})`;
+/** Beside the form: which card, and what is not in the total */
+export function AboutAbroad({ language }: { language: Language }) {
   return (
-    <section className="flex flex-col gap-3 rounded-lg border bg-muted p-4 sm:p-5">
+    <aside className="flex flex-col gap-3 self-start rounded-xl border bg-muted p-4 sm:p-6">
       <h2 className="font-heading text-lg font-semibold">{text("goodToKnow", language)}</h2>
       <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-muted-foreground">
         {(["abroadCard", "abroadExchange", "abroadBefore"] as const).map((key) => <li key={key}>{text(key, language)}</li>)}
-        {rates?.banks.map((bank) => (
-          [
-            bank.condition && <li key={`${bank.bank} condition`}>{bank.name} {page(bank.pages)}: <span lang="en">{bank.condition}</span></li>,
-            bank.other_list && (
-              <li key={`${bank.bank} other`}>
-                {text("ameenList", language).replace("{bank}", bank.name)} {feeInWords(bank.other_list, language)} {page(bank.other_list.pages)}.
-              </li>
-            ),
-            bank.paypak && (
-              <li key={`${bank.bank} paypak`}>
-                {text("paypakCard", language).replace("{bank}", bank.name).replace("{cards}", bank.paypak.cards.join(", ")).replace("{page}", page(bank.paypak.pages))}
-              </li>
-            ),
-          ]
-        ))}
       </ul>
+    </aside>
+  );
+}
+
+/** The conditions of single banks, as they stand in their lists */
+export function BankNotes({ banks, language }: { banks: AbroadBank[]; language: Language }) {
+  const page = (pages: number[]) => `(${text("page", language)} ${pages.join(", ")})`;
+  const notes = banks.flatMap((bank) => [
+    bank.condition && <li key={`${bank.bank} condition`}>{bank.name} {page(bank.pages)}: <span lang="en">{bank.condition}</span></li>,
+    bank.other_list && (
+      <li key={`${bank.bank} other`}>
+        {text("ameenList", language).replace("{bank}", bank.name)} {feeInWords(bank.other_list, language)} {page(bank.other_list.pages)}.
+      </li>
+    ),
+    bank.paypak && (
+      <li key={`${bank.bank} paypak`}>
+        {text("paypakCard", language).replace("{bank}", bank.name).replace("{cards}", bank.paypak.cards.join(", ")).replace("{page}", page(bank.paypak.pages))}
+      </li>
+    ),
+  ]).filter(Boolean);
+  return notes.length > 0 && (
+    <section className="flex flex-col gap-3">
+      <h2 className="font-heading text-lg font-semibold">{text("bankNotes", language)}</h2>
+      <ul className="flex max-w-4xl list-disc flex-col gap-2 pl-5 text-muted-foreground">{notes}</ul>
     </section>
   );
 }

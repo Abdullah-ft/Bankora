@@ -2,7 +2,7 @@ import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const BOX =
-  "h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50";
+  "h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-base transition-colors focus-line hover:border-ring focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 type FieldProps = { label: string; hint?: string; className?: string };
 
@@ -68,7 +68,7 @@ export function ChoiceField({ label, value, choices, onChange, children }: { lab
         {choices.map((choice) => (
           <label
             key={choice.value}
-            className="relative flex min-h-11 min-w-12 cursor-pointer items-center justify-center rounded-lg border border-input bg-card px-4 text-base tabular-nums hover:bg-accent has-checked:border-primary has-checked:bg-secondary has-checked:font-medium has-checked:text-secondary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+            className="relative flex min-h-11 min-w-12 cursor-pointer items-center justify-center rounded-lg border border-input bg-card px-4 text-base tabular-nums transition-colors hover:border-ring hover:bg-accent has-checked:border-primary has-checked:bg-secondary has-checked:font-medium has-checked:text-secondary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/60"
           >
             <input type="radio" className="sr-only" name={name} value={choice.value} checked={value === choice.value} onChange={() => onChange(choice.value)} />
             {choice.name}

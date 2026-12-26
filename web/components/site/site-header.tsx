@@ -19,9 +19,9 @@ const PAGES = [
 export function SiteHeader({ path }: { path: string }) {
   const language = useLanguage();
   return (
-    <header className="sticky top-0 z-10 bg-background">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 px-3 pt-2 sm:h-14 sm:flex-nowrap sm:gap-6 sm:px-6 sm:pt-0">
-        <Link href="/" className="shrink-0 rounded-md outline-offset-4 max-sm:mr-auto">
+    <header className="sticky top-0 z-20 bg-background">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 px-4 pt-2.5 sm:h-18 sm:flex-nowrap sm:gap-8 sm:px-6 sm:pt-0">
+        <Link href="/" className="focus-line shrink-0 rounded-md max-sm:mr-auto">
           <Logo />
         </Link>
         {/* On a phone the four pages have a line of their own */}
@@ -34,7 +34,7 @@ export function SiteHeader({ path }: { path: string }) {
                 href={page.path}
                 aria-current={path === page.path ? "page" : here || undefined}
                 className={cn(
-                  "relative flex h-10 items-center rounded-md px-2 text-sm font-medium text-muted-foreground hover:text-foreground",
+                  "focus-line relative flex h-10 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:text-base",
                   // The orange dot of the logo marks the page that is open
                   here && "text-foreground after:absolute after:bottom-0.5 after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rounded-full after:bg-highlight",
                 )}
@@ -44,8 +44,10 @@ export function SiteHeader({ path }: { path: string }) {
             );
           })}
         </nav>
-        <LanguageSwitch />
-        <ThemeSwitch />
+        <div className="flex items-center gap-2">
+          <LanguageSwitch />
+          <ThemeSwitch />
+        </div>
       </div>
       <NoticeBar />
     </header>

@@ -2,6 +2,8 @@
 
 import { ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
+import { BankMark } from "@/components/bank-mark";
+import { Page, PageTitle } from "@/components/layout/page";
 import { BANKS, RULES } from "@/lib/documents";
 import { usePageLanguage } from "@/lib/preferences";
 import { text } from "@/lib/text";
@@ -9,7 +11,7 @@ import { text } from "@/lib/text";
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-heading text-xl font-semibold">{title}</h2>
+      <h2 className="font-heading text-2xl font-semibold tracking-tight">{title}</h2>
       {children}
     </section>
   );
@@ -18,13 +20,10 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
 export function About() {
   const language = usePageLanguage();
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-10 sm:px-6 sm:py-14">
-      <div className="flex flex-col gap-3">
-        <h1 className="font-heading text-3xl font-semibold sm:text-4xl">{text("aboutTitle", language)}</h1>
-        <p className="text-lg text-muted-foreground">{text("aboutLead", language)}</p>
-      </div>
+    <Page narrow>
+      <PageTitle title={text("aboutTitle", language)} lead={text("aboutLead", language)} />
 
-      <section className="flex gap-3 rounded-lg border border-destructive/40 p-4">
+      <section className="flex gap-3 rounded-xl border border-destructive/40 p-5">
         <ShieldAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-destructive" />
         <div className="flex flex-col gap-1">
           <h2 className="font-heading font-semibold text-destructive">{text("privacy", language)}</h2>
@@ -34,10 +33,13 @@ export function About() {
 
       <Part title={text("documents", language)}>
         <ul className="border-t" lang="en">
-          {[...BANKS, RULES].map(({ short, document }) => (
-            <li key={short} className="grid grid-cols-[5rem_1fr] gap-3 border-b py-3">
-              <span className="font-semibold">{short}</span>
-              <span className="text-muted-foreground">{document}</span>
+          {[...BANKS, RULES].map(({ code, short, document }) => (
+            <li key={code} className="grid grid-cols-[5rem_1fr] items-center gap-4 border-b py-3">
+              <BankMark bank={code} />
+              <span className="flex flex-col">
+                <span className="font-semibold">{short}</span>
+                <span className="text-muted-foreground">{document}</span>
+              </span>
             </li>
           ))}
         </ul>
@@ -59,6 +61,6 @@ export function About() {
           ))}
         </ul>
       </Part>
-    </main>
+    </Page>
   );
 }

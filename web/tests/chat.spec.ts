@@ -176,7 +176,7 @@ test("on a phone the page does not scroll sideways, and the notes stay in view",
   await expect(page.getByRole("table")).toHaveCount(4);
   await expect(page.getByText("You asked").last()).toBeInViewport({ ratio: 1 }); // a long answer is read from its beginning
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-  expect(await page.locator("main").evaluate((main) => main.scrollWidth - main.clientWidth)).toBeLessThanOrEqual(0);
+  expect(await page.locator("main > .overflow-y-auto").evaluate((list) => list.scrollWidth - list.clientWidth)).toBeLessThanOrEqual(0);
   await expect(page.getByText("Fees valid 1 Jan - 30 Jun 2027", { exact: true })).toBeInViewport();
   await expect(page.getByText("Confirm with your branch", { exact: true })).toBeInViewport();
   await expect(page.getByRole("button", { name: "Send" })).toBeInViewport();

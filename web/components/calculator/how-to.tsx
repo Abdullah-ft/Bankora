@@ -10,13 +10,13 @@ import { cn } from "@/lib/utils";
 export function HowTo({ language }: { language: Language }) {
   const [open, setOpen] = useState(false);
   return (
-    <aside className="self-start rounded-lg border bg-muted lg:order-last">
+    <aside className="self-start rounded-xl border bg-muted lg:order-last">
       <button
         type="button"
         aria-expanded={open}
         aria-controls="how-to"
         onClick={() => setOpen(!open)}
-        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-lg px-4 text-left font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden"
+        className="flex min-h-12 w-full items-center justify-between focus-line gap-3 rounded-xl px-4 text-left font-medium lg:hidden"
       >
         {text("howToBox", language)}
         <ChevronDown aria-hidden className={cn("size-5 shrink-0 text-muted-foreground", open && "rotate-180")} />

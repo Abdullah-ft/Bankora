@@ -1,3 +1,4 @@
+import { BankMark } from "@/components/bank-mark";
 import { text, type TextKey } from "@/lib/text";
 import type { Comparison, CompareRow, Calculation, Language, YearlyLine } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -55,10 +56,11 @@ const Lowest = ({ language }: { language: Language }) => <span className="mt-1 b
 /** The totals alone, to read at once. On a phone one account below the other. */
 function Summary({ result, language }: { result: Comparison; language: Language }) {
   return (
-    <ul aria-label={text("summary", language)} className={cn("grid gap-x-4 rounded-lg border bg-card px-4 max-md:divide-y", result.columns.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
+    <ul aria-label={text("summary", language)} className={cn("grid panel gap-x-4 px-4 max-md:divide-y", result.columns.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
       {result.columns.map(({ result: one }) => (
         <li key={one.account.id} className="min-w-0 py-3">
-          <span className="flex flex-col items-start gap-1">
+          <span className="flex flex-col items-start gap-1.5">
+            <BankMark bank={one.account.bank} />
             <span className="font-medium">{one.account.name}</span>
             <Kind islamic={one.account.islamic} language={language} />
           </span>
@@ -84,8 +86,8 @@ export function ComparisonResult({ result, counted, language }: Props) {
     </div>
   );
   return (
-    <section ref={top} tabIndex={-1} aria-label={text("comparison", language)} className="flex scroll-mt-36 flex-col gap-5 outline-none sm:scroll-mt-28">
-      <h2 className="font-heading text-2xl font-semibold">{text("comparison", language)}</h2>
+    <section ref={top} tabIndex={-1} aria-label={text("comparison", language)} className="flex arrive scroll-mt-40 flex-col gap-5 outline-none sm:scroll-mt-36">
+      <h2 className="section-title">{text("comparison", language)}</h2>
       <Summary result={result} language={language} />
       <div className="flex flex-col gap-2">
         {result.why && <p>{text(result.why === "unknown" ? "noLowestUnknown" : "noLowestOverlap", language)}</p>}
@@ -94,8 +96,9 @@ export function ComparisonResult({ result, counted, language }: Props) {
       {/* The rows of the columns share their heights (subgrid): 1 for the name and 9 for the costs */}
       <div className={cn("grid gap-4 md:gap-y-0", result.columns.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
         {result.columns.map(({ card, result: one }) => (
-          <article key={one.account.id} className="min-w-0 rounded-lg border bg-card md:row-span-10 md:grid md:grid-rows-subgrid">
-            <header className="flex flex-col items-start gap-1 p-4">
+          <article key={one.account.id} className="panel min-w-0 md:row-span-10 md:grid md:grid-rows-subgrid">
+            <header className="flex flex-col items-start gap-1.5 p-4">
+              <BankMark bank={one.account.bank} />
               <Kind islamic={one.account.islamic} language={language} />
               <h3 className="font-heading text-lg leading-snug font-semibold">{one.account.name}</h3>
               <p className="text-sm text-muted-foreground">{card}</p>

@@ -1,3 +1,5 @@
+import { BankMark } from "@/components/bank-mark";
+import { bankCalled } from "@/lib/banks";
 import { text } from "@/lib/text";
 import type { CompareBlock, CompareTableData, Language } from "@/lib/types";
 import { DataTable, type Column } from "./data-table";
@@ -21,10 +23,21 @@ function Block({ block, language }: { block: CompareBlock; language: Language })
   );
 }
 
+/** The name of a bank with its logo, or the name of a card */
+function Name({ name }: { name: string }) {
+  const bank = bankCalled(name);
+  return (
+    <span className="flex items-center gap-3 font-medium">
+      {bank && <BankMark bank={bank} />}
+      <span>{name}</span>
+    </span>
+  );
+}
+
 /** Banks or cards next to each other. On a phone each bank is a card. */
 export function CompareTable({ table, language }: { table: CompareTableData; language: Language }) {
   const columns: Column<CompareTableData["rows"][number]>[] = [
-    { head: table.first, cell: (row) => <span className="font-medium">{row.name}</span>, card: "name" },
+    { head: table.first, cell: (row) => <Name name={row.name} />, card: "name" },
     ...table.columns.map((head, n) => ({
       head,
       cell: (row: CompareTableData["rows"][number]) =>

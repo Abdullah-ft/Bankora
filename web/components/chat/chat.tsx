@@ -10,10 +10,10 @@ export function Chat() {
   const { messages, loading, send, startNew } = useChat();
   const language = usePageLanguage();
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <main className="flex min-h-0 flex-1 flex-col">
       <ChatHeader language={language} disabled={loading || !messages.length} onNew={startNew} />
       <MessageList messages={messages} loading={loading} language={language} onAsk={send} />
       <ChatInput language={language} disabled={loading} onSend={send} />
-    </div>
+    </main>
   );
 }

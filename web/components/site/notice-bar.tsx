@@ -9,7 +9,7 @@ export function NoticeBar() {
   const language = useLanguage();
   return (
     <div className="bg-notice text-notice-foreground">
-      <p className="mx-auto flex max-w-5xl items-center justify-center gap-2 px-3 py-1.5 text-xs sm:text-sm">
+      <p className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-3 py-1.5 text-xs sm:text-sm">
         <CalendarDays aria-hidden className="size-4 shrink-0" />
         <span className="flex flex-wrap gap-x-3">
           <strong className="font-semibold">{text("valid", language)}</strong>

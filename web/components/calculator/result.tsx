@@ -1,3 +1,4 @@
+import { BankMark } from "@/components/bank-mark";
 import { DataTable, type Column } from "@/components/answer/data-table";
 import { text } from "@/lib/text";
 import type { Calculation, Language, YearlyLine } from "@/lib/types";
@@ -38,10 +39,13 @@ export function CalculationResult({ result, counted, language }: { result: Calcu
         ref={top}
         tabIndex={-1}
         aria-label={text("result", language)}
-        className="torn scroll-mt-36 sm:scroll-mt-28 rounded-t-2xl bg-receipt px-6 pt-6 pb-12 text-receipt-foreground outline-none"
+        className="torn arrive scroll-mt-40 sm:scroll-mt-36 rounded-t-2xl bg-receipt px-6 pt-6 pb-12 text-receipt-foreground outline-none"
       >
         <h2 className="flex items-center justify-between gap-3 font-heading font-semibold">
-          {result.account.name}
+          <span className="flex items-center gap-3">
+            <BankMark bank={result.account.bank} />
+            {result.account.name}
+          </span>
           <span aria-hidden className="size-3.5 shrink-0 rounded-full bg-highlight" />
         </h2>
         <p className="mt-4 border-t-4 border-receipt-line pt-3 text-2xl font-semibold text-balance sm:text-3xl">{result.label}</p>
@@ -50,13 +54,13 @@ export function CalculationResult({ result, counted, language }: { result: Calcu
       </section>
 
       {result.lines.length > 0 && (
-        <div className="@container">
+        <div className="panel arrive @container p-4 sm:p-6">
           <DataTable over={result.account.name} title={text("counted", language)} columns={columns} rows={result.lines} />
         </div>
       )}
 
       {result.unknown.length > 0 && (
-        <section aria-labelledby="not-counted" className="flex flex-col gap-3 rounded-lg bg-muted p-4 sm:p-5">
+        <section aria-labelledby="not-counted" className="flex flex-col gap-3 rounded-xl bg-muted p-4 sm:p-6">
           <h2 id="not-counted" className="font-heading text-lg font-semibold">{text("notCounted", language)}</h2>
           <p className="text-sm text-muted-foreground">{text("notCountedMore", language)}</p>
           <ul className="flex flex-col gap-3">

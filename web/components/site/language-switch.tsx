@@ -20,7 +20,7 @@ export function LanguageSwitch() {
           aria-label={name}
           aria-pressed={language === code}
           onClick={() => setLanguage(code)}
-          className="h-8 rounded-md px-2 text-xs font-medium text-muted-foreground hover:text-foreground aria-pressed:bg-secondary aria-pressed:text-secondary-foreground"
+          className="focus-line h-8 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-secondary aria-pressed:text-secondary-foreground"
         >
           {short}
         </button>

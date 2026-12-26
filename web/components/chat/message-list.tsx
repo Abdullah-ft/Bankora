@@ -19,12 +19,12 @@ export function MessageList({ messages, loading, language, onAsk }: Props) {
   }, [messages, loading]);
 
   return (
-    <main className="min-h-0 flex-1 overflow-y-auto border-t">
-      <div className="mx-auto w-full max-w-4xl px-3 py-4 sm:px-6">
+    <div className="min-h-0 flex-1 overflow-y-auto border-t">
+      <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
         {!messages.length && (
           <div className="flex flex-col gap-6">
-            <p className="max-w-prose text-muted-foreground">{text("welcome", language)}</p>
-            <Examples disabled={loading} onAsk={onAsk} />
+            <p className="max-w-prose text-lg text-muted-foreground">{text("welcome", language)}</p>
+            <Examples heading="h2" disabled={loading} onAsk={onAsk} />
           </div>
         )}
         <div ref={list} className="flex flex-col gap-3" role="log" aria-live="polite" aria-busy={loading}>
@@ -36,6 +36,6 @@ export function MessageList({ messages, loading, language, onAsk }: Props) {
           {loading && <Loading language={language} />}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

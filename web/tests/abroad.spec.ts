@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
+const calculators = (page: Page) => page.getByRole("navigation", { name: "Calculators" });
 const fees = (page: Page) => page.getByRole("table", { name: /The normal fee of each bank/ });
 const result = (page: Page) => page.getByRole("table", { name: /Extra cost at each bank/ });
 const filer = (page: Page, answer: "Yes" | "No") => page.getByRole("group", { name: "Are you a tax filer?" }).getByText(answer, { exact: true }).click();
@@ -16,12 +17,12 @@ const calculate = (page: Page) => page.getByRole("button", { name: "Calculate" }
 
 test("the calculator page leads to it and back", async ({ page }) => {
   await page.goto("/calculator");
-  await page.getByRole("link", { name: "Card payment abroad" }).click();
+  await calculators(page).getByRole("link", { name: "Card payment abroad" }).click();
   await expect(page).toHaveURL("/calculator/abroad");
   await expect(page).toHaveTitle("Card payment abroad - Bankora");
-  await expect(page.getByRole("link", { name: "Card payment abroad" })).toHaveAttribute("aria-current", "page");
+  await expect(calculators(page).getByRole("link", { name: "Card payment abroad" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("banner").getByRole("link", { name: "Calculator" })).toHaveAttribute("aria-current", "true");
-  await page.getByRole("link", { name: "Yearly account cost" }).click();
+  await calculators(page).getByRole("link", { name: "Yearly account cost" }).click();
   await expect(page).toHaveURL("/calculator");
 });
 

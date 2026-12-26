@@ -47,9 +47,9 @@ export function UsageQuestions({ usage, limits, counted, hasCard, language, onCh
       )}
 
       <details className="group rounded-lg border">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        <summary className="focus-line flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 font-medium transition-colors hover:bg-muted [&::-webkit-details-marker]:hidden">
           {text("moreOptions", language)}
-          <ChevronDown aria-hidden className="size-5 text-muted-foreground group-open:rotate-180" />
+          <ChevronDown aria-hidden className="size-5 text-muted-foreground transition-transform group-open:rotate-180" />
         </summary>
         <div className="grid gap-x-6 gap-y-4 border-t p-4 sm:grid-cols-2">
           <CheckField label={text("sms", language)} checked={usage.sms} onChange={(sms) => onChange({ sms })} />

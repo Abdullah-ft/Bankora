@@ -9,7 +9,7 @@ export function AnswerView({ answer }: { answer: Answer }) {
   return (
     <article
       lang={language === "ur" ? "ur-Latn" : "en"}
-      className="@container flex flex-col gap-4 rounded-lg border bg-card p-4 text-card-foreground"
+      className="panel arrive @container flex flex-col gap-4 p-4 sm:p-5"
     >
       {answer.expired && <Notice>{text("expired", language)}</Notice>}
       {answer.notice && <Notice>{answer.notice[language]}</Notice>}

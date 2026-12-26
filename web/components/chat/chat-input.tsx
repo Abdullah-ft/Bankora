@@ -18,32 +18,35 @@ export function ChatInput({ language, disabled, onSend }: { language: Language; 
   }
 
   return (
-    <form
-      className="mx-auto flex w-full max-w-4xl items-end gap-2 px-3 pt-2 pb-3 sm:px-6 sm:pb-5"
-      onSubmit={(event) => {
-        event.preventDefault();
-        send();
-      }}
-    >
-      <Textarea
-        aria-label={text("placeholder", language)}
-        placeholder={text("placeholder", language)}
-        className="max-h-40 min-h-11 resize-none bg-card py-2.5 text-base md:text-base"
-        rows={1}
-        maxLength={MAX_LENGTH}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        onKeyDown={(event) => {
-          // Enter sends, Shift+Enter begins a new line
-          if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-            event.preventDefault();
-            send();
-          }
+    <div className="border-t bg-background">
+      <form
+        className="mx-auto flex w-full max-w-4xl items-end gap-2 px-4 pt-3 pb-2 sm:px-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          send();
         }}
-      />
-      <Button type="submit" className="h-11 px-4 text-base" disabled={disabled || !value.trim()}>
-        {text("send", language)}
-      </Button>
-    </form>
+      >
+        <Textarea
+          aria-label={text("placeholder", language)}
+          placeholder={text("placeholder", language)}
+          className="max-h-40 min-h-11 resize-none bg-card py-2.5 text-base md:text-base"
+          rows={1}
+          maxLength={MAX_LENGTH}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          onKeyDown={(event) => {
+            // Enter sends, Shift+Enter begins a new line
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              send();
+            }
+          }}
+        />
+        <Button type="submit" size="xl" disabled={disabled || !value.trim()}>
+          {text("send", language)}
+        </Button>
+      </form>
+      <p className="mx-auto w-full max-w-4xl px-4 pb-3 text-xs text-muted-foreground sm:px-6">{text("notAffiliated", language)}</p>
+    </div>
   );
 }

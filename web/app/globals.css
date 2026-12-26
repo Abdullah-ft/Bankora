@@ -9,7 +9,11 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body);
-    --font-heading: var(--font-title);
+  --font-heading: var(--font-title);
+  --color-hero: var(--hero);
+  --color-hero-soft: var(--hero-soft);
+  --color-plate: var(--plate);
+  --color-plate-line: var(--plate-line);
   --color-highlight: var(--highlight);
   --color-notice: var(--notice);
   --color-notice-foreground: var(--notice-foreground);
@@ -50,6 +54,61 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* The sizes of the headings, the same on every page */
+@utility page-title {
+  @apply font-heading text-3xl font-semibold tracking-tight text-balance sm:text-5xl;
+}
+@utility section-title {
+  @apply font-heading text-2xl font-semibold tracking-tight text-balance sm:text-3xl;
+}
+/* A card. "lift" is for a card that is a link. */
+@utility panel {
+  @apply rounded-xl border bg-card text-card-foreground;
+  box-shadow: var(--shadow-card);
+}
+@utility lift {
+  transition: translate 0.2s ease-out, border-color 0.2s, box-shadow 0.2s;
+  &:hover {
+    translate: 0 -3px;
+    border-color: var(--primary);
+    box-shadow: var(--shadow-lift);
+  }
+}
+/* The line around what has the focus of the keyboard */
+@utility focus-line {
+  @apply outline-none focus-visible:ring-3 focus-visible:ring-ring/60;
+}
+/* A result that has just come */
+@utility arrive {
+  @apply animate-in fade-in slide-in-from-bottom-2 duration-300;
+}
+/* A card comes up gently while the visitor scrolls to it. A browser that does not know this shows it at once. */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    animation: come-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+}
+@keyframes come-up {
+  from {
+    opacity: 0.35;
+    translate: 0 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal,
+  .arrive {
+    animation: none !important;
   }
 }
 

@@ -25,10 +25,10 @@ const calculate = (page: Page) => page.getByRole("button", { name: "Calculate" }
 
 test("the menu leads to the page, and the page says when the fees are valid", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Calculator" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Calculator" }).click();
   await expect(page).toHaveURL("/calculator");
   await expect(page).toHaveTitle("Calculator - Bankora");
-  await expect(page.getByRole("link", { name: "Calculator" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Calculator" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText("The fees are valid from 1 January to 30 June 2027.")).toBeVisible();
 });
 
