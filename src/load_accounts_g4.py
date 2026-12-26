@@ -137,7 +137,7 @@ def check_database(conn, facts):
     expect("Allied current account with 25,000 in the view", one(conn, "select count(*) from public.v_account_fact where account_key = 'abl_current' and text like '%25,000%'"), 0)
     # security: the public key must neither read nor write
     expect("tables with row level security", one(conn, "select count(*) from pg_class where relnamespace = 'public'::regnamespace and relname in ('account_product', 'account_fact') and relrowsecurity"), 2)
-    expect("policies", one(conn, "select count(*) from pg_policies where schemaname = 'public' and tablename in ('account_product', 'account_fact')"), 0)
+    expect("policies", one(conn, "select count(*) from pg_policies where schemaname = 'public' and tablename in ('account_product', 'account_fact') and roles <> '{bankora_api}'"), 0)
     expect("the view follows the rules of the tables", one(conn, "select reloptions::text from pg_class where oid = 'public.v_account_fact'::regclass"), "{security_invoker=true}")
     rights = one(conn, """select count(*) from unnest(array['anon', 'authenticated']) r, unnest(array['account_product', 'account_fact', 'v_account_fact']) t,
                           unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) p where has_table_privilege(r, 'public.' || t, p)""")

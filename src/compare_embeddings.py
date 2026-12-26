@@ -13,7 +13,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
 ROOT = Path(__file__).resolve().parents[1]
 CHUNKS = ROOT / "data/extracted/rag_chunks.json"
@@ -47,6 +46,7 @@ def main():
     args.add_argument("--model", choices=list(MODELS), help="only this model")
     args.add_argument("--json", type=Path, help="save every ranking in this file")
     args = args.parse_args()
+    from sentence_transformers import SentenceTransformer  # here, because the server imports this file and does not have it
 
     chunks = json.loads(CHUNKS.read_text(encoding="utf-8"))
     questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))

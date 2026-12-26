@@ -13,14 +13,21 @@ cross-encoder that reads the best 20 again and puts them in a new order. compare
 """
 import argparse
 import logging
+import os
 import sys
 from functools import lru_cache
+from pathlib import Path
 
+import numpy as np
+
+import get_model
 from compare_embeddings import MODELS, passage  # the same model, prefixes and texts as in the test
 from compare_retrieval import RERANKED, RERANKER, RRF, by_words, order
 from db import ask
 
-MODEL, QUERY, PASSAGE = MODELS["e5"]
+QUERY, PASSAGE = MODELS["e5"][1:]
+LONGEST = 512  # tokens that the model reads
+TOGETHER = 8   # texts that it reads at the same time
 # The switch for keyword search and reranker. Off: on the 30 questions of the test both make the search worse (compare_search.py)
 HYBRID = False
 FIELDS = "id, bank, document, pdf_page, pdf_page_end, section, text, question, source"
@@ -28,14 +35,39 @@ FIELDS = "id, bank, document, pdf_page, pdf_page_end, section, text, question, s
 
 @lru_cache(maxsize=1)
 def model():
-    from sentence_transformers import SentenceTransformer
-    return SentenceTransformer(MODEL, device="cpu")
+    """(session, tokenizer) of multilingual-e5-small as ONNX, see get_model.py. On the 30 questions of the test it finds the same as with torch."""
+    import onnxruntime
+    from tokenizers import Tokenizer
+    folder = Path(get_model.fetch())
+    tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
+    tokenizer.no_truncation()
+    tokenizer.enable_padding(pad_id=tokenizer.token_to_id("<pad>"), pad_token="<pad>")
+    options = onnxruntime.SessionOptions()
+    options.intra_op_num_threads = min(4, os.cpu_count() or 1)
+    return onnxruntime.InferenceSession(str(folder / "model_fp16.onnx"), options, providers=["CPUExecutionProvider"]), tokenizer
+
+
+def tokens(text):
+    """How long the text is for the model. It reads the first LONGEST only."""
+    return len(model()[1].encode(text).ids)
 
 
 def embed(texts):
     """Vectors of length 1, written the way pgvector reads them"""
-    return ["[" + ",".join(f"{x:.9g}" for x in v) + "]"
-            for v in model().encode(texts, normalize_embeddings=True, show_progress_bar=False)]
+    session, tokenizer = model()
+    wanted, found = {i.name for i in session.get_inputs()}, []
+    for start in range(0, len(texts), TOGETHER):
+        read = tokenizer.encode_batch(texts[start:start + TOGETHER])
+        size = min(LONGEST, max(len(r.ids) for r in read))
+        ids, mask = (np.array([part(r)[:size] for r in read], dtype=np.int64) for part in (lambda r: r.ids, lambda r: r.attention_mask))
+        for row, r in zip(ids, read):
+            if sum(r.attention_mask) > size:  # a text that was cut still needs its end mark
+                row[-1] = tokenizer.token_to_id("</s>")
+        given = {"input_ids": ids, "attention_mask": mask, "token_type_ids": np.zeros_like(ids)}
+        states = session.run(None, {name: value for name, value in given.items() if name in wanted})[0].astype(np.float64)
+        means = (states * mask[..., None]).sum(axis=1) / mask.sum(axis=1, keepdims=True)
+        found += list(means / np.linalg.norm(means, axis=1, keepdims=True))
+    return ["[" + ",".join(f"{x:.9g}" for x in v) + "]" for v in found]
 
 
 @lru_cache(maxsize=1)

@@ -1,4 +1,4 @@
--- Bankora, part 4: shared limits, the log of the API, and an own login for the API
+-- Bankora, part 4: shared limits, the log of the API, the conversations, and an own login for the API
 -- Run once in the Supabase SQL editor, after 01, 02 and 03. It can be run again without harm.
 -- It changes no fee, no rule and no account. The server uses it only when BANKORA_SHARED=1 is set.
 
@@ -54,14 +54,9 @@ create table if not exists public.api_log (
 create index if not exists api_log_at on public.api_log (at);
 
 -- Writes one line. Fields that are not named here are dropped. At most 10,000 lines a day, so that an attack can not fill the database.
--- About one call in a hundred also deletes what is old: the log after 30 days, the counters after 2 days.
 create or replace function public.api_log_add(p_line jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  if random() < 0.01 then
-    delete from public.api_log where at < now() - interval '30 days';
-    delete from public.api_count where starts < now() - interval '2 days';
-  end if;
   if public.api_take('log', 'all', 10000, 86400) > 0 then
     return;
   end if;
@@ -71,8 +66,77 @@ begin
           left(p_line->>'no_model', 40), left(p_line->>'blocked', 40), left(p_line->>'invalid', 40), left(p_line->>'failed', 40), left(p_line->>'error', 60));
 end $$;
 
--- 3. An own login for the API ----------------------------------------------
--- Today the server logs in as "postgres", which owns everything. This role can only read the published data and call the two functions.
+-- 3. Conversations --------------------------------------------------------
+-- What the next message needs: the questions of the visitor and the chosen bank, card, amount ... The server has masked CNIC, card, account and
+-- phone numbers before. No answer and no address. "id" is a code made from the cookie, so the cookie can not be taken from here.
+-- A conversation lives 24 hours from its first message, never longer.
+
+create table if not exists public.api_chat (
+  id         text primary key,
+  began      timestamptz not null default now(),
+  busy_until timestamptz,            -- a server is writing an answer
+  state      jsonb not null check (octet_length(state::text) < 200000)
+);
+create index if not exists api_chat_began on public.api_chat (began);
+
+-- The conversation, and it is busy from now on. No row = there is none. Two servers can not both get it.
+create or replace function public.api_chat_start(p_id text) returns table (busy boolean, state jsonb)
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.api_chat c where c.id in (
+    select o.id from public.api_chat o where o.began < now() - interval '24 hours' limit 500 for update skip locked);
+  return query
+    update public.api_chat c set busy_until = now() + interval '100 seconds'
+    where c.id = p_id and c.began >= now() - interval '24 hours' and (c.busy_until is null or c.busy_until < now())
+    returning false, c.state;
+  if not found then
+    return query select true, null::jsonb from public.api_chat c where c.id = p_id and c.began >= now() - interval '24 hours';
+  end if;
+end $$;
+
+-- Saves it, and it is free again. A conversation that was ended in the meantime does not come back.
+create or replace function public.api_chat_save(p_id text, p_state jsonb, p_new boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if p_new then
+    insert into public.api_chat (id, state) values (left(p_id, 80), p_state) on conflict (id) do nothing;
+  else
+    update public.api_chat set state = p_state, busy_until = null where id = p_id;
+  end if;
+end $$;
+
+create or replace function public.api_chat_free(p_id text) returns void
+language sql security definer set search_path = '' as $$
+  update public.api_chat set busy_until = null where id = p_id;
+$$;
+
+create or replace function public.api_chat_end(p_id text) returns void
+language sql security definer set search_path = '' as $$
+  delete from public.api_chat where id = p_id;
+$$;
+
+-- 4. Deleting what is old -------------------------------------------------
+-- Conversations after 24 hours, counters after 2 days, the log after 30 days. The database does it by itself every 10 minutes, also if nobody visits.
+
+create or replace function public.api_clean() returns void
+language sql security definer set search_path = '' as $$
+  delete from public.api_chat where began < now() - interval '24 hours';
+  delete from public.api_count where starts < now() - interval '2 days';
+  delete from public.api_log where at < now() - interval '30 days';
+$$;
+
+do $$
+begin
+  create extension if not exists pg_cron with schema pg_catalog;
+  grant usage on schema cron to postgres;
+  grant all privileges on all tables in schema cron to postgres;
+  perform cron.schedule('bankora-clean', '*/10 * * * *', 'select public.api_clean()');
+exception when others then
+  raise warning 'NO AUTOMATIC DELETION: pg_cron could not be set up (%). Everything else is done. See docs/DEPLOY.md, step 2.', sqlerrm;
+end $$;
+
+-- 5. An own login for the API ----------------------------------------------
+-- Today the server logs in as "postgres", which owns everything. This role can only read the published data and call the functions above.
 -- It has no password yet, so nobody can use it. Before the deploy, set one yourself (do not save it in a file of the project):
 --   alter role bankora_api password '...';
 -- Then use it in SUPABASE_DB_URL on the host, with the transaction pooler (port 6543): user bankora_api.<project ref>
@@ -100,14 +164,17 @@ begin
   end loop;
 end $$;
 
--- 4. Security ---------------------------------------------------------------
--- RLS on, no policy: the two new tables can only be reached through the functions, or by you in the dashboard.
+-- 6. Security ---------------------------------------------------------------
+-- RLS on, no policy: the three new tables can only be reached through the functions, or by you in the dashboard.
 
 alter table public.api_count enable row level security;
 alter table public.api_log enable row level security;
-revoke all on public.api_count, public.api_log from public, anon, authenticated, service_role, bankora_api;
-revoke all on function public.api_take(text, text, int, int), public.api_log_add(jsonb) from public, anon, authenticated, service_role;
-grant execute on function public.api_take(text, text, int, int), public.api_log_add(jsonb) to bankora_api;
+alter table public.api_chat enable row level security;
+revoke all on public.api_count, public.api_log, public.api_chat from public, anon, authenticated, service_role, bankora_api;
+revoke all on function public.api_take(text, text, int, int), public.api_log_add(jsonb), public.api_chat_start(text), public.api_chat_save(text, jsonb, boolean),
+  public.api_chat_free(text), public.api_chat_end(text), public.api_clean() from public, anon, authenticated, service_role;
+grant execute on function public.api_take(text, text, int, int), public.api_log_add(jsonb), public.api_chat_start(text), public.api_chat_save(text, jsonb, boolean),
+  public.api_chat_free(text), public.api_chat_end(text) to bankora_api;
 
 -- New tables give the public roles some rights by default, also to empty the table. From now on they get none.
 alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated;
@@ -115,8 +182,12 @@ alter default privileges for role postgres in schema public revoke all on sequen
 
 commit;
 
+-- To see if old rows are deleted: select status, start_time from cron.job_run_details order by start_time desc limit 5;
 -- To look at the log:
 --   select date_trunc('day', at) as day, route, count(*), count(blocked) as blocked, count(error) as errors, round(avg(ms)) as ms from public.api_log group by 1, 2 order by 1 desc, 3 desc;
 -- To undo everything: set BANKORA_SHARED=0 and the old SUPABASE_DB_URL first, then
---   drop function public.api_log_add(jsonb), public.api_take(text, text, int, int); drop table public.api_log, public.api_count;
+--   select cron.unschedule('bankora-clean');
+--   drop function public.api_log_add(jsonb), public.api_take(text, text, int, int), public.api_chat_start(text), public.api_chat_save(text, jsonb, boolean),
+--     public.api_chat_free(text), public.api_chat_end(text), public.api_clean();
+--   drop table public.api_log, public.api_count, public.api_chat;
 --   grant bankora_api to postgres; drop owned by bankora_api; drop role bankora_api;

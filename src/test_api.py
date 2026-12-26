@@ -134,10 +134,9 @@ def test_conversations():
     old, llm.complete = llm.complete, Fake(HBL)
     router.reply("HBL cheque book fee?", chat)
     llm.complete = old
-    config = {"configurable": {"thread_id": chat}}
-    before = bool(router.app().get_state(config).values)
+    before = bool(router.chats.load(chat))
     main.app.state.conversations.close(chat)
-    show(before and not router.app().get_state(config).values, "the router forgets a deleted conversation too")
+    show(before and not router.chats.load(chat), "the router forgets a deleted conversation too")
 
 
 def test_limits():

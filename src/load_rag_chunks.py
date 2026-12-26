@@ -12,7 +12,7 @@ import sys
 
 from compare_embeddings import CHUNKS, passage
 from db import ROOT, connect
-from search import FIELDS, PASSAGE, embed, model
+from search import FIELDS, LONGEST, PASSAGE, embed, tokens
 
 SETUP = ROOT / "sql/02_bankora_phase2.sql"
 COLUMNS = FIELDS.split(", ")
@@ -27,9 +27,9 @@ def main():
     if any(set(c) != set(COLUMNS) for c in chunks) or len({c["id"] for c in chunks}) != len(chunks) or not chunks:
         sys.exit("rag_chunks.json has other fields, or an id twice. Run check_rag_chunks.py.")
     texts = [PASSAGE + passage(c, True) for c in chunks]
-    longest = max(len(ids) for ids in model().tokenizer(texts, truncation=False, verbose=False)["input_ids"])
-    if longest > model().max_seq_length:
-        sys.exit(f"A chunk has {longest} tokens, the model reads only {model().max_seq_length}.")
+    longest = max(map(tokens, texts))
+    if longest > LONGEST:
+        sys.exit(f"A chunk has {longest} tokens, the model reads only {LONGEST}.")
     vectors = embed(texts)
     print(f"{len(chunks)} chunks embedded, longest {longest} tokens.")
     if args.dry_run:

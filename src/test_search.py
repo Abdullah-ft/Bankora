@@ -36,11 +36,11 @@ def main():
     [size] = ask("select min(extensions.vector_dims(embedding)) as a, max(extensions.vector_dims(embedding)) as b, "
                  "min(extensions.vector_norm(embedding)) as c, max(extensions.vector_norm(embedding)) as d from public.rag_chunk", [])
     show(size["a"] == size["b"] == 384 and abs(size["c"] - 1) < 1e-5 and abs(size["d"] - 1) < 1e-5, "every vector has 384 numbers and length 1", str(size))
-    [safe] = ask("""select c.relrowsecurity as rls, (select count(*) from pg_policies p where p.tablename = 'rag_chunk') as policies,
+    [safe] = ask("""select c.relrowsecurity as rls, (select count(*) from pg_policies p where p.tablename = 'rag_chunk' and p.roles <> '{bankora_api}') as policies,
                     (select array_agg(distinct r.rolname::text) from aclexplode(c.relacl) a left join pg_roles r on r.oid = a.grantee
-                     where a.grantee <> c.relowner) as roles
+                     where a.grantee <> c.relowner and r.rolname is distinct from 'bankora_api') as roles
                     from pg_class c where c.oid = 'public.rag_chunk'::regclass""", [])
-    show(safe == {"rls": True, "policies": 0, "roles": ["service_role"]}, "RLS is on, no policy, rights only for service_role", str(safe))
+    show(safe == {"rls": True, "policies": 0, "roles": ["service_role"]}, "RLS is on, rights only for service_role, and for the login of the API (sql/04) if it is there", str(safe))
 
     for name, wanted in WANTED.items():
         places, strangers = {}, []

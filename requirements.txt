@@ -22,7 +22,9 @@ pandas>=2.2,<3
 rapidfuzz>=3,<4
 tenacity>=9,<10
 
-# Search (phase 2)
+# Search (phase 2). The server uses onnxruntime; sentence-transformers is only for the comparisons and the reranker
+onnxruntime>=1.32,<2
+tokenizers>=0.23,<1
 sentence-transformers>=6.3,<7
 rank-bm25>=0.2.2,<1
 httpx>=0.28,<1

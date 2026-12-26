@@ -1,6 +1,8 @@
-"""Conversations in memory, and the limits. One server process: another process would not know these conversations."""
+"""The conversations and the limits. In the memory of one server process, or in the database for more than one (BANKORA_SHARED)."""
 import hashlib
 import hmac
+import json
+import re
 import secrets
 import threading
 import time
@@ -57,6 +59,11 @@ class Conversations:
             self._clean()
             return chat, new
 
+    def begin(self, chat):
+        """(id, True if it is new, None or why this message can not be answered now)"""
+        chat, new = self.open(chat)
+        return chat, new, self.start(chat)
+
     def start(self, chat):
         """None, or why this message can not be answered now: "one at a time" or "busy" """
         with self._lock:
@@ -84,6 +91,70 @@ class Conversations:
 
     def __len__(self):
         return len(self._last)
+
+
+class Shared:
+    """The same for more than one server: the conversations are in the table api_chat of the database (sql/04_bankora_api.sql), at most 24 hours.
+    It is also the store of the router (load, save). The table has a code instead of the id, so nobody can take the cookie of a visitor from it."""
+
+    def __init__(self, run=None):
+        self._run, self._lock = run or db.run, threading.Lock()
+        self._places = threading.Semaphore(AT_ONCE)
+        self._here = {}  # the conversations that this server is answering: {"state", "new", "saved"}
+
+    def _ask(self, call, *values):
+        return self._run(lambda conn: conn.execute(call, values))
+
+    @staticmethod
+    def _key(chat):
+        return hashlib.sha256(chat.encode()).hexdigest()
+
+    def _quietly(self, call, *values):
+        """After the answer: it must still go out if the database is down"""
+        try:
+            self._ask(call, *values)
+            return True
+        except Exception as e:
+            logs.write({"route": "conversations", "error": type(e).__name__})
+            return False
+
+    def begin(self, chat):
+        """(id, True if it is new, None or why this message can not be answered now)"""
+        if not self._places.acquire(blocking=False):
+            return chat, False, "busy"
+        try:
+            known = bool(chat) and re.fullmatch(r"[\w-]{43}", chat, re.ASCII)
+            row = self._ask("select * from public.api_chat_start(%s)", self._key(chat)).fetchone() if known else None
+        except Exception:
+            self._places.release()
+            raise
+        if row and row["busy"]:
+            self._places.release()
+            return chat, False, "one at a time"
+        chat = chat if row else secrets.token_urlsafe(32)
+        with self._lock:
+            self._here[chat] = {"state": row["state"] if row else {}, "new": not row, "saved": False}
+        return chat, not row, None
+
+    def load(self, chat):
+        return self._here[chat]["state"]
+
+    def save(self, chat, state):
+        here = self._here[chat]
+        here["saved"] = self._quietly("select public.api_chat_save(%s, %s::jsonb, %s)", self._key(chat), json.dumps(state, ensure_ascii=False), here["new"])
+
+    def done(self, chat):
+        """The next message of this conversation can come. Saving has said so already."""
+        with self._lock:
+            here = self._here.pop(chat, None)
+        if here:
+            if not here["saved"] and not here["new"]:
+                self._quietly("select public.api_chat_free(%s)", self._key(chat))
+            self._places.release()
+
+    def close(self, chat):
+        if chat:
+            self._ask("select public.api_chat_end(%s)", self._key(chat))
 
 
 def take(name, who, most, seconds):

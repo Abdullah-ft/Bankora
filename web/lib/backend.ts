@@ -1,7 +1,7 @@
 import { both } from "./text";
 
 // Only the server of the website uses this file. The browser never sees the address of the API or its key.
-const API = process.env.BANKORA_API ?? "http://127.0.0.1:8000";
+const API = (process.env.BANKORA_API ?? "http://127.0.0.1:8000").replace(/\/+$/, ""); // on Vercel it comes from vercel.json
 const KEY = process.env.BANKORA_PROXY_KEY; // the API answers only who knows it (src/settings.py)
 const COOKIE = "bankora_chat";
 const TIMEOUT = 120_000; // the API itself gives up after 90 seconds

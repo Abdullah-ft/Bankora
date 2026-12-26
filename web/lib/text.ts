@@ -258,8 +258,8 @@ const TEXT = {
   },
   privacy: { en: "Do not type private details", ur: "Private details na likhein" },
   privacyMore: {
-    en: "Never type an account number, card number, PIN or password. Your messages go to Groq and Google, because their language models read the questions.",
-    ur: "Account number, card number, PIN ya password kabhi na likhein. Aap ke messages Groq aur Google ko jaate hain, kyun ke unke language models sawal parhte hain.",
+    en: "Never type an account number, card number, PIN or password. Your messages go to Groq and Google, because their language models read the questions. Bankora first removes the CNIC, card, account and phone numbers that it recognises. It keeps your questions, not the answers, for at most 24 hours so that follow-up questions work. New chat deletes them at once.",
+    ur: "Account number, card number, PIN ya password kabhi na likhein. Aap ke messages Groq aur Google ko jaate hain, kyun ke unke language models sawal parhte hain. Bankora pehle woh CNIC, card, account aur phone numbers hata deta hai jo woh pehchan leta hai. Aap ke sawal, jawab nahi, zyada se zyada 24 ghante rakhe jaate hain taake agla sawal samajh aaye. Nayi chat unhein foran delete kar deti hai.",
   },
   documents: { en: "Documents behind the answers", ur: "Jawab in documents se aate hain" },
   documentsMore: {

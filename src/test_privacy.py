@@ -81,10 +81,10 @@ def test_router():
     llm.complete = model
     try:
         state = router.reply("Tell me a joke. My CNIC is 42101-1234567-1 and my card is 4111 1111 1111 1111", "privacy-test")
-        kept = str(router.app().get_state({"configurable": {"thread_id": "privacy-test"}}).values)
+        kept = str(router.chats.load("privacy-test"))
     finally:
         llm.complete = old
-        router.app().checkpointer.delete_thread("privacy-test")
+        router.chats.delete("privacy-test")
     show(asked and HIDDEN in asked[0] and not any(n in text for text in asked for n in ("1234567", "4111")), "a language model does not get the numbers", str(asked)[:300])
     show(not any(n in kept + state["reply"] for n in ("1234567", "4111")), "nor does the memory of the conversation or the answer", kept[:300])
 

@@ -54,6 +54,7 @@ class Setup:
         for one in self.loggers:
             one.addHandler(self.catch)
         main.limits(main.app)
+        main.conversations(main.app)
         return SimpleNamespace(client=TestClient(main.app, client=self.client, raise_server_exceptions=False), log=self.log, text=lambda: "\n".join(self.catch.lines))
 
     def log(self):
@@ -67,6 +68,7 @@ class Setup:
             os.environ.pop(name, None)
         os.environ.update({k: v for k, v in self.old.items() if v is not None})
         main.limits(main.app)
+        main.conversations(main.app)
 
 
 def ask(client, message="HBL cheque book fee?", **more):
@@ -89,6 +91,9 @@ def test_limits():
         show([a.status_code for a in answers] == [200, 200, 200, 429] and answers[3].json()["error"] == "daily" and answers[3].json()["message"]["ur"] and len(asked) == 3, "chat: a limit for one visitor in a day", answers[3].text)
         show(int(answers[3].headers["retry-after"]) > 0 and ask(s.client, headers={"x-bankora-visitor": "9.9.9.9"}).status_code == 200, "    another visitor can still ask")
         show(s.client.get("/calculator/nothing").status_code == 404, "    and the calculator still works")
+    with Setup():
+        waits = [main.app.state.day.wait("a") for _ in range(51)]
+        show(not any(waits[:50]) and waits[50] > 0, "    50 messages if BANKORA_DAY_VISITOR is not set", waits[-2:])
     now = [0.0]
     day = guard.Rate(lambda: now[0], most=1, seconds=main.DAY)
     first, second = day.wait("a"), day.wait("a")
@@ -215,11 +220,8 @@ def test_logs():
     with Setup(broken) as s:
         answer = ask(s.client)
         show(answer.status_code == 500 and s.log()[-1].get("error") == "RuntimeError" and secret not in s.text() + answer.text, "an error: only its kind, never its text", s.text())
-        old, main.app.state.conversations = main.app.state.conversations, SimpleNamespace(open=broken)
-        try:
-            answer = ask(s.client)
-        finally:
-            main.app.state.conversations = old
+        main.app.state.day = SimpleNamespace(store=None, wait=broken)
+        answer = ask(s.client)
         show(answer.status_code == 500 and answer.json()["message"]["en"] and answer.headers.get("x-content-type-options") and s.log()[-1].get("error") == "RuntimeError" and secret not in s.text() + answer.text and "Traceback" not in s.text(),
              "    also for an error that nobody expected", s.text())
     show(logging.getLogger("uvicorn.access").disabled, "the log of uvicorn, which has addresses, is off")
@@ -235,7 +237,11 @@ def test_logs():
             ask(s.client, private)
             show(len(kept) == 1 and "api_log_add(" in kept[0][0] and json.loads(kept[0][1][0]) == s.log()[-1], "with it, the same line goes to the database", kept)
             logs.db.run = broken
+            s.client.cookies.clear()
             show(ask(s.client).status_code == 200 and secret not in s.text(), "    and a database that is down does not stop the answer", s.text())
+            answer = ask(s.client)
+            show(answer.status_code == 503 and answer.json()["error"] == "database" and secret not in s.text(), "    only a conversation that is stored there can not go on", answer.text)
+            show(s.client.post("/chat/new").status_code == 200, "    and a new chat can begin", s.text())
     finally:
         logs.db.run = old
 
@@ -258,7 +264,7 @@ def test_database():
 
 def test_settings():
     with Setup(BANKORA_DAY_VISITOR="many", BANKORA_DOCS="0"):
-        show(settings.number("BANKORA_DAY_VISITOR", 30) == 30 and not settings.on("BANKORA_DOCS"), "a setting that can not be read has the default")
+        show(settings.number("BANKORA_DAY_VISITOR", 50) == 50 and not settings.on("BANKORA_DOCS"), "a setting that can not be read has the default")
 
 
 if __name__ == "__main__":

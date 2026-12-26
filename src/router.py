@@ -18,7 +18,6 @@ from decimal import Decimal
 from functools import lru_cache
 from typing import TypedDict
 
-from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 
 import accounts as account_facts
@@ -1207,7 +1206,7 @@ def build():
     graph.add_edge("rules", "answer")
     for node in ("ask", "refuse", "answer", "accounts"):
         graph.add_edge(node, END)
-    return graph.compile(checkpointer=InMemorySaver())
+    return graph.compile()
 
 
 @lru_cache(maxsize=1)
@@ -1215,10 +1214,35 @@ def app():
     return build()
 
 
+# Every message makes these again, so they are not kept: the answer, the tool results, the log
+NOT_KEPT = {"message", "rewrite", "views", "texts", "tables", "valid", "cases", "missing", "reply", "sections", "log"}
+
+
+class Memory:
+    """The conversations of this program, until it ends. As JSON, so that it is the same as in the database (api/guard.py, Shared)."""
+
+    def __init__(self):
+        self._chats = {}
+
+    def load(self, chat):
+        return json.loads(self._chats.get(chat, "{}"))
+
+    def save(self, chat, state):
+        self._chats[chat] = json.dumps(state, ensure_ascii=False)
+
+    def delete(self, chat):
+        self._chats.pop(chat, None)
+
+
+chats = Memory()  # the web server can set another store
+
+
 def reply(message, chat):
-    """The state after this message: reply, route, known, pending, log ... Chats are kept in memory until the program ends.
-    Private numbers are taken out here, before a model, the search or the memory gets the message."""
+    """The state after this message: reply, route, known, pending, log ... What the next message needs is kept in chats.
+    Private numbers are taken out here, before a model, the search or the store gets the message."""
     if not (message or "").strip():
         raise ValueError("The message is empty")
     with remember():
-        return app().invoke({"message": mask(message.strip()[:2000])}, {"configurable": {"thread_id": chat}})
+        state = app().invoke({**chats.load(chat), "message": mask(message.strip()[:2000])})
+    chats.save(chat, {key: value for key, value in state.items() if key not in NOT_KEPT})
+    return state

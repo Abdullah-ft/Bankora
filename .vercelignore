@@ -1,0 +1,19 @@
+# Only for a deploy from this computer with the Vercel CLI. It must never take the keys, the data or the model along.
+.env*
+.git
+.venv
+.claude
+assets
+data
+docs
+sql
+src/model
+src/test_*.py
+**/__pycache__
+**/node_modules
+**/.next
+**/test-results
+Claude_Session.txt
+Bankora_Phase2_Plan.md
+requirements*.txt
+!src/requirements.txt

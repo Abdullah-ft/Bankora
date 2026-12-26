@@ -13,7 +13,7 @@ POST /calculator/abroad {"amount": 30000, "filer": true, "region": "Punjab"}   w
 GET  /calculator/abroad/rate    rupees for one dollar, with the date, or null if the source does not answer
 GET  /health                    is the search model loaded, does the database answer
 Every request goes through api/shield.py. The switches are in settings.py: for the page /docs, set BANKORA_DOCS=1 before the start.
-Run only one process (no --workers): the conversations are in its memory.
+Without BANKORA_SHARED run only one process (no --workers): the conversations are in its memory.
 """
 import asyncio
 import hmac
@@ -44,7 +44,7 @@ import router
 import search
 import settings
 from api import logs
-from api.guard import AT_ONCE, Conversations, Rate, take
+from api.guard import AT_ONCE, Conversations, Rate, Shared, take
 from api.shield import MAX_BODY, Shield
 from db import ask, remember
 
@@ -144,7 +144,7 @@ class Payment(BaseModel):
 
 
 def forget(chat):
-    router.app().checkpointer.delete_thread(chat)
+    router.chats.delete(chat)
 
 
 def problem(status, why, headers=None, **values):
@@ -192,14 +192,21 @@ def limits(app, store=...):
     app.state.rate = Rate(name="chat", store=store)
     app.state.sums = Rate(most=SUMS, name="calculator", store=store)
     app.state.light = Rate(most=LIGHT, name="other", store=store)
-    app.state.day = Rate(most=settings.number("BANKORA_DAY_VISITOR", 30), seconds=DAY, name="chat day", store=store)
+    app.state.day = Rate(most=settings.number("BANKORA_DAY_VISITOR", 50), seconds=DAY, name="chat day", store=store)
     app.state.calls = Rate(most=settings.number("BANKORA_DAY_CALLS", 300), seconds=DAY, name="model day", store=store)
     llm.before = lambda: not app.state.calls.wait("all")
 
 
+def conversations(app):
+    """Begins without any conversation. With BANKORA_SHARED they are in the database."""
+    shared = settings.on("BANKORA_SHARED")
+    app.state.conversations = Shared() if shared else Conversations(forget)
+    router.chats = app.state.conversations if shared else router.Memory()
+
+
 app = FastAPI(title="Bankora", lifespan=lifespan, **docs())
 limits(app)
-app.state.conversations = Conversations(forget)
+conversations(app)
 app.state.pool = ThreadPoolExecutor(AT_ONCE, "answer")
 
 
@@ -275,7 +282,10 @@ async def health():
 
 @app.post("/chat/new")
 async def new_chat(request: Request):
-    app.state.conversations.close(request.cookies.get(COOKIE))
+    try:
+        await asyncio.to_thread(app.state.conversations.close, request.cookies.get(COOKIE))
+    except Exception as e:  # the cookie goes all the same, and the conversation is deleted after 24 hours
+        logs.add(error=type(e).__name__)
     response = JSONResponse({"ok": True})
     response.delete_cookie(COOKIE, path="/")
     return response
@@ -292,9 +302,12 @@ async def chat(body: Message, request: Request):
     if seconds:
         return problem(429, "daily", {"Retry-After": str(seconds)})
 
-    conversations, old = app.state.conversations, request.cookies.get(COOKIE)
-    chat_id, new = conversations.open(old)
-    why = conversations.start(chat_id)
+    talks, old = app.state.conversations, request.cookies.get(COOKIE)
+    try:
+        chat_id, new, why = await asyncio.to_thread(talks.begin, old)
+    except Exception as e:
+        logs.add(error=type(e).__name__)
+        return problem(503, "database")
     if why:
         return problem(409 if why == "one at a time" else 503, why)
 
@@ -302,14 +315,14 @@ async def chat(body: Message, request: Request):
         try:
             return router.reply(text, chat_id)
         finally:  # also after a timeout: only then can the next message of this conversation be answered
-            conversations.done(chat_id)
+            talks.done(chat_id)
 
     job = app.state.pool.submit(work)
     try:
         state = await asyncio.wait_for(asyncio.shield(asyncio.wrap_future(job)), TIMEOUT)
     except asyncio.TimeoutError:
         if job.cancel():  # it had not even begun
-            conversations.done(chat_id)
+            await asyncio.to_thread(talks.done, chat_id)
         return _remember(problem(504, "timeout"), request, chat_id)
     except Exception as e:
         logs.add(error=type(e).__name__)
