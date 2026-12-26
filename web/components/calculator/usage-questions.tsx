@@ -1,14 +1,13 @@
 import { ChevronDown } from "lucide-react";
 import { text } from "@/lib/text";
 import type { Language } from "@/lib/types";
-import { balanceChoices, countedLine, reached, type Usage } from "@/lib/usage";
+import { balanceChoices, reached, type Usage } from "@/lib/usage";
 import { CheckField, ChoiceField, NumberField } from "./fields";
 
-type Props = { usage: Usage; limits: number[]; hasCard: boolean; language: Language; onChange: (more: Partial<Usage>) => void };
+type Props = { usage: Usage; limits: number[]; counted: string | null; hasCard: boolean; language: Language; onChange: (more: Partial<Usage>) => void };
 
 /** How the account is used. The first questions are open, the others are under "More options" with their defaults. */
-export function UsageQuestions({ usage, limits, hasCard, language, onChange }: Props) {
-  const counted = countedLine(usage, limits, hasCard, language);
+export function UsageQuestions({ usage, limits, counted, hasCard, language, onChange }: Props) {
   return (
     <div className="flex flex-col gap-6">
       {hasCard && (

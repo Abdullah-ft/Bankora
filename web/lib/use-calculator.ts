@@ -62,21 +62,36 @@ export function useResult<Sent extends object, Result extends object>(path: stri
   return { result, loading, send, clear };
 }
 
-/** The average balances from which a cost of these accounts changes. Empty: the page does not ask for the balance. */
+const CHECK_SECONDS = 20;
+
+/** Asks from which average balances a cost of these accounts changes. No limits: the page does not ask for the balance.
+    Until "ready" nothing may be calculated: the page does not know yet if it must ask, and must not count the lowest balance by itself. */
 export function useBalanceLimits(choices: AccountChoice[], use: Pick<UseSent, "sms" | "new_card" | "cheque_books">) {
-  const [limits, setLimits] = useState<number[]>([]);
+  const [answer, setAnswer] = useState<{ to: string | null; limits: number[]; failure: Failure | null }>({ to: null, limits: [], failure: null });
+  const [tries, setTries] = useState(0);
   const wanted = choices.length ? JSON.stringify({ choices, ...use, leaves: "25" }) : null;
 
   useEffect(() => {
+    if (!wanted) return;
     let current = true;
     void (async () => {
-      const got = wanted ? await askApi<{ limits: number[] }>("/api/calculator/balance", JSON.parse(wanted)) : { limits: [] };
-      if (current) setLimits("error" in got ? [] : got.limits);
+      const got = await askApi<{ limits: number[] }>("/api/calculator/balance", JSON.parse(wanted), CHECK_SECONDS);
+      if (current) setAnswer("error" in got ? { to: wanted, limits: [], failure: got } : { to: wanted, limits: got.limits, failure: null });
     })();
     return () => {
       current = false;
     };
-  }, [wanted]);
+  }, [wanted, tries]);
 
-  return limits;
+  const answered = answer.to === wanted;
+  return {
+    limits: wanted ? answer.limits : [], // while a new check runs, the question of the last one stays in its place
+    ready: !wanted || (answered && !answer.failure),
+    checking: wanted !== null && !answered,
+    failure: wanted && answered ? answer.failure : null,
+    tryAgain: () => {
+      setAnswer({ to: null, limits: [], failure: null });
+      setTries((n) => n + 1);
+    },
+  };
 }

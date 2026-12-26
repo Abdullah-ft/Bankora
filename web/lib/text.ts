@@ -71,6 +71,11 @@ const TEXT = {
   below: { en: "Below PKR {to}", ur: "PKR {to} se kam" },
   between: { en: "PKR {from} to below {to}", ur: "PKR {from} ya zyada, {to} se kam" },
   orMore: { en: "PKR {from} or more", ur: "PKR {from} ya zyada" },
+  balanceChecking: { en: "Checking if your average balance changes the fees...", ur: "Dekh rahe hain ke average balance se fees badalti hain ya nahi..." },
+  balanceFailed: {
+    en: "Your average balance can change the fees, and this could not be checked. No total is shown until the check works.",
+    ur: "Average balance se fees badal sakti hain, aur yeh check nahi ho saka. Jab tak check na ho, total nahi dikhaya jata.",
+  },
   moreOptions: { en: "More options", ur: "Mazeed options" },
   sms: { en: "I want SMS alerts", ur: "Mujhe SMS alerts chahiye" },
   newCard: { en: "I get the card new this year", ur: "Card mujhe is saal naya milega" },

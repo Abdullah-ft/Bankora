@@ -32,8 +32,9 @@ export function Calculator() {
   const asked = tab === "compare" ? picks : single.account ? [{ ...one, card: one.card || null }] : [];
   const hasCard = tab === "compare" || single.card !== NO_CARD;
   const withCard = asked.some((choice) => choice.card);
-  const limits = useBalanceLimits(asked, { sms: usage.sms, new_card: withCard && usage.new_card, cheque_books: wantsBooks(usage) ? "1" : "0" });
-  const counted = countedLine(usage, limits, hasCard, language);
+  const balance = useBalanceLimits(asked, { sms: usage.sms, new_card: withCard && usage.new_card, cheque_books: wantsBooks(usage) ? "1" : "0" });
+  const { limits } = balance;
+  const counted = balance.ready ? countedLine(usage, limits, hasCard, language) : null;
 
   function changeUsage(more: Partial<Usage>) {
     setUsage((old) => ({ ...old, ...more }));
@@ -48,12 +49,19 @@ export function Calculator() {
         className="flex min-w-0 flex-col gap-6"
         onSubmit={(event) => {
           event.preventDefault();
-          send();
+          if (balance.ready) send();
         }}
       >
         {accounts}
-        <UsageQuestions usage={usage} limits={limits} hasCard={hasCard} language={language} onChange={changeUsage} />
-        <Button type="submit" className="h-11 self-start px-6 text-base max-sm:self-stretch" disabled={loading}>{action}</Button>
+        <UsageQuestions usage={usage} limits={limits} counted={counted} hasCard={hasCard} language={language} onChange={changeUsage} />
+        {balance.checking && <p role="status" className="text-sm text-muted-foreground">{text("balanceChecking", language)}</p>}
+        {balance.failure && (
+          <div className="flex flex-col items-start gap-3">
+            <Notice bad>{`${text("balanceFailed", language)} ${balance.failure.message[language]}`}</Notice>
+            <Button type="button" variant="outline" className="h-11 px-4 text-base" onClick={balance.tryAgain}>{text("tryAgain", language)}</Button>
+          </div>
+        )}
+        <Button type="submit" className="h-11 self-start px-6 text-base max-sm:self-stretch" disabled={loading || !balance.ready}>{action}</Button>
       </form>
     </div>
   );
