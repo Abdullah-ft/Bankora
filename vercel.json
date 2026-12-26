@@ -14,7 +14,7 @@
       "functions": {
         "api/main.py": {
           "maxDuration": 120,
-          "excludeFiles": "{test_*.py,check_*.py,extract_*.py,load_*.py,banks_*.py,accounts_g4*.py,fee_fixes.py,make_rag_chunks.py,rag_chunks_spec.py,rewrite_questions.py,compare_search.py,chat.py,**/__pycache__/**}"
+          "excludeFiles": "{chat.py,**/__pycache__/**}"
         }
       }
     }
