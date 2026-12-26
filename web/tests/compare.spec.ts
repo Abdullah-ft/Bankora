@@ -30,7 +30,7 @@ test("only accounts of the chosen type that can be compared, each conventional o
   await expect(account(page, 2).locator('option[value="ubl-asaan"]')).toBeDisabled(); // not the same account two times
   await page.getByRole("group", { name: "Type of account" }).getByText("Current", { exact: true }).click();
   await expect(account(page, 1)).toHaveValue("");
-  expect(await account(page, 1).locator("option:not([disabled])").allTextContents()).toEqual(["UBL Mukammal Current Account (conventional)"]);
+  expect(await account(page, 1).locator("option:not([disabled])").allTextContents()).toEqual(["UBL Mukammal Current Account (conventional)", "HBL Conventional Current Account (conventional)"]);
 });
 
 test("the cheapest card is chosen and can be changed, and all accounts get the same use", async ({ page }) => {
@@ -85,6 +85,71 @@ test("a sure lowest total is marked, and a change of the use removes the compari
   await expect(page.getByRole("article")).toHaveCount(0);
 });
 
+const type = (page: Page, name: string) => page.getByRole("group", { name: "Type of account" }).getByText(name, { exact: true }).click();
+const summary = (page: Page) => page.getByRole("list", { name: "Short summary" }).getByRole("listitem");
+
+test("the short summary stands above the columns: name, kind, total and what may be added", async ({ page }) => {
+  await account(page, 1).selectOption("ubl-asaan");
+  await account(page, 2).selectOption("abl-asaan-current");
+  await account(page, 3).selectOption("meezan-asaan-current");
+  await compare(page);
+  await expect(summary(page)).toHaveText([
+    "UBL Asaan AccountConventionalPKR 3,000 a year, before extra taxMay add up to: nothing",
+    "Allied Asaan Account, currentConventionalAt least PKR 9,999 a year, before extra taxNot counted costs may add up to PKR 600, plus costs without an amount in the PDF",
+    "Meezan Asaan Current AccountIslamicPKR 3,000 a year, before extra taxMay add up to: nothing",
+  ]);
+  expect((await summary(page).nth(2).boundingBox())!.y).toBeLessThan((await page.getByRole("article").first().boundingBox())!.y);
+});
+
+test("Current accounts: IBFT with an amount, and the balance question of these accounts", async ({ page }) => {
+  await type(page, "Current");
+  await account(page, 1).selectOption("ubl-mukammal");
+  await account(page, 2).selectOption("hbl-current");
+  await page.getByRole("group", { name: "Do you send more than Rs. 25,000 a month by IBFT (sending money to an account at another bank)?" }).getByText("Yes", { exact: true }).click();
+  await page.getByLabel("Total amount in a month").fill("90,000");
+  await page.getByLabel("Number of transfers in a month").fill("3");
+  await page.getByRole("group", { name: "Your average balance" }).getByText("PKR 50,000 or more").click();
+  const body = await sent(page);
+  expect(body.choices.map((one: { account: string }) => one.account)).toEqual(["ubl-mukammal", "hbl-current"]);
+  expect([body.transfers, body.transfer_amount, body.balance]).toEqual(["3", "90000", "50000"]);
+  await expect(summary(page).nth(0)).toContainText("Lowest total of these accounts"); // the rule of the API, also in the summary
+  await expect(summary(page).nth(1)).not.toContainText("Lowest");
+});
+
+test("Saving accounts: an unknown service charge is not counted, never zero, and no total is the lowest", async ({ page }) => {
+  await type(page, "Saving");
+  await account(page, 1).selectOption("ubl-saving");
+  await account(page, 2).selectOption("hbl-saving");
+  await expect(page.getByRole("group", { name: "Your average balance" })).toHaveCount(0);
+  await compare(page);
+  const charge = page.getByRole("article").nth(0).locator("dl > div").filter({ has: page.getByText("Service charge", { exact: true }) });
+  await expect(charge).toHaveText("Service chargeNot countedAccount service charge");
+  await expect(summary(page).nth(0)).toContainText("At least PKR 3,000 a year");
+  await expect(summary(page).nth(0)).toContainText("Not counted: costs without an amount in the PDF");
+  await expect(page.getByText("No total is marked as the lowest, because some costs are not known.")).toBeVisible();
+  await expect(page.getByText("Lowest total of these accounts")).toHaveCount(0);
+});
+
+test('"Working and condition" opens the working, the condition and the notes of its own cost', async ({ page }) => {
+  await account(page, 1).selectOption("ubl-asaan");
+  await account(page, 2).selectOption("abl-asaan-current");
+  await compare(page);
+  const allied = page.getByRole("article").nth(1);
+  const links = allied.getByText("Working and condition");
+  await expect(links).toHaveCount(2);
+  const [condition, note] = [allied.getByText("One fee for issuance, annual and renewal."), allied.getByText("The real charge can be higher if the bank")];
+  await expect(condition).toBeHidden();
+  await links.nth(0).click();
+  await expect(condition).toBeVisible();
+  await expect(allied.getByText("PKR 2,200, once a year")).toBeVisible();
+  await expect(note).toBeHidden(); // only its own cost
+  await links.nth(1).focus();
+  await page.keyboard.press("Enter");
+  await expect(note).toBeVisible();
+  await links.nth(0).click();
+  await expect(condition).toBeHidden();
+});
+
 test("one account is not enough, and the answers stay when the tab is changed", async ({ page }) => {
   await account(page, 1).selectOption("ubl-asaan");
   await page.getByRole("group", { name: /ATMs of other banks/ }).getByText("10", { exact: true }).click();
@@ -107,6 +172,13 @@ for (const [device, width, height] of [["phone", 360, 740], ["desktop", 1280, 80
     await page.getByRole("button", { name: "Muqabla karein" }).click();
     const [first, second] = [page.getByRole("article").nth(0), page.getByRole("article").nth(1)];
     await expect(second).toContainText("Kam se kam PKR 9,999 saalana");
+    // The names of the fees in Roman Urdu, with the card as the bank writes it
+    await expect(second).toContainText("Debit card ki saalana fee, UPI PayPak Basic");
+    await expect(second).toContainText("Doosre bank ke account mein paise bhejna (IBFT)");
+    await expect(second).toContainText("Account ka service charge");
+    const list = page.getByRole("list", { name: "Mukhtasar" });
+    await expect(list.getByRole("listitem")).toHaveCount(2);
+    if (device === "phone") await expect(list).toBeInViewport({ ratio: 1 }); // the whole summary at once
     const [one, two] = [await first.boundingBox(), await second.boundingBox()];
     if (device === "phone") expect(two!.y).toBeGreaterThanOrEqual(one!.y + one!.height);
     else expect(two!.x).toBeGreaterThanOrEqual(one!.x + one!.width);

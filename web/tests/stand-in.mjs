@@ -39,12 +39,12 @@ const ANSWERS = {
 // The calculator. The totals are not the sum of the lines, so a page that adds up by itself fails the tests.
 const account = (id, name, card, more = {}) => ({ id, name, islamic: false, partly: false, cards: [card], type: "asaan", card, compare: true, ...more });
 const BANKS = { limits: {}, banks: [
-  { bank: "UBL", name: "UBL", accounts: [account("ubl-asaan", "UBL Asaan Account", "UBL PayPak Debit Card"), account("ubl-mukammal", "UBL Mukammal Current Account", "UBL PayPak Debit Card", { type: "current" })] },
-  { bank: "HBL", name: "HBL", accounts: [account("hbl-asaan", "HBL Asaan Account", "PayPak Chip", { cards: ["PayPak Chip", "Visa Chip"] }), account("hbl-rutba", "HBL Rutba", "PayPak Chip", { type: null, compare: false })] },
+  { bank: "UBL", name: "UBL", accounts: [account("ubl-asaan", "UBL Asaan Account", "UBL PayPak Debit Card"), account("ubl-mukammal", "UBL Mukammal Current Account", "UBL PayPak Debit Card", { type: "current" }), account("ubl-saving", "UBL Savings Account", "UBL PayPak Debit Card", { type: "saving", partly: true })] },
+  { bank: "HBL", name: "HBL", accounts: [account("hbl-asaan", "HBL Asaan Account", "PayPak Chip", { cards: ["PayPak Chip", "Visa Chip"] }), account("hbl-current", "HBL Conventional Current Account", "PayPak Chip", { type: "current" }), account("hbl-saving", "HBL Regular PLS Saving Account", "PayPak Chip", { type: "saving" }), account("hbl-rutba", "HBL Rutba", "PayPak Chip", { type: null, compare: false })] },
   { bank: "ABL", name: "Allied Bank", accounts: [account("abl-asaan-current", "Allied Asaan Account, current", "UPI PayPak Basic", { partly: true, cards: ["UPI PayPak Basic", "Visa Classic"] })] },
   { bank: "MEEZAN", name: "Meezan Bank", accounts: [account("meezan-asaan-current", "Meezan Asaan Current Account", "PayPak", { islamic: true })] },
 ] };
-const LIMITS = { "ubl-mukammal": [50000], "abl-asaan-current": [25000, 5000000] };
+const LIMITS = { "hbl-current": [50000], "ubl-mukammal": [50000], "abl-asaan-current": [25000, 5000000] };
 const line = (more) => ({ id: "card", name: "Debit card annual fee, UPI PayPak Basic", how: "PKR 2,200, once a year", amount: 2200, most: null, tax: "tax is extra",
   condition: "One fee for issuance, annual and renewal.", pages: [9], notes: [], ...more });
 const WHOLE = "The real charge can be higher if the bank charges the whole transfer that crosses PKR 25,000, and not only the part above it.";
@@ -62,21 +62,30 @@ const YEAR = {
 };
 YEAR["hbl-asaan"] = () => ({ ...YEAR["ubl-asaan"](), account: { id: "hbl-asaan", name: "HBL Asaan Account", bank: "HBL", islamic: false }, label: "PKR 7,777 a year, before extra tax" });
 YEAR["ubl-mukammal"] = YEAR["ubl-asaan"];
+YEAR["hbl-current"] = YEAR["hbl-saving"] = YEAR["hbl-asaan"];
+const CHARGE = { id: "service charge", name: "Account service charge", why: "The PDF does not give this fee. This does not mean that it is free.", most: null, pages: [] };
+YEAR["ubl-saving"] = () => ({ ...YEAR["ubl-asaan"](), unknown: [CHARGE], label: "At least PKR 3,000 a year, before extra tax", may_add: { amount: 0, text: "Not counted: costs without an amount in the PDF" } });
 YEAR["meezan-asaan-current"] = () => ({ ...YEAR["ubl-asaan"](), account: { id: "meezan-asaan-current", name: "Meezan Asaan Current Account", bank: "MEEZAN", islamic: true } });
 const WRONG = {
   "how many": { en: "Please choose 2 or 3 accounts.", ur: "2 ya 3 accounts chunein." },
   account: { en: "Please choose an account from the list.", ur: "List mein se account chunein." },
   card: { en: "Please choose a card of this account, or no card.", ur: "Is account ka card chunein, ya koi card nahi." },
 };
+/** The costs of a similar account, with the name of this one */
+function yearOf(id, language) {
+  const { name, islamic } = BANKS.banks.flatMap((bank) => bank.accounts).find((one) => one.id === id);
+  const costs = YEAR[id](language === "ur");
+  return { ...costs, account: { ...costs.account, id, name, islamic } };
+}
 function year({ account, card, language }) {
   const known = BANKS.banks.flatMap((bank) => bank.accounts).find((one) => one.id === account);
   const wrong = !known ? "account" : card !== null && !known.cards.includes(card) ? "card" : null;
-  return wrong ? [422, { error: wrong, message: WRONG[wrong] }] : [200, YEAR[account](language === "ur")];
+  return wrong ? [422, { error: wrong, message: WRONG[wrong] }] : [200, yearOf(account, language)];
 }
 const ROWS = [["card", ["new card", "card", "card balance"]], ["sms", ["sms", "digital sms"]], ["service charge", ["service charge", "benefits"]], ["cheque books", ["cheque book", "dispatch"]], ["atm", ["atm"]], ["transfers", ["transfers", "raast"]]];
 function sideBySide({ choices, language }) {
   if (choices.length < 2) return [422, { error: "how many", message: WRONG["how many"] }];
-  const columns = choices.map(({ account, card }) => ({ card, result: YEAR[account](language === "ur") }));
+  const columns = choices.map(({ account, card }) => ({ card, result: yearOf(account, language) }));
   const unknown = columns.some((column) => column.result.unknown.length > 0);
   return [200, { type: "asaan", columns, rows: ROWS.map(([id, costs]) => ({ id, costs })), lowest: unknown ? null : choices[0].account, why: unknown ? "unknown" : null }];
 }

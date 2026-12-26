@@ -2,6 +2,7 @@ import { text, type TextKey } from "@/lib/text";
 import type { Comparison, CompareRow, Calculation, Language, YearlyLine } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { amountOf } from "./amount";
+import { costName } from "./cost-name";
 import { useArrive } from "./use-arrive";
 
 const NAMES: Record<CompareRow["id"], TextKey> = {
@@ -12,7 +13,7 @@ function Cost({ line, language }: { line: YearlyLine; language: Language }) {
   return (
     <div className="not-first:mt-3">
       <strong className="block text-lg tabular-nums">{amountOf(line, language)}</strong>
-      <span className="block text-sm">{line.name}</span>
+      <span className="block text-sm">{costName(line, language)}</span>
       <span className="block text-sm text-muted-foreground">
         {line.tax && `${line.tax}. `}
         {text("page", language)} {line.pages.join(", ")}
@@ -38,10 +39,35 @@ function Cell({ row, result, language }: { row: CompareRow; result: Calculation;
       {unknown.map((cost) => (
         <p key={cost.id} className="text-sm not-first:mt-3">
           <strong className="block">{text("notCounted", language)}</strong>
-          {cost.name}
+          {costName(cost, language)}
         </p>
       ))}
     </>
+  );
+}
+
+const Kind = ({ islamic, language }: { islamic: boolean; language: Language }) => (
+  <span className="rounded-md bg-secondary px-2 py-0.5 text-sm font-medium text-secondary-foreground">{text(islamic ? "islamic" : "conventional", language)}</span>
+);
+
+const Lowest = ({ language }: { language: Language }) => <span className="mt-1 block font-medium text-primary">{text("lowestTotal", language)}</span>;
+
+/** The totals alone, to read at once. On a phone one account below the other. */
+function Summary({ result, language }: { result: Comparison; language: Language }) {
+  return (
+    <ul aria-label={text("summary", language)} className={cn("grid gap-x-4 rounded-lg border bg-card px-4 max-md:divide-y", result.columns.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
+      {result.columns.map(({ result: one }) => (
+        <li key={one.account.id} className="min-w-0 py-3">
+          <span className="flex flex-col items-start gap-1">
+            <span className="font-medium">{one.account.name}</span>
+            <Kind islamic={one.account.islamic} language={language} />
+          </span>
+          <strong className="mt-1 block text-lg leading-snug">{one.label}</strong>
+          {result.lowest === one.account.id && <Lowest language={language} />}
+          <span className="mt-1 block text-sm text-muted-foreground">{one.may_add?.text ?? text("mayAddNothing", language)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -59,8 +85,9 @@ export function ComparisonResult({ result, counted, language }: Props) {
   );
   return (
     <section ref={top} tabIndex={-1} aria-label={text("comparison", language)} className="flex scroll-mt-36 flex-col gap-5 outline-none sm:scroll-mt-28">
+      <h2 className="font-heading text-2xl font-semibold">{text("comparison", language)}</h2>
+      <Summary result={result} language={language} />
       <div className="flex flex-col gap-2">
-        <h2 className="font-heading text-2xl font-semibold">{text("comparison", language)}</h2>
         {result.why && <p>{text(result.why === "unknown" ? "noLowestUnknown" : "noLowestOverlap", language)}</p>}
         {counted && <p className="text-sm text-muted-foreground">{counted}</p>}
       </div>
@@ -69,7 +96,7 @@ export function ComparisonResult({ result, counted, language }: Props) {
         {result.columns.map(({ card, result: one }) => (
           <article key={one.account.id} className="min-w-0 rounded-lg border bg-card md:row-span-10 md:grid md:grid-rows-subgrid">
             <header className="flex flex-col items-start gap-1 p-4">
-              <span className="rounded-md bg-secondary px-2 py-0.5 text-sm font-medium text-secondary-foreground">{text(one.account.islamic ? "islamic" : "conventional", language)}</span>
+              <Kind islamic={one.account.islamic} language={language} />
               <h3 className="font-heading text-lg leading-snug font-semibold">{one.account.name}</h3>
               <p className="text-sm text-muted-foreground">{card}</p>
             </header>
@@ -79,7 +106,7 @@ export function ComparisonResult({ result, counted, language }: Props) {
                 text("yearTotal", language),
                 <>
                   <strong className="block text-xl leading-snug">{one.label}</strong>
-                  {result.lowest === one.account.id && <span className="mt-1 block font-medium text-primary">{text("lowestTotal", language)}</span>}
+                  {result.lowest === one.account.id && <Lowest language={language} />}
                 </>,
                 "border-t-4 border-t-primary",
               )}
@@ -90,7 +117,7 @@ export function ComparisonResult({ result, counted, language }: Props) {
                   <ul className="flex flex-col gap-2 text-sm">
                     {one.unknown.map((cost) => (
                       <li key={cost.id}>
-                        <strong className="block">{cost.name}</strong>
+                        <strong className="block">{costName(cost, language)}</strong>
                         {cost.why}
                         {cost.pages.length > 0 && <span className="block text-muted-foreground">{text("page", language)} {cost.pages.join(", ")}</span>}
                       </li>

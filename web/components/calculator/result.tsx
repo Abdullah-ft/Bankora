@@ -2,6 +2,7 @@ import { DataTable, type Column } from "@/components/answer/data-table";
 import { text } from "@/lib/text";
 import type { Calculation, Language, YearlyLine } from "@/lib/types";
 import { amountOf } from "./amount";
+import { costName } from "./cost-name";
 import { useArrive } from "./use-arrive";
 
 /** The total on the receipt of the site, then each counted cost, then the costs that are not in the total. */
@@ -9,7 +10,7 @@ export function CalculationResult({ result, counted, language }: { result: Calcu
   const top = useArrive<HTMLElement>(result);
 
   const columns: Column<YearlyLine>[] = [
-    { head: text("cost", language), cell: (line) => line.name, card: "name", wide: true },
+    { head: text("cost", language), cell: (line) => costName(line, language), card: "name", wide: true },
     {
       head: text("inAYear", language),
       cell: (line) => <strong className="whitespace-nowrap">{amountOf(line, language)}</strong>,
@@ -61,7 +62,7 @@ export function CalculationResult({ result, counted, language }: { result: Calcu
           <ul className="flex flex-col gap-3">
             {result.unknown.map((cost) => (
               <li key={cost.id} className="border-t border-input pt-3">
-                <strong className="block font-semibold">{cost.name}</strong>
+                <strong className="block font-semibold">{costName(cost, language)}</strong>
                 {cost.why}
                 {cost.pages.length > 0 && <span className="block text-sm text-muted-foreground">{text("page", language)} {cost.pages.join(", ")}</span>}
               </li>

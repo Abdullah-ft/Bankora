@@ -176,6 +176,9 @@ test("in Roman Urdu the page and the result change together", async ({ page }) =
   await expect(page.getByText("Kam se kam PKR 9,999 saalana, extra tax se pehle")).toBeVisible();
   await expect(page.getByRole("region", { name: "Jo nahi gina gaya" })).toBeVisible();
   await expect(page.getByRole("table")).toContainText("PKR 0 se 420");
+  await expect(page.getByRole("table")).toContainText("Debit card ki saalana fee, UPI PayPak Basic");
+  await expect(page.getByRole("region", { name: "Jo nahi gina gaya" })).toContainText("Digital transactions ke SMS alerts");
+  await expect(page.getByRole("group", { name: "Kya aap mahine mein Rs. 25,000 se zyada IBFT se bhejte hain (IBFT: doosre bank ke account mein paise bhejna)?" })).toBeVisible();
   await expect(page.getByText("Fees 1 January se 30 June 2027 tak valid hain.")).toBeVisible();
   await expect(page.getByLabel("Account", { exact: true })).toHaveValue("abl-asaan-current"); // nothing that was filled in is lost
 });
