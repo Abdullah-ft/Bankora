@@ -5,7 +5,7 @@
 import sys
 
 from db import connect
-from load_accounts_g4 import check_database, check_files, read
+from pipeline.load.load_accounts_g4 import check_database, check_files, read
 
 done = failed = 0
 

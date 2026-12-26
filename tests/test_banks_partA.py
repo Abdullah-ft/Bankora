@@ -12,8 +12,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from banks_partA_rows import (ANNUAL, BALANCE, BENEFITS, BOOK, CLOSE, CORE, DISPUTE, DUPLICATE, ISSUE, KEY, LOCKER, LOW,
-                              MAINTAIN, MEMBER, REPLACE, SERVICE, SHOP, SMS, SMS_DIGITAL, STANDING, SUPP, CARD_SERVICES, UPKEEP_SERVICES)
+from pipeline.rows.banks_partA_rows import (ANNUAL, BALANCE, BENEFITS, BOOK, CLOSE, CORE, DISPUTE, DUPLICATE, ISSUE, KEY, LOCKER, LOW,
+                                            MAINTAIN, MEMBER, REPLACE, SERVICE, SHOP, SMS, SMS_DIGITAL, STANDING, SUPP, CARD_SERVICES, UPKEEP_SERVICES)
 
 FILE = Path(__file__).resolve().parents[1] / "data/extracted/structured_banks_partA.json"
 CON, ISL = "conventional", "islamic"

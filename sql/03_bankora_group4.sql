@@ -1,5 +1,5 @@
--- Bankora: Supabase setup, group 4 (account types and what the banks say about them). src/load_accounts_g4.py runs this file.
--- No existing table is changed. Undo: python src/load_accounts_g4.py --undo
+-- Bankora: Supabase setup, group 4 (account types and what the banks say about them). pipeline/load/load_accounts_g4.py runs this file.
+-- No existing table is changed. Undo: python -m pipeline.load.load_accounts_g4 --undo
 
 -- 1. Accounts -----------------------------------------------------------
 

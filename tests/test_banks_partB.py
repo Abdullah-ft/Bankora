@@ -11,9 +11,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from banks_partB_rows import (AGENT_OUT, ASK_OTHER, ATM_OTHER, ATM_OWN, BOUNCE, BOUNCE_COUNTER, CLEAR_CITY, CORE, DECLINED, DEPOSIT,
-                              FAILED, IBFT_APP, IBFT_ATM, IBFT_BRANCH, LATE_LOCKER, MOVE_SERVICES, OWN_APP, OWN_BRANCH, PENALTY_SERVICES,
-                              PO, PO_CANCEL, PO_COPY, RAAST_APP, RAAST_BRANCH, RTGS, STOP, STOP_PO, WITHDRAW)
+from pipeline.rows.banks_partB_rows import (AGENT_OUT, ASK_OTHER, ATM_OTHER, ATM_OWN, BOUNCE, BOUNCE_COUNTER, CLEAR_CITY, CORE, DECLINED, DEPOSIT,
+                                            FAILED, IBFT_APP, IBFT_ATM, IBFT_BRANCH, LATE_LOCKER, MOVE_SERVICES, OWN_APP, OWN_BRANCH, PENALTY_SERVICES,
+                                            PO, PO_CANCEL, PO_COPY, RAAST_APP, RAAST_BRANCH, RTGS, STOP, STOP_PO, WITHDRAW)
 
 FILE = Path(__file__).resolve().parents[1] / "data/extracted/structured_banks_partB.json"
 CON, ISL = "conventional", "islamic"

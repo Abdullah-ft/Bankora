@@ -6,8 +6,8 @@ import json
 import sys
 
 import search as program
-from compare_embeddings import CHUNKS, QUESTIONS, ROMAN_URDU, ROOT
 from db import ask
+from pipeline.search_eval.compare_embeddings import CHUNKS, QUESTIONS, ROMAN_URDU, ROOT
 from search import FIELDS, HYBRID, by_words, search
 
 REWRITES = ROOT / "data/extracted/question_rewrites.json"

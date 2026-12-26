@@ -1,4 +1,4 @@
--- Bankora: Supabase setup, Phase 2 (text search). src/load_rag_chunks.py runs this file.
+-- Bankora: Supabase setup, Phase 2 (text search). pipeline/load/load_rag_chunks.py runs this file.
 -- It can also be pasted in SQL Editor. Safe to run again.
 
 -- 1. pgvector, in the same schema as the other extensions ---------------
