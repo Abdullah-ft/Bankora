@@ -6,6 +6,8 @@ POST /chat {"message": "..."}   the answer. The conversation is in a cookie, so 
 POST /chat/new                  forgets the conversation
 GET  /calculator/options        the banks, accounts and cards of the yearly cost calculator
 POST /calculator {"account": "ubl-asaan", ...}   what the account costs in a year, line by line. No language model
+POST /calculator/compare {"choices": [{"account": ..., "card": ...}, ...], ...}   the same for two or three accounts, next to each other
+POST /calculator/balance {"choices": [...], ...}   from which average balances the costs change, so that the page asks only then
 GET  /health                    is the search model loaded, does the database answer
 Run only one process (no --workers): the conversations are in its memory.
 """
@@ -26,6 +28,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+import account_compare
 import calculator
 import llm
 import router
@@ -60,6 +63,9 @@ MESSAGES = {
     "leaves": {"en": "Please give the number of leaves in one cheque book.", "ur": "Aik cheque book mein kitne leaves hain, woh likhein."},
     "transfers": {"en": "Please give both the number of transfers and the total amount in a month.", "ur": "Mahine ke transfers ki tadaad aur kul amount, dono likhein."},
     "number": {"en": "One of the numbers can not be used. Please use a whole number that is not below zero and not too large.", "ur": "Aik number theek nahi. Zero ya us se bara, munasib number likhein."},
+    "how many": {"en": "Please choose 2 or 3 accounts.", "ur": "2 ya 3 accounts chunein."},
+    "same account": {"en": "Please choose different accounts.", "ur": "Alag alag accounts chunein."},
+    "type": {"en": "Please choose accounts of the same type.", "ur": "Aik hi qism ke accounts chunein."},
     # sent together with an answer
     "limit": {"en": "The language models have reached their limit. This is a simpler answer. Fees still come from the bank lists.",
               "ur": "Language models ki limit poori ho gayi hai. Yeh sada jawab hai. Fees phir bhi bank ki list se hain."},
@@ -72,10 +78,13 @@ class Message(BaseModel):
     message: str = Field(examples=["What does HBL charge for a cheque book?"])
 
 
-class Use(BaseModel):
-    """What the visitor has and does. The amounts are in rupees."""
+class Choice(BaseModel):
     account: str = Field(max_length=60, examples=["ubl-asaan"])
     card: str | None = Field(None, max_length=100, examples=["UBL PayPak Debit Card"], description="a card from /calculator/options, or null for no card")
+
+
+class Use(BaseModel):
+    """What the visitor does. The amounts are in rupees."""
     new_card: bool = Field(False, description="the card is issued this year")
     sms: bool = True
     cheque_books: int = Field(0, description="in a year")
@@ -86,6 +95,15 @@ class Use(BaseModel):
     raast_transfers: int = Field(0, description="in a month")
     balance: float = Field(0, description="the average balance")
     language: Literal["en", "ur"] = "en"
+
+
+class One(Choice, Use):
+    """One account and its use"""
+
+
+class Several(Use):
+    """Some accounts with the same use"""
+    choices: list[Choice] = Field(max_length=10)
 
 
 def forget(chat):
@@ -132,7 +150,8 @@ app.state.pool = ThreadPoolExecutor(AT_ONCE, "answer")
 
 @app.exception_handler(RequestValidationError)
 async def _unreadable(request, error):
-    return problem(422, "bad request")
+    numbers = request.url.path.startswith("/calculator") and all(e["loc"][-1] in calculator.LIMITS for e in error.errors())
+    return problem(422, "number" if numbers else "bad request")
 
 
 def visitor(request):
@@ -230,9 +249,19 @@ async def _calculated(request, work):
 
 @app.get("/calculator/options")
 async def calculator_options(request: Request):
-    return await _calculated(request, calculator.options)
+    return await _calculated(request, account_compare.options)
 
 
 @app.post("/calculator")
-async def calculate(body: Use, request: Request):
+async def calculate(body: One, request: Request):
     return await _calculated(request, lambda: calculator.calculate(**body.model_dump()))
+
+
+@app.post("/calculator/compare")
+async def compare_accounts(body: Several, request: Request):
+    return await _calculated(request, lambda: account_compare.compare(**body.model_dump()))
+
+
+@app.post("/calculator/balance")
+async def balance_limits(body: Several, request: Request):
+    return await _calculated(request, lambda: {"limits": account_compare.balance_limits(**body.model_dump())})

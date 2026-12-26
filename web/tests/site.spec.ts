@@ -86,6 +86,7 @@ test("without storage both switches still work", async ({ page }) => {
   await page.getByRole("button", { name: "Light ya dark karein" }).click();
   expect(await isDark(page)).toBe(true);
   await page.getByRole("link", { name: "Chat" }).click();
+  await expect(page).toHaveURL("/chat"); // the home page has a button with the same text
   await page.getByRole("button", { name: "Can a bank refuse my account?" }).click();
   await expect(page.getByRole("blockquote")).toBeVisible();
 });
@@ -103,7 +104,7 @@ for (const [device, width, height] of [["phone", 360, 740], ["desktop", 1280, 80
   test(`${device}: the notes stay in view on every page, nothing is wider than the window`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     for (const language of ["English", "Roman Urdu"]) {
-      for (const path of ["/", "/chat", "/about"]) {
+      for (const path of ["/", "/chat", "/calculator", "/about"]) {
         await page.goto(path);
         await page.getByRole("button", { name: language }).click();
         await page.mouse.wheel(0, 5000);

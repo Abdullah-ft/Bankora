@@ -12,6 +12,7 @@ import { ThemeSwitch } from "./theme-switch";
 const PAGES = [
   { path: "/", name: "home" },
   { path: "/chat", name: "chat" },
+  { path: "/calculator", name: "calculator" },
   { path: "/about", name: "about" },
 ] as const;
 
@@ -19,11 +20,12 @@ export function SiteHeader({ path }: { path: string }) {
   const language = useLanguage();
   return (
     <header className="sticky top-0 z-10 bg-background">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-3 sm:gap-6 sm:px-6">
-        <Link href="/" className="shrink-0 rounded-md outline-offset-4">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 px-3 pt-2 sm:h-14 sm:flex-nowrap sm:gap-6 sm:px-6 sm:pt-0">
+        <Link href="/" className="shrink-0 rounded-md outline-offset-4 max-sm:mr-auto">
           <Logo />
         </Link>
-        <nav aria-label={text("pages", language)} className="flex flex-1 sm:gap-2">
+        {/* On a phone the four pages have a line of their own */}
+        <nav aria-label={text("pages", language)} className="flex max-sm:order-last max-sm:-mx-2 max-sm:w-full sm:flex-1 sm:gap-2">
           {PAGES.map((page) => {
             const here = path === page.path;
             return (

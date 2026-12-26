@@ -87,3 +87,60 @@ export type ChatMessage =
   | { from: "visitor"; text: string }
   | { from: "bankora"; answer: Answer }
   | { from: "error"; message: Both };
+
+// The calculator (GET /calculator/options and POST /calculator, src/calculator.py)
+export type AccountType = "current" | "saving" | "asaan";
+export type BankAccount = {
+  id: string;
+  name: string;
+  islamic: boolean;
+  cards: string[];
+  partly: boolean; // the PDF does not say everything about the service charge
+  type: AccountType | null;
+  card: string | null; // the lowest-priced plastic card
+  compare: boolean; // the PDF has enough of its costs
+};
+export type Bank = { bank: string; name: string; accounts: BankAccount[] };
+export type AccountChoice = { account: string; card: string | null };
+/** What the visitor does. The numbers go as they were typed, without commas: the API reads and checks them. */
+export type UseSent = {
+  new_card: boolean;
+  sms: boolean;
+  balance: string;
+  cheque_books: string;
+  leaves: string;
+  atm_uses: string;
+  transfers: string;
+  transfer_amount: string;
+  raast_transfers: string;
+};
+/** most: the highest amount if the cost is a range, else null */
+export type YearlyLine = {
+  id: string;
+  name: string;
+  how: string;
+  amount: number;
+  most: number | null;
+  tax: string | null;
+  condition: string | null;
+  pages: number[];
+  notes: string[];
+};
+export type Calculation = {
+  account: { id: string; name: string; bank: string; islamic: boolean };
+  lines: YearlyLine[];
+  unknown: { id: string; name: string; why: string; most: number | null; pages: number[] }[];
+  label: string;
+  may_add: { amount: number | null; text: string } | null;
+  notes: string[];
+};
+/** A row of the comparison, and the ids of the costs that stand in it */
+export type CompareRow = { id: "card" | "sms" | "service charge" | "cheque books" | "atm" | "transfers"; costs: string[] };
+/** POST /calculator/compare. why: the reason if no total is marked as the lowest */
+export type Comparison = {
+  type: AccountType;
+  columns: { card: string; result: Calculation }[];
+  rows: CompareRow[];
+  lowest: string | null;
+  why: "unknown" | "overlap" | null;
+};

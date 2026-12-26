@@ -36,6 +36,51 @@ const ANSWERS = {
   html: () => answer([{ kind: "note", text: "<img src=x onerror=\"document.title='broken'\"><b>bold</b>" }]),
 };
 
+// The calculator. The totals are not the sum of the lines, so a page that adds up by itself fails the tests.
+const account = (id, name, card, more = {}) => ({ id, name, islamic: false, partly: false, cards: [card], type: "asaan", card, compare: true, ...more });
+const BANKS = { limits: {}, banks: [
+  { bank: "UBL", name: "UBL", accounts: [account("ubl-asaan", "UBL Asaan Account", "UBL PayPak Debit Card"), account("ubl-mukammal", "UBL Mukammal Current Account", "UBL PayPak Debit Card", { type: "current" })] },
+  { bank: "HBL", name: "HBL", accounts: [account("hbl-asaan", "HBL Asaan Account", "PayPak Chip", { cards: ["PayPak Chip", "Visa Chip"] }), account("hbl-rutba", "HBL Rutba", "PayPak Chip", { type: null, compare: false })] },
+  { bank: "ABL", name: "Allied Bank", accounts: [account("abl-asaan-current", "Allied Asaan Account, current", "UPI PayPak Basic", { partly: true, cards: ["UPI PayPak Basic", "Visa Classic"] })] },
+  { bank: "MEEZAN", name: "Meezan Bank", accounts: [account("meezan-asaan-current", "Meezan Asaan Current Account", "PayPak", { islamic: true })] },
+] };
+const LIMITS = { "ubl-mukammal": [50000], "abl-asaan-current": [25000, 5000000] };
+const line = (more) => ({ id: "card", name: "Debit card annual fee, UPI PayPak Basic", how: "PKR 2,200, once a year", amount: 2200, most: null, tax: "tax is extra",
+  condition: "One fee for issuance, annual and renewal.", pages: [9], notes: [], ...more });
+const WHOLE = "The real charge can be higher if the bank charges the whole transfer that crosses PKR 25,000, and not only the part above it.";
+const YEAR = {
+  "ubl-asaan": () => ({ account: { id: "ubl-asaan", name: "UBL Asaan Account", bank: "UBL", islamic: false }, lines: [line({ id: "sms", name: "SMS alerts for branch transactions", amount: 3000, pages: [42] })],
+    unknown: [], may_add: null, label: "PKR 3,000 a year, before extra tax", notes: [] }),
+  "abl-asaan-current": (urdu) => ({ account: { id: "abl-asaan-current", name: "Allied Asaan Account, current", bank: "ABL", islamic: false },
+    lines: [line(), line({ id: "transfers", name: "Transfers to other banks (IBFT)", how: "PKR 35 a month x 12, estimate", amount: 0, most: 420, tax: null, condition: null, pages: [10, 38], notes: [WHOLE] })],
+    unknown: [
+      { id: "service charge", name: "Account service charge", why: "The PDF does not name this account. It can be 0 or PKR 600 a year. Ask the bank.", most: 600, pages: [15] },
+      { id: "digital sms", name: "SMS alerts for digital transactions", why: "The PDF does not give this fee. This does not mean that it is free.", most: null, pages: [] }],
+    may_add: { amount: 600, text: urdu ? "Jo kharche nahi gine gaye, woh PKR 600 tak ho sakte hain" : "Not counted costs may add up to PKR 600, plus costs without an amount in the PDF" },
+    label: urdu ? "Kam se kam PKR 9,999 saalana, extra tax se pehle" : "At least PKR 9,999 a year, before extra tax",
+    notes: ["Source: Allied Bank Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027."] }),
+};
+YEAR["hbl-asaan"] = () => ({ ...YEAR["ubl-asaan"](), account: { id: "hbl-asaan", name: "HBL Asaan Account", bank: "HBL", islamic: false }, label: "PKR 7,777 a year, before extra tax" });
+YEAR["ubl-mukammal"] = YEAR["ubl-asaan"];
+YEAR["meezan-asaan-current"] = () => ({ ...YEAR["ubl-asaan"](), account: { id: "meezan-asaan-current", name: "Meezan Asaan Current Account", bank: "MEEZAN", islamic: true } });
+const WRONG = {
+  "how many": { en: "Please choose 2 or 3 accounts.", ur: "2 ya 3 accounts chunein." },
+  account: { en: "Please choose an account from the list.", ur: "List mein se account chunein." },
+  card: { en: "Please choose a card of this account, or no card.", ur: "Is account ka card chunein, ya koi card nahi." },
+};
+function year({ account, card, language }) {
+  const known = BANKS.banks.flatMap((bank) => bank.accounts).find((one) => one.id === account);
+  const wrong = !known ? "account" : card !== null && !known.cards.includes(card) ? "card" : null;
+  return wrong ? [422, { error: wrong, message: WRONG[wrong] }] : [200, YEAR[account](language === "ur")];
+}
+const ROWS = [["card", ["new card", "card", "card balance"]], ["sms", ["sms", "digital sms"]], ["service charge", ["service charge", "benefits"]], ["cheque books", ["cheque book", "dispatch"]], ["atm", ["atm"]], ["transfers", ["transfers", "raast"]]];
+function sideBySide({ choices, language }) {
+  if (choices.length < 2) return [422, { error: "how many", message: WRONG["how many"] }];
+  const columns = choices.map(({ account, card }) => ({ card, result: YEAR[account](language === "ur") }));
+  const unknown = columns.some((column) => column.result.unknown.length > 0);
+  return [200, { type: "asaan", columns, rows: ROWS.map(([id, costs]) => ({ id, costs })), lowest: unknown ? null : choices[0].account, why: unknown ? "unknown" : null }];
+}
+
 createServer(async (request, response) => {
   let body = "";
   for await (const part of request) body += part;
@@ -44,6 +89,10 @@ createServer(async (request, response) => {
 
   if (request.url === "/health") return send(200, { ready: true });
   if (request.url === "/chat/new") return send(200, { ok: true }, { "set-cookie": "bankora_chat=; Max-Age=0; Path=/" });
+  if (request.url === "/calculator/options") return send(200, BANKS);
+  if (request.url === "/calculator/balance") return send(200, { limits: [...new Set(JSON.parse(body).choices.flatMap((one) => LIMITS[one.account] ?? []))].sort((a, b) => a - b) });
+  if (request.url === "/calculator/compare") return send(...sideBySide(JSON.parse(body)));
+  if (request.url === "/calculator") return send(...year(JSON.parse(body)));
   const { message } = JSON.parse(body);
   if (message === "limit") return send(429, { error: "too many", message: { en: "Too many messages. Please try again in 42 seconds.", ur: "Bohat zyada messages." } }, { "retry-after": "42" });
   if (message === "broken") return response.writeHead(500).end("<html>Traceback secret</html>");

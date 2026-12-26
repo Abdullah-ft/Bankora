@@ -251,10 +251,22 @@ def test_calculator():
         show(body["at_least"] and body["label"].startswith("Kam se kam") and body["may_add"]["amount"] == 600 and {"service charge", "digital sms"} == {u["id"] for u in body["unknown"]}, "    unknown costs apart, in Roman Urdu", str(body))
         for sent, why in (({"account": "hbl-islamic"}, "account"), ({"account": "ubl-asaan", "card": "Gold"}, "card"), ({"account": "ubl-asaan", "atm_uses": 2}, "atm"), ({"account": "ubl-asaan", "transfers": 2}, "transfers"),
                           ({"account": "ubl-asaan", "new_card": True}, "new card"), ({"account": "ubl-asaan", "cheque_books": 2}, "leaves"), ({"account": "ubl-asaan", "balance": -5}, "number"),
-                          ({"account": "ubl-asaan", "transfers": 1.5, "transfer_amount": 9}, "bad request"), ({}, "bad request"), ({"account": "ubl-asaan", "language": "fr"}, "bad request")):
+                          ({"account": "ubl-asaan", "transfers": 1.5, "transfer_amount": 9}, "number"), ({"account": "ubl-asaan", "balance": "many"}, "number"), ({"account": "ubl-asaan", "sms": "maybe"}, "bad request"), ({}, "bad request"), ({"account": "ubl-asaan", "language": "fr"}, "bad request")):
             answer = client.post("/calculator", json=sent)
             body = answer.json()
             show(answer.status_code == 422 and body["error"] == why and body["message"]["en"] and body["message"]["ur"], f"calculator, wrong input: {sent}", answer.text)
+        pair = [{"account": "ubl-asaan", "card": "UBL PayPak Debit Card"}, {"account": "abl-asaan-current", "card": "UPI PayPak Basic"}]
+        client = fresh()
+        show(accounts["ubl-asaan"]["type"] == "asaan" and accounts["ubl-asaan"]["card"] == pair[0]["card"] and accounts["ubl-asaan"]["compare"] and not accounts["hbl-rutba"]["compare"], "calculator: the choices have the type, the default card, and if an account can be compared")
+        body = client.post("/calculator/compare", json={"choices": pair, "atm_uses": "3", "language": "ur"}).json()
+        single = [client.post("/calculator", json={**p, "atm_uses": "3", "language": "ur"}).json() for p in pair]
+        show([c["result"] for c in body["columns"]] == single and body["lowest"] is None and body["why"] == "unknown", "compare: each column is the answer of /calculator", str(body)[:300])
+        body = client.post("/calculator/balance", json={"choices": pair}).json()
+        show(body == {"limits": [25000]}, "the balance question has the limits of the chosen accounts", str(body))
+        for path, sent, why in (("compare", {"choices": pair[:1]}, "how many"), ("compare", {"choices": [pair[0]] * 2}, "same account"), ("compare", {"choices": [pair[0], {"account": "hbl-current", "card": "PayPak Chip"}]}, "type"),
+                                ("compare", {"choices": pair, "atm_uses": "many"}, "number"), ("compare", {"choices": "x"}, "bad request"), ("compare", {"choices": pair * 9}, "bad request"), ("balance", {"choices": [{"account": "x"}]}, "account"), ("balance", {}, "bad request")):
+            answer = client.post(f"/calculator/{path}", json=sent)
+            show(answer.status_code == 422 and answer.json()["error"] == why and answer.json()["message"]["ur"], f"{path}, wrong input: {why}", answer.text)
         client = fresh()
         codes = [client.post("/calculator", json={"account": "nothing"}).status_code for _ in range(main.SUMS + 1)]
         show(codes[-2:] == [422, 429] and say(client, "HBL cheque book fee?", HBL)[0] == 200, "calculator: its own limit per minute, apart from the chat", str(codes[-3:]))

@@ -8,12 +8,13 @@ const MAX_BODY = 20_000;
 
 /** Passes a request of the browser on to the API, with the cookie of the conversation and the address of the visitor. */
 export async function passOn(request: Request, path: string) {
+  const reads = request.method === "GET";
   // A form on another website can not send JSON, so it can not write in the visitor's name
-  if (!request.headers.get("content-type")?.startsWith("application/json")) {
+  if (!reads && !request.headers.get("content-type")?.startsWith("application/json")) {
     return Response.json({ error: "bad request", message: both("badAnswer") }, { status: 415 });
   }
-  const body = await request.text();
-  if (body.length > MAX_BODY) {
+  const body = reads ? undefined : await request.text();
+  if (body && body.length > MAX_BODY) {
     return Response.json({ error: "too long", message: both("tooLong") }, { status: 413 });
   }
   const headers = new Headers({ "content-type": "application/json" });
@@ -25,7 +26,7 @@ export async function passOn(request: Request, path: string) {
   }
   try {
     const answer = await fetch(API + path, {
-      method: "POST",
+      method: request.method,
       headers,
       body,
       cache: "no-store",

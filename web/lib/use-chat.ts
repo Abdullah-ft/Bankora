@@ -1,26 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { askApi } from "./api";
 import { takeQuestion } from "./examples";
-import { both } from "./text";
-import type { Answer, ChatMessage, Failure } from "./types";
+import type { Answer, ChatMessage } from "./types";
 
 const STORE = "bankora-messages"; // the messages stay when the page is loaded again, until the tab is closed
-
-async function post(path: string, body: object): Promise<Answer | Failure> {
-  try {
-    const response = await fetch(path, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const data = await response.json().catch(() => null); // not JSON: an error page
-    if (data && (response.ok || data.message?.en)) return data;
-  } catch {
-    return { error: "offline", message: both("offline") };
-  }
-  return { error: "error", message: both("badAnswer") };
-}
 
 function stored(): ChatMessage[] {
   try {
@@ -56,14 +41,14 @@ export function useChat() {
   async function send(text: string) {
     setLoading(true);
     setMessages((old) => [...old, { from: "visitor", text }]);
-    const got = await post("/api/chat", { message: text });
+    const got = await askApi<Answer>("/api/chat", { message: text });
     setMessages((old) => [...old, "error" in got ? { from: "error", message: got.message } : { from: "bankora", answer: got }]);
     setLoading(false);
   }
 
   async function startNew() {
     setLoading(true);
-    const got = await post("/api/chat/new", {});
+    const got = await askApi("/api/chat/new", {});
     setMessages("error" in got ? [{ from: "error", message: got.message }] : []);
     setLoading(false);
   }
