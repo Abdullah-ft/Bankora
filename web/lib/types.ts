@@ -144,3 +144,28 @@ export type Comparison = {
   lowest: string | null;
   why: "unknown" | "overlap" | null;
 };
+
+// The card payment abroad (GET and POST /calculator/abroad, src/card_abroad.py)
+/** status null: the list has no clear fee. minimum and maximum: null if the list has none */
+export type AbroadFee = { status: string | null; percent: number | null; fixed: number | null; minimum: number | null; maximum: number | null; is_maximum: boolean | null; pages: number[] };
+export type AbroadBank = AbroadFee & {
+  bank: string;
+  name: string;
+  lowest: boolean;
+  condition: string | null;
+  other_list: AbroadFee | null; // UBL Ameen
+  paypak: { cards: string[]; pages: number[] } | null; // cards that may not work abroad
+};
+export type AbroadRates = { regions: string[]; region: string; banks: AbroadBank[]; why: "unknown" | "overlap" | null };
+export type AbroadSent = { amount: string; filer: boolean | null; region: string | null };
+export type AbroadPaymentBank = AbroadBank & { fee: number | null; fee_tax: number | null; advance: number | null; total: number | null };
+export type AbroadPayment = {
+  amount: number;
+  filer: boolean;
+  region: string;
+  tax_name: string;
+  tax_percent: number;
+  advance_percent: number;
+  banks: AbroadPaymentBank[];
+  why: "unknown" | null;
+};

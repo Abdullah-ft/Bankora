@@ -8,6 +8,8 @@ GET  /calculator/options        the banks, accounts and cards of the yearly cost
 POST /calculator {"account": "ubl-asaan", ...}   what the account costs in a year, line by line. No language model
 POST /calculator/compare {"choices": [{"account": ..., "card": ...}, ...], ...}   the same for two or three accounts, next to each other
 POST /calculator/balance {"choices": [...], ...}   from which average balances the costs change, so that the page asks only then
+GET  /calculator/abroad         the fee of each bank for a debit card payment abroad
+POST /calculator/abroad {"amount": 30000, "filer": true, "region": "Punjab"}   what one such payment costs extra at each bank
 GET  /health                    is the search model loaded, does the database answer
 Run only one process (no --workers): the conversations are in its memory.
 """
@@ -30,6 +32,7 @@ from pydantic import BaseModel, Field
 
 import account_compare
 import calculator
+import card_abroad
 import llm
 import router
 import search
@@ -66,6 +69,11 @@ MESSAGES = {
     "how many": {"en": "Please choose 2 or 3 accounts.", "ur": "2 ya 3 accounts chunein."},
     "same account": {"en": "Please choose different accounts.", "ur": "Alag alag accounts chunein."},
     "type": {"en": "Please choose accounts of the same type.", "ur": "Aik hi qism ke accounts chunein."},
+    # the card payment abroad
+    "payment amount": {"en": "Please type an amount in rupees that is above zero and not too large.", "ur": "Rupees mein amount likhein, zero se zyada aur munasib."},
+    "filer": {"en": "Please choose if you are a tax filer.", "ur": "Chunein ke aap tax filer hain ya nahi."},
+    "region": {"en": "Please choose a province from the list.", "ur": "List mein se province chunein."},
+    "out of date": {"en": "There are no fees and taxes for this day in the data.", "ur": "Is din ki fees aur tax data mein nahi hain."},
     # sent together with an answer
     "limit": {"en": "The language models have reached their limit. This is a simpler answer. Fees still come from the bank lists.",
               "ur": "Language models ki limit poori ho gayi hai. Yeh sada jawab hai. Fees phir bhi bank ki list se hain."},
@@ -104,6 +112,13 @@ class One(Choice, Use):
 class Several(Use):
     """Some accounts with the same use"""
     choices: list[Choice] = Field(max_length=10)
+
+
+class Payment(BaseModel):
+    """One debit card payment on a foreign website or in a foreign shop"""
+    amount: float = Field(description="in rupees")
+    filer: bool
+    region: str | None = Field(None, max_length=40, description="a province from GET /calculator/abroad, or null for the default")
 
 
 def forget(chat):
@@ -150,6 +165,9 @@ app.state.pool = ThreadPoolExecutor(AT_ONCE, "answer")
 
 @app.exception_handler(RequestValidationError)
 async def _unreadable(request, error):
+    if request.url.path == "/calculator/abroad":
+        fields = {e["loc"][-1] for e in error.errors()}
+        return problem(422, next((why for field, why in (("amount", "payment amount"), ("filer", "filer"), ("region", "region")) if field in fields), "bad request"))
     numbers = request.url.path.startswith("/calculator") and all(e["loc"][-1] in calculator.LIMITS for e in error.errors())
     return problem(422, "number" if numbers else "bad request")
 
@@ -265,3 +283,13 @@ async def compare_accounts(body: Several, request: Request):
 @app.post("/calculator/balance")
 async def balance_limits(body: Several, request: Request):
     return await _calculated(request, lambda: {"limits": account_compare.balance_limits(**body.model_dump())})
+
+
+@app.get("/calculator/abroad")
+async def abroad_rates(request: Request):
+    return await _calculated(request, card_abroad.rates)
+
+
+@app.post("/calculator/abroad")
+async def abroad_payment(body: Payment, request: Request):
+    return await _calculated(request, lambda: card_abroad.payment(body.amount, body.filer, body.region))

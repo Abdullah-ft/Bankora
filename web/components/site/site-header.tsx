@@ -27,12 +27,12 @@ export function SiteHeader({ path }: { path: string }) {
         {/* On a phone the four pages have a line of their own */}
         <nav aria-label={text("pages", language)} className="flex max-sm:order-last max-sm:-mx-2 max-sm:w-full sm:flex-1 sm:gap-2">
           {PAGES.map((page) => {
-            const here = path === page.path;
+            const here = path === page.path || (page.path !== "/" && path.startsWith(`${page.path}/`));
             return (
               <Link
                 key={page.path}
                 href={page.path}
-                aria-current={here ? "page" : undefined}
+                aria-current={path === page.path ? "page" : here || undefined}
                 className={cn(
                   "relative flex h-10 items-center rounded-md px-2 text-sm font-medium text-muted-foreground hover:text-foreground",
                   // The orange dot of the logo marks the page that is open

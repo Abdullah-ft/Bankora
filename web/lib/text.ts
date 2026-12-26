@@ -157,6 +157,58 @@ const TEXT = {
     ur: "Yeh kharche total mein nahi hain, kyun ke PDF in ke bare mein saaf nahi ya amount nahi deti. Bank se poochein.",
   },
 
+  // Card payment abroad. The amounts come from the API (src/card_abroad.py)
+  calculators: { en: "Calculators", ur: "Calculators" },
+  yearlyCost: { en: "Yearly account cost", ur: "Account ka saalana kharcha" },
+  cardAbroad: { en: "Card payment abroad", ur: "Bahar card se payment" },
+  abroadTitle: { en: "What does a card payment abroad cost extra?", ur: "Bahar card se payment par kitna extra lagta hai?" },
+  abroadLead: {
+    en: "For purchases on foreign websites or in foreign shops, paid by debit card. You see the bank fee and the taxes at all five banks.",
+    ur: "Foreign website ya bahar ki dukaan se khareedari ke liye, jab payment debit card se ho. Paanchon banks ki fee aur tax nazar aate hain.",
+  },
+  abroadAmount: { en: "Amount in rupees", ur: "Rupees mein amount" },
+  filerQuestion: { en: "Are you a tax filer?", ur: "Kya aap tax filer hain?" },
+  province: { en: "Province", ur: "Province" },
+  provinceHint: { en: "The tax on the bank fee depends on it.", ur: "Bank fee ka tax is par hota hai." },
+  provinceDefault: { en: "Province used: {region} (default). Change it under More options.", ur: "Province: {region} (default). Mazeed options mein badlein." },
+  provinceUsed: { en: "Province used: {region}.", ur: "Province: {region}." },
+  normalFees: { en: "The normal fee of each bank", ur: "Har bank ki aam fee" },
+  extraCosts: { en: "Extra cost at each bank", ur: "Har bank mein extra kharcha" },
+  lowestFee: { en: "Lowest fee", ur: "Sab se kam fee" },
+  minimumFee: { en: "Minimum fee", ur: "Kam se kam fee" },
+  maximumFee: { en: "Maximum fee", ur: "Zyada se zyada fee" },
+  minimum: { en: "minimum", ur: "kam se kam" },
+  noMinimum: { en: "no minimum", ur: "koi had nahi" },
+  upTo: { en: "up to", ur: "zyada se zyada" },
+  feeUnclear: { en: "not clear in the PDF", ur: "PDF mein saaf nahi" },
+  feeFree: { en: "free", ur: "free" },
+  totalExtra: { en: "Total extra", ur: "Kul extra" },
+  salesTaxOnFee: { en: "Sales tax on the fee", ur: "Fee par sales tax" },
+  exciseOnFee: { en: "Federal excise duty on the fee", ur: "Fee par federal excise duty" },
+  isFiler: { en: "tax filer", ur: "tax filer" },
+  isNotFiler: { en: "not a tax filer", ur: "tax filer nahi" },
+  lowToHigh: { en: "From the lowest to the highest total.", ur: "Sab se kam total se sab se zyada tak." },
+  noLowestFeeUnknown: { en: "No bank is marked as the lowest, because a fee is not known.", ur: "Kisi bank ko sab se kam nahi likha gaya, kyun ke aik fee maloom nahi." },
+  noLowestFeeOverlap: { en: "No bank is marked as the lowest, because it depends on the amount.", ur: "Kisi bank ko sab se kam nahi likha gaya, kyun ke yeh amount par hai." },
+  goodToKnow: { en: "Good to know", ur: "Yeh bhi jaan lein" },
+  abroadCard: {
+    en: "The card used here is an ordinary rupee debit card. Credit cards, foreign currency cards and PayPak-only cards are not included.",
+    ur: "Yahan aam rupee debit card maana gaya hai. Credit card, foreign currency card aur sirf PayPak wala card shamil nahi.",
+  },
+  abroadExchange: {
+    en: "The exchange rate difference is not included. The bank changes the money at its own rate, so the real cost can be higher.",
+    ur: "Exchange rate ka farq shamil nahi. Bank paise apne rate par badalta hai, is liye asal kharcha zyada ho sakta hai.",
+  },
+  abroadBefore: {
+    en: "This is an estimate. Confirm with your bank before you pay. Bankora is a student project and is not connected with any bank.",
+    ur: "Yeh andaza hai. Payment se pehle apne bank se confirm karein. Bankora aik student project hai aur kisi bank se is ka taalluq nahi.",
+  },
+  ameenList: { en: "{bank} Ameen has its own list:", ur: "{bank} Ameen ki apni list hai:" },
+  paypakCard: {
+    en: "{bank} lists its PayPak-only card ({cards}) separately {page}. It is not used here, because it may not work abroad.",
+    ur: "{bank} ka sirf PayPak wala card ({cards}) list mein alag hai {page}. Yahan nahi liya gaya, kyun ke ho sakta hai bahar na chale.",
+  },
+
   // About
   aboutTitle: { en: "About Bankora", ur: "Bankora ke bare mein" },
   aboutLead: {

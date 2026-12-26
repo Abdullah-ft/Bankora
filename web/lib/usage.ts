@@ -10,7 +10,7 @@ export const DEFAULTS = {
 };
 export type Usage = typeof DEFAULTS;
 
-const typed = (value: string) => value.replace(/[,\s]/g, "");
+export const typed = (value: string) => value.replace(/[,\s]/g, "");
 const number = (value: string) => typed(value) || "0";
 export const wantsBooks = (usage: Usage) => /[1-9]/.test(usage.cheque_books);
 

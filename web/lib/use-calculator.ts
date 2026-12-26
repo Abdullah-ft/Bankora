@@ -1,27 +1,39 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { askApi } from "./api";
-import type { AccountChoice, Bank, Failure, Language, UseSent } from "./types";
+import type { AbroadRates, AccountChoice, Bank, Failure, Language, UseSent } from "./types";
 
-/** The banks, accounts and cards to choose from */
-export function useBanks() {
-  const [banks, setBanks] = useState<Bank[] | null>(null);
+/** What a calculator needs before the visitor has filled in anything */
+function useStart<Start extends object>(path: string) {
+  const [start, setStart] = useState<Start | null>(null);
   const [offline, setOffline] = useState<Failure | null>(null);
 
-  async function load() {
-    const got = await askApi<{ banks: Bank[] }>("/api/calculator/options");
+  const load = useCallback(async () => {
+    const got = await askApi<Start>(path);
     if ("error" in got) return setOffline(got);
     setOffline(null);
-    setBanks(got.banks);
-  }
+    setStart(got);
+  }, [path]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the state is set after the answer of the server
     void load();
-  }, []);
+  }, [load]);
 
-  return { banks, offline, load };
+  return { start, offline, load };
+}
+
+/** The banks, accounts and cards to choose from */
+export function useBanks() {
+  const { start, ...rest } = useStart<{ banks: Bank[] }>("/api/calculator/options");
+  return { banks: start?.banks ?? null, ...rest };
+}
+
+/** The fee of each bank for a card payment abroad, and the provinces */
+export function useAbroadRates() {
+  const { start, ...rest } = useStart<AbroadRates>("/api/calculator/abroad");
+  return { rates: start, ...rest };
 }
 
 /** The result of one address of the API. All numbers come from there. Nothing is calculated in the browser. */

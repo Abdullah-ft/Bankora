@@ -13,6 +13,7 @@ from dotenv import dotenv_values
 from fastapi.testclient import TestClient
 
 import calculator
+import card_abroad
 import llm
 import router
 import search
@@ -282,6 +283,26 @@ def test_calculator():
     show(not asked, "calculator: no model is asked")
 
 
+def test_card_abroad():
+    client, old, asked = fresh(), llm.complete, []
+    llm.complete = lambda *a, **k: asked.append(a)
+    try:
+        answer = client.get("/calculator/abroad")
+        show(answer.status_code == 200 and answer.json() == json.loads(json.dumps(card_abroad.rates())) and len(answer.json()["banks"]) == 5, "card abroad: the default fee of each bank", answer.text[:300])
+        seen.append(answer.text)
+        answer = client.post("/calculator/abroad", json={"amount": "30000", "filer": True})
+        body = answer.json()
+        show(answer.status_code == 200 and body == json.loads(json.dumps(card_abroad.payment(30000, True))) and [b["total"] for b in body["banks"]][:2] == [1542, 1542], "card abroad: the amounts of the program", answer.text[:300])
+        show(client.post("/calculator/abroad", json={"amount": 100, "filer": False, "region": "KP", "language": "ur"}).json()["region"] == "KP", "    with a province")
+        for sent, why in (({"amount": 0, "filer": True}, "payment amount"), ({"amount": "many", "filer": True}, "payment amount"), ({"amount": "", "filer": True}, "payment amount"), ({"filer": True}, "payment amount"),
+                          ({"amount": "nan", "filer": True}, "payment amount"), ({"amount": 100}, "filer"), ({"amount": 100, "filer": "maybe"}, "filer"), ({"amount": 100, "filer": True, "region": "x"}, "region"), ({}, "payment amount"), ([], "bad request")):
+            answer = client.post("/calculator/abroad", json=sent)
+            show(answer.status_code == 422 and answer.json()["error"] == why and answer.json()["message"]["ur"], f"card abroad, wrong input: {sent}", answer.text)
+    finally:
+        llm.complete = old
+    show(not asked, "card abroad: no model is asked")
+
+
 def test_start():
     search.model.cache_clear()
     with TestClient(main.app) as client:
@@ -297,7 +318,7 @@ def test_start():
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    for test in (test_answers, test_conversations, test_limits, test_errors, test_calculator, test_start):
+    for test in (test_answers, test_conversations, test_limits, test_errors, test_calculator, test_card_abroad, test_start):
         test()
     print(f"\n{done - failed} of {done} passed.")
     sys.stdout.flush()

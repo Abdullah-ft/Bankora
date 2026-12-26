@@ -90,6 +90,27 @@ function sideBySide({ choices, language }) {
   return [200, { type: "asaan", columns, rows: ROWS.map(([id, costs]) => ({ id, costs })), lowest: unknown ? null : choices[0].account, why: unknown ? "unknown" : null }];
 }
 
+// The card payment abroad. The totals are not the sum of their parts here either.
+const abroad = (bank, name, percent, minimum, page, more = {}) => ({ bank, name, islamic: false, pages: [page], source: `${name} list`, status: "charged", percent, fixed: null, minimum, maximum: null, is_maximum: false,
+  cards: [], condition: null, other_list: null, paypak: null, lowest: false, ...more });
+const ABROAD = [
+  abroad("HBL", "HBL", 4, null, 21, { lowest: true, cards: ["MasterCard Gold", "Visa Chip"], paypak: { cards: ["PayPak Chip"], pages: [21] } }), abroad("MEEZAN", "Meezan Bank", 4, null, 14, { lowest: true, islamic: true }),
+  abroad("MCB", "MCB", 4.4, 120, 24, { condition: "If settled at open market rate, the difference will be charged separately." }), abroad("ABL", "Allied Bank", 4.5, 100, 12),
+  abroad("UBL", "UBL", 4.5, 175, 40, { other_list: { status: "charged", percent: 4.5, fixed: null, minimum: 175, maximum: null, is_maximum: false, pages: [81] } }),
+];
+const PERIOD = { valid_from: "2027-01-01", valid_to: "2027-06-30" };
+const RATES = { regions: ["Balochistan", "Islamabad", "KP", "Punjab", "Sindh"], region: "Punjab", ...PERIOD, banks: ABROAD, why: null };
+function pay({ amount, filer, region }) {
+  if (!Number(amount)) return [422, { error: "payment amount", message: { en: "Please type an amount in rupees that is above zero and not too large.", ur: "Rupees mein amount likhein, zero se zyada aur munasib." } }];
+  if (typeof filer !== "boolean") return [422, { error: "filer", message: { en: "Please choose if you are a tax filer.", ur: "Chunein ke aap tax filer hain ya nahi." } }];
+  const capital = region === "Islamabad";
+  const banks = ABROAD.map((bank, n) => ({ ...bank, fee: 1200 + n, fee_tax: 180.5, advance: filer ? 150 : 300, total: 7000 + 10 * Math.floor(n / 2) }));
+  if (Number(amount) === 404) banks[4] = { ...banks[4], status: null, percent: null, minimum: null, pages: [], fee: null, fee_tax: null, advance: null, total: null };
+  const unknown = Number(amount) === 404;
+  return [200, { amount: Number(amount), filer, region: region ?? "Punjab", ...PERIOD, tax_name: capital ? "federal excise duty on services" : "sales tax on services", tax_percent: capital || (region ?? "Punjab") === "Punjab" ? 16 : 15, advance_percent: filer ? 0.5 : 1,
+    tax_source: "https://example.org/tax", advance_source: "https://example.org/advance", banks: banks.map((bank) => ({ ...bank, lowest: !unknown && bank.lowest })), why: unknown ? "unknown" : null }];
+}
+
 createServer(async (request, response) => {
   let body = "";
   for await (const part of request) body += part;
@@ -101,6 +122,7 @@ createServer(async (request, response) => {
   if (request.url === "/calculator/options") return send(200, BANKS);
   if (request.url === "/calculator/balance") return send(200, { limits: [...new Set(JSON.parse(body).choices.flatMap((one) => LIMITS[one.account] ?? []))].sort((a, b) => a - b) });
   if (request.url === "/calculator/compare") return send(...sideBySide(JSON.parse(body)));
+  if (request.url === "/calculator/abroad") return request.method === "GET" ? send(200, RATES) : send(...pay(JSON.parse(body)));
   if (request.url === "/calculator") return send(...year(JSON.parse(body)));
   const { message } = JSON.parse(body);
   if (message === "limit") return send(429, { error: "too many", message: { en: "Too many messages. Please try again in 42 seconds.", ur: "Bohat zyada messages." } }, { "retry-after": "42" });
