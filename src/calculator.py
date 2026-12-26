@@ -116,14 +116,16 @@ TEXT = {
         "card": "Debit card annual fee, {card}", "new card": "Debit card issuance fee, {card}", "card balance": "Monthly card fee without the balance, {card}", "sms": "SMS alerts for branch transactions",
         "digital sms": "SMS alerts for digital transactions", "service charge": "Account service charge", "benefits": "Monthly fee for account benefits", "cheque book": "Cheque books",
         "dispatch": "Dispatch of the cheque books", "atm": "Cash from ATMs of other banks", "transfers": "Transfers to other banks (IBFT)", "raast": "Raast transfers",
-        "free": "free", "each": "{fee} x {n} a month x 12", "months": "{fee} x 12 months", "quarters": "{fee} x 4 quarters", "atm how": "{fee} x {n} a month x 12", "book how": "{fee} x {leaves} leaves x {n} cheque book(s)",
+        "free": "free", "months": "{fee} x 12 months", "quarters": "{fee} x 4 quarters", "atm how": "{fee} x {n} a month x 12", "book how": "{fee} x {leaves} leaves x {n} cheque book(s)",
         "one": "{fee}, once a year", "send how": "{amount} a month, {limit} of it free: {percent}% of {above}, at most {most} x {n} transfer(s) = {month} a month x 12, estimate",
         "send free": "{amount} a month is not above the free {limit}", "not below": "not taken, because your average balance is not below {limit}", "enough": "free with your average balance of {limit} or more",
         "enough card": "not taken with your average balance of {limit} or more", "first year": "free in the first year", "once": "{fee}, one time", "maybe": "0 or {fee} in the first year", "then": "From the second year it is {fee} a year (PDF page {page}).",
         "more": "It is free from an average balance of {limit} (PDF page {page}).",
         "book once": "The first cheque book of 10 leaves is free, once (PDF page {page}). This is not taken off here.", "mandatory": "The fee stays although you want no SMS: the PDF calls it a mandatory monthly deduction, irrespective of the number of SMS (PDF page {page}).",
         "when": "The PDF does not say if the annual fee is already taken in the first year, together with the issuance.",
-        "mcb": "MCB: free means Rs. 1 plus tax, unless SBP has ordered it to be free (PDF page 5).", "two rules": "The PDF gives two rules. The higher amount uses the one on {pages}. {page} also says free from {other}, so it can be 0.",
+        "mcb": "MCB: free means Rs. 1 plus tax, unless SBP has ordered it to be free (PDF page 5).",
+        "mcb raast": "Person-to-person Raast transfers are free: SBP DI&SD Circular No. 1 of 2022 says that banks must not charge for them. This is the exception on PDF page 5.",
+        "two rules": "The PDF gives two rules. The higher amount uses the one on {pages}. {page} also says free from {other}, so it can be 0.",
         "whole": "The real charge can be higher if the bank charges the whole transfer that crosses {limit}, and not only the part above it.", "split": "It depends on how the amount is split: if nearly all of it is one transfer, it is {low} a month.",
         "which account": "The PDF does not say which account this card needs (PDF page {page}).",
         "not in pdf": "The PDF does not give this fee. This does not mean that it is free.", "condition": "The PDF has a condition that this calculator can not check: {text}",
@@ -139,14 +141,16 @@ TEXT = {
         "card": "Debit card annual fee, {card}", "new card": "Debit card issuance fee, {card}", "card balance": "Balance na hone par card ki monthly fee, {card}", "sms": "SMS alerts, branch transactions",
         "digital sms": "SMS alerts, digital transactions", "service charge": "Account service charge", "benefits": "Account benefits ki monthly fee", "cheque book": "Cheque books",
         "dispatch": "Cheque books ki dispatch", "atm": "Doosre bank ke ATM se cash", "transfers": "Doosre bank ko transfers (IBFT)", "raast": "Raast transfers",
-        "free": "free", "each": "{fee} x mahine mein {n} x 12", "months": "{fee} x 12 mahine", "quarters": "{fee} x 4 quarters", "atm how": "{fee} x mahine mein {n} x 12", "book how": "{fee} x {leaves} leaves x {n} cheque book(s)",
+        "free": "free", "months": "{fee} x 12 mahine", "quarters": "{fee} x 4 quarters", "atm how": "{fee} x mahine mein {n} x 12", "book how": "{fee} x {leaves} leaves x {n} cheque book(s)",
         "one": "{fee}, saal mein aik dafa", "send how": "Mahine mein {amount}, us mein se {limit} free: {above} ka {percent}%, zyada se zyada {most} x {n} transfer(s) = {month} mahana x 12, andaza",
         "send free": "Mahine mein {amount}, free limit {limit} se zyada nahi", "not below": "nahi lagta, kyun ke aap ka average balance {limit} se kam nahi", "enough": "{limit} ya zyada average balance par free",
         "enough card": "{limit} ya zyada average balance par nahi lagta", "first year": "pehle saal free", "once": "{fee}, aik dafa", "maybe": "pehle saal 0 ya {fee}", "then": "Doosre saal se {fee} saalana (PDF page {page}).",
         "more": "{limit} average balance se yeh free hai (PDF page {page}).",
         "book once": "10 leaves ki pehli cheque book aik dafa free hai (PDF page {page}). Yahan kam nahi ki gayi.", "mandatory": "SMS na lene par bhi yeh fee lagti hai: PDF ise mandatory monthly deduction kehti hai, SMS jitne bhi hon (PDF page {page}).",
         "when": "PDF mein nahi likha ke issuance ke saath annual fee bhi pehle saal lagti hai ya nahi.",
-        "mcb": "MCB: free ka matlab Rs. 1 plus tax hai, siwaye jahan SBP ne free ka hukm diya ho (PDF page 5).", "two rules": "PDF mein do rules hain. Zyada wali raqam {pages} wale rule se hai. {page} par {other} tak free bhi likha hai, is liye 0 bhi ho sakta hai.",
+        "mcb": "MCB: free ka matlab Rs. 1 plus tax hai, siwaye jahan SBP ne free ka hukm diya ho (PDF page 5).",
+        "mcb raast": "Aik shakhs se doosre shakhs ko Raast transfer free hai: SBP DI&SD Circular No. 1 of 2022 ke mutabiq banks is par charge nahi le sakte. PDF page 5 par yehi exception hai.",
+        "two rules": "PDF mein do rules hain. Zyada wali raqam {pages} wale rule se hai. {page} par {other} tak free bhi likha hai, is liye 0 bhi ho sakta hai.",
         "whole": "Asal charge zyada ho sakta hai agar bank {limit} se oopar jane wali poori transfer par charge kare, sirf oopar ke hisse par nahi.", "split": "Yeh is par hai ke amount kaise banti hai: agar taqreeban sab aik hi transfer ho to {low} mahana.",
         "which account": "PDF mein nahi likha ke is card ke liye kaunsa account chahiye (PDF page {page}).",
         "not in pdf": "PDF mein yeh fee nahi hai. Iska matlab yeh nahi ke yeh free hai.", "condition": "PDF mein aik shart hai jo yeh calculator check nahi kar sakta: {text}",
@@ -515,8 +519,8 @@ class _Year:
         if not row or row["status"] != "free":
             self.not_known("raast", self.say("not in pdf"), *([row] if row else []))
         elif self.effects(row, "raast") is not None:
-            each = self.raast_transfers * 12 if self.account["bank"] == "MCB" else 0
-            self.free_line("raast", row, each, self.say("each", fee=_money(1), n=self.raast_transfers) if each else None)
+            # Not free_line: at MCB, free is Rs. 1, except for what SBP has ordered to be free
+            self.line("raast", 0, self.t["free"], row, [self.t["mcb raast"] if self.account["bank"] == "MCB" else None])
 
     def may_add(self):
         """What the unknown costs can add: {"amount": the sum of those with an amount in the PDF, "text"}, or None"""
