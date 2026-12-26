@@ -1,7 +1,7 @@
 """Tests the yearly cost calculator with the real database. Read only, no LLM.
 
-    python src/test_calculator.py            # all
-    python src/test_calculator.py --show     # also the worked examples, line by line
+    python -m tests.test_calculator            # all
+    python -m tests.test_calculator --show     # also the worked examples, line by line
 
 The amounts are worked out by hand from the pages of the PDFs."""
 import re

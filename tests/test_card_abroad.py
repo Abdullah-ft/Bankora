@@ -1,7 +1,7 @@
 """Tests the calculator for a card payment abroad with the real database. Read only, no LLM.
 
-    python src/test_card_abroad.py            # all
-    python src/test_card_abroad.py --show     # also the table for Rs 30,000
+    python -m tests.test_card_abroad            # all
+    python -m tests.test_card_abroad --show     # also the table for Rs 30,000
 
 The amounts are worked out by hand from the pages of the PDFs."""
 import sys

@@ -1,6 +1,6 @@
 """Tests the tables of group 4 in Supabase against the files, and the view for the chat. Needs load_accounts_g4.py first. Changes nothing.
 
-    python src/test_accounts_g4.py
+    python -m tests.test_accounts_g4
 """
 import sys
 

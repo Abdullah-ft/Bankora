@@ -1,6 +1,6 @@
 """Tests SBP retrieval from Supabase. No LLM here, only the database.
 
-    python src/test_sbp.py
+    python -m tests.test_sbp
 """
 import sys
 

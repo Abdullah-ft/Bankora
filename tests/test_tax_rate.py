@@ -1,6 +1,6 @@
 """Tests public.tax_rate together with the bank fees in Supabase. No LLM, only fixed filters. Changes nothing.
 
-    python src/test_tax_rate.py          # after load_tax_rate.py
+    python -m tests.test_tax_rate          # after load_tax_rate.py
 """
 import os
 import sys

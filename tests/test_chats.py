@@ -1,6 +1,6 @@
 """Tests how conversations are kept: in memory, and in the database for more than one server. Offline: a stand-in for the database, no model, no keys.
 
-    python src/test_chats.py
+    python -m tests.test_chats
 """
 import json
 import re
@@ -10,7 +10,7 @@ import threading
 import llm
 import router
 from api import guard, logs
-from test_router import Fake, turn
+from tests.test_router import Fake, turn
 
 failed = done = 0
 

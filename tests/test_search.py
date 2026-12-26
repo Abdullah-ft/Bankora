@@ -1,6 +1,6 @@
 """Phase 2 step 3: tests search.py on the 30 questions, through the database. Read only, no LLM.
 
-    python src/test_search.py
+    python -m tests.test_search
 """
 import json
 import sys

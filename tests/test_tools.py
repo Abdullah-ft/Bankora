@@ -1,7 +1,7 @@
 """Phase 2 step 4: tests the three tools with the real database. Read only, no LLM.
 
-    python src/test_tools.py             # all
-    python src/test_tools.py fees        # one part: fees, cost or regs
+    python -m tests.test_tools             # all
+    python -m tests.test_tools fees        # one part: fees, cost or regs
 """
 import json
 import sys

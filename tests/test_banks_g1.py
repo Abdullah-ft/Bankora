@@ -1,7 +1,7 @@
 """Tests group 1 (pay abroad by card) retrieval. No LLM here, only fixed filters.
 
-    python src/test_banks_g1.py --json   # asks the JSON file, no database
-    python src/test_banks_g1.py          # asks Supabase, after load_banks_g1.py
+    python -m tests.test_banks_g1 --json   # asks the JSON file, no database
+    python -m tests.test_banks_g1          # asks Supabase, after load_banks_g1.py
 """
 import json
 import sys

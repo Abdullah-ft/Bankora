@@ -1,7 +1,7 @@
 """Tests Part B (groups transfer_atm and penalty) retrieval. No LLM here, only fixed filters.
 
-    python src/test_banks_partB.py --json   # asks the JSON file, no database
-    python src/test_banks_partB.py          # asks Supabase, after load_banks_partB.py
+    python -m tests.test_banks_partB --json   # asks the JSON file, no database
+    python -m tests.test_banks_partB          # asks Supabase, after load_banks_partB.py
 
 A normal question always filters on "account_type is empty". Only a question that names a special account asks for the rows
 of that account. The code named_account is only allowed together with the name of the product.

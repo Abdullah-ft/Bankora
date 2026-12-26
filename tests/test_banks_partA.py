@@ -1,7 +1,7 @@
 """Tests Part A (groups card and upkeep) retrieval. No LLM here, only fixed filters.
 
-    python src/test_banks_partA.py --json   # asks the JSON file, no database
-    python src/test_banks_partA.py          # asks Supabase, after load_banks_partA.py
+    python -m tests.test_banks_partA --json   # asks the JSON file, no database
+    python -m tests.test_banks_partA          # asks Supabase, after load_banks_partA.py
 
 A normal question always filters on "account_type is empty". Only a question that names a special
 account (Roshan, student, premium ...) asks for the rows of that account. The code named_account stands for

@@ -1,6 +1,6 @@
 """Tests the model of the search and its download. No database, no keys.
 
-    python src/test_model.py
+    python -m tests.test_model
 """
 import hashlib
 import subprocess

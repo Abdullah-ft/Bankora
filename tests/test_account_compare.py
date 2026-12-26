@@ -1,6 +1,6 @@
 """Tests what the calculator page needs around calculator.py: the choices, the balance question and the comparison of accounts. Real database, read only, no LLM.
 
-    python src/test_account_compare.py"""
+    python -m tests.test_account_compare"""
 import itertools
 import json
 import re

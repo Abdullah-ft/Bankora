@@ -1,12 +1,12 @@
 """Phase 2 step 5: tests the router with the real models and the real database. Read only.
 
-    python src/test_router.py                # all
-    python src/test_router.py offline        # no LLM: number check, fallbacks, questions (fake models)
-    python src/test_router.py offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures), 5 (their causes), 6 (questions of real users), 7 (Islamic), 8 (accounts), 9 (what an account costs in a year) or 10 (the same for every account)
-    python src/test_router.py live 1 3       # part 1 of 3 of the cases with the real models
-    python src/test_router.py live 1 3 --show    # also prints the answers
-    python src/test_router.py live --cases 4,24  # only these cases
-    python src/test_router.py live --model gemini    # only this model of the chain in llm.py
+    python -m tests.test_router                # all
+    python -m tests.test_router offline        # no LLM: number check, fallbacks, questions (fake models)
+    python -m tests.test_router offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures), 5 (their causes), 6 (questions of real users), 7 (Islamic), 8 (accounts), 9 (what an account costs in a year) or 10 (the same for every account)
+    python -m tests.test_router live 1 3       # part 1 of 3 of the cases with the real models
+    python -m tests.test_router live 1 3 --show    # also prints the answers
+    python -m tests.test_router live --cases 4,24  # only these cases
+    python -m tests.test_router live --model gemini    # only this model of the chain in llm.py
 Live: each message is sent once. The run stops when all models are at their limit, and lists what was not run.
 
 A case is a chat. Each message has the route that is expected and words that the reply must have (or must not have, with "!").
@@ -805,7 +805,7 @@ def offline(part=0):
 
 def test_texts():
     """The right text must reach the answer LLM, also after the limit on the size: the 30 questions of the retrieval test, with their stored rewrites"""
-    from test_search import QUESTIONS, REWRITES
+    from tests.test_search import QUESTIONS, REWRITES
     rewrites = {r["no"]: r for r in json.loads(REWRITES.read_text(encoding="utf-8"))["rewrites"]}
     missed = []
     for q in json.loads(QUESTIONS.read_text(encoding="utf-8")):

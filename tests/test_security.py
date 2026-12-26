@@ -1,6 +1,6 @@
 """Tests the protection of the web server: limits, daily caps, the key of the website, headers, logs. Offline: no model, no database, no keys.
 
-    python src/test_security.py
+    python -m tests.test_security
 """
 import json
 import logging

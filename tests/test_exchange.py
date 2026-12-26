@@ -1,7 +1,7 @@
 """Tests the exchange rate for the calculator of card payments abroad. No database, no LLM. The answers of the rate source are made up.
 
-    python src/test_exchange.py            # all
-    python src/test_exchange.py --live     # also one real request to the source"""
+    python -m tests.test_exchange            # all
+    python -m tests.test_exchange --live     # also one real request to the source"""
 import sys
 from datetime import date
 

@@ -1,6 +1,6 @@
 import type { Language } from "./types";
 
-// Questions that were tested with the real program (src/test_router.py)
+// Questions that were tested with the real program (tests/test_router.py)
 export const EXAMPLES: Record<Language, string[]> = {
   en: [
     "What does HBL charge for a cheque book?",

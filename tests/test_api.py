@@ -1,6 +1,6 @@
 """Tests the web server with fake language models and the real database. Read only.
 
-    python src/test_api.py
+    python -m tests.test_api
 """
 import json
 import os
@@ -21,7 +21,7 @@ import router
 import search
 from api import guard, main
 from db import ROOT
-from test_router import Fake, turn
+from tests.test_router import Fake, turn
 
 failed = done = 0
 HOME = ("127.0.0.1", 50000)  # without a key in the settings, only this computer is served

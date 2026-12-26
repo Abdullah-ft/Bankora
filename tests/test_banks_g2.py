@@ -1,7 +1,7 @@
 """Tests group 2 (remittances) retrieval. No LLM here, only fixed filters.
 
-    python src/test_banks_g2.py --json   # asks the JSON file, no database
-    python src/test_banks_g2.py          # asks Supabase, after load_banks_g2.py
+    python -m tests.test_banks_g2 --json   # asks the JSON file, no database
+    python -m tests.test_banks_g2          # asks Supabase, after load_banks_g2.py
 
 A normal question always filters on "account_type is empty". Only a question that names a special
 account (Roshan, freelancer, premium ...) asks for the rows of that account.

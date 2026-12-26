@@ -1,6 +1,6 @@
 """Tests that private numbers are taken out of a message, and that amounts stay. Offline: no model, no database, no keys. All numbers are made up.
 
-    python src/test_privacy.py
+    python -m tests.test_privacy
 """
 import sys
 
