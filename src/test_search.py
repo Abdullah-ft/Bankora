@@ -7,9 +7,8 @@ import sys
 
 import search as program
 from compare_embeddings import CHUNKS, QUESTIONS, ROMAN_URDU, ROOT
-from compare_retrieval import by_words
 from db import ask
-from search import FIELDS, HYBRID, search
+from search import FIELDS, HYBRID, by_words, search
 
 REWRITES = ROOT / "data/extracted/question_rewrites.json"
 KS = (1, 3, 5)

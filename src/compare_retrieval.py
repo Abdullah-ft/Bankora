@@ -14,7 +14,6 @@ All lists count the same. 60 is the usual constant. BM25 only lists chunks that 
 import argparse
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -22,24 +21,12 @@ import httpx
 import numpy as np
 from dotenv import load_dotenv
 
-from compare_embeddings import CHUNKS, MODELS, QUESTIONS, ROMAN_URDU, ROOT, passage
+from compare_embeddings import CHUNKS, MODELS, QUESTIONS, ROMAN_URDU, ROOT
+from search import RERANKED, RERANKER, RRF, by_words, order, passage
 
 REWRITES = ROOT / "data/extracted/question_rewrites.json"
-RERANKER = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-RRF = 60
-RERANKED = 20  # the reranker gets the best 20 of setup c
 REMOTE = {"e5-large": ("intfloat/multilingual-e5-large", "query: ", "passage: ", 512),
           "bge-m3": ("baai/bge-m3", "", "", 8192)}
-
-
-def words(text):
-    """Small letters and numbers; 50,000 is one word."""
-    return re.findall(r"[^\W_]+", re.sub(r"(?<=\d),(?=\d)", "", text.lower()))
-
-
-def order(own, scores):
-    """Chunk numbers, best score first. Equal scores keep the order of the file."""
-    return [own[i] for i in np.argsort(-np.asarray(scores), kind="stable")]
 
 
 def merge(*lists):
@@ -48,14 +35,6 @@ def merge(*lists):
         for place, i in enumerate(one, 1):
             points[i] = points.get(i, 0) + 1 / (RRF + place)
     return sorted(points, key=lambda i: (-points[i], i))
-
-
-def by_words(texts, question):
-    """BM25: the numbers of the texts that share a word with the question, best first"""
-    from rank_bm25 import BM25Okapi
-    texts, asked = [words(t) for t in texts], words(question)
-    scores = BM25Okapi(texts).get_scores(asked)
-    return [i for i in order(range(len(texts)), scores) if set(texts[i]) & set(asked)]
 
 
 def remote_vectors(model, texts):

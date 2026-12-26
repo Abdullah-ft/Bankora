@@ -14,6 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
+from search import PASSAGE, QUERY, passage
+
 ROOT = Path(__file__).resolve().parents[1]
 CHUNKS = ROOT / "data/extracted/rag_chunks.json"
 QUESTIONS = ROOT / "data/extracted/retrieval_questions.json"
@@ -21,16 +23,11 @@ QUESTIONS = ROOT / "data/extracted/retrieval_questions.json"
 MODELS = {
     "minilm": ("sentence-transformers/all-MiniLM-L6-v2", "", ""),
     "bge": ("BAAI/bge-small-en-v1.5", "Represent this sentence for searching relevant passages: ", ""),
-    "e5": ("intfloat/multilingual-e5-small", "query: ", "passage: "),
+    "e5": ("intfloat/multilingual-e5-small", QUERY, PASSAGE),
 }
 VERSIONS = {"with question": True, "without question": False}
 # The question file has no language field. These numbers are Roman Urdu, sorted by hand; the others are English.
 ROMAN_URDU = {1, 3, 5, 7, 9, 12, 13, 14, 16, 18, 20, 22, 23, 25, 26, 28, 30}
-
-
-def passage(chunk, with_question):
-    parts = [chunk["bank"] or "SBP", chunk["section"], chunk["question"] if with_question else None, chunk["text"]]
-    return "\n".join(p for p in parts if p)
 
 
 def rank(question, query_vector, chunks, vectors):
@@ -46,7 +43,7 @@ def main():
     args.add_argument("--model", choices=list(MODELS), help="only this model")
     args.add_argument("--json", type=Path, help="save every ranking in this file")
     args = args.parse_args()
-    from sentence_transformers import SentenceTransformer  # here, because the server imports this file and does not have it
+    from sentence_transformers import SentenceTransformer
 
     chunks = json.loads(CHUNKS.read_text(encoding="utf-8"))
     questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))

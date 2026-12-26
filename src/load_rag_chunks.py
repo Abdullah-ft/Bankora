@@ -10,9 +10,9 @@ import argparse
 import json
 import sys
 
-from compare_embeddings import CHUNKS, passage
+from compare_embeddings import CHUNKS
 from db import ROOT, connect
-from search import FIELDS, LONGEST, PASSAGE, embed, tokens
+from search import FIELDS, LONGEST, PASSAGE, embed, passage, tokens
 
 SETUP = ROOT / "sql/02_bankora_phase2.sql"
 COLUMNS = FIELDS.split(", ")

@@ -14,6 +14,7 @@ cross-encoder that reads the best 20 again and puts them in a new order. compare
 import argparse
 import logging
 import os
+import re
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -21,16 +22,41 @@ from pathlib import Path
 import numpy as np
 
 import get_model
-from compare_embeddings import MODELS, passage  # the same model, prefixes and texts as in the test
-from compare_retrieval import RERANKED, RERANKER, RRF, by_words, order
 from db import ask
 
-QUERY, PASSAGE = MODELS["e5"][1:]
+QUERY, PASSAGE = "query: ", "passage: "  # what multilingual-e5-small wants before a question and before a chunk
 LONGEST = 512  # tokens that the model reads
 TOGETHER = 8   # texts that it reads at the same time
 # The switch for keyword search and reranker. Off: on the 30 questions of the test both make the search worse (compare_search.py)
 HYBRID = False
+RERANKER = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+RRF = 60
+RERANKED = 20  # the reranker gets the best 20
 FIELDS = "id, bank, document, pdf_page, pdf_page_end, section, text, question, source"
+
+
+def passage(chunk, with_question):
+    """The text of a chunk that is embedded"""
+    parts = [chunk["bank"] or "SBP", chunk["section"], chunk["question"] if with_question else None, chunk["text"]]
+    return "\n".join(p for p in parts if p)
+
+
+def words(text):
+    """Small letters and numbers; 50,000 is one word."""
+    return re.findall(r"[^\W_]+", re.sub(r"(?<=\d),(?=\d)", "", text.lower()))
+
+
+def order(own, scores):
+    """Chunk numbers, best score first. Equal scores keep the order of the file."""
+    return [own[i] for i in np.argsort(-np.asarray(scores), kind="stable")]
+
+
+def by_words(texts, question):
+    """BM25: the numbers of the texts that share a word with the question, best first"""
+    from rank_bm25 import BM25Okapi
+    texts, asked = [words(t) for t in texts], words(question)
+    scores = BM25Okapi(texts).get_scores(asked)
+    return [i for i in order(range(len(texts)), scores) if set(texts[i]) & set(asked)]
 
 
 @lru_cache(maxsize=1)
