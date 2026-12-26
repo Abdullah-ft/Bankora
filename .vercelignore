@@ -15,6 +15,6 @@ src/model
 **/.next
 **/test-results
 Claude_Session.txt
-Bankora_Phase2_Plan.md
+README.md
 requirements*.txt
 !src/requirements.txt

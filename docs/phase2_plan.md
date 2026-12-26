@@ -1,5 +1,7 @@
 # Bankora: Phase 2 Plan (RAG, router, chat)
 
+> **History.** This is the plan from before the work. Some things were built in another way, for example the website is Next.js and not Streamlit. The README describes what exists.
+
 ## Split of work
 - "How much?" and "Which is cheapest?" -> SQL tables (Phase 1).
 - "Why?", "What if?", rules and conditions -> RAG (text search).

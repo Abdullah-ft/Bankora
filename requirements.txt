@@ -1,4 +1,4 @@
-# BANKORA - PHASE 1 (structured extraction), Python 3.11
+# BANKORA: everything for this computer (app, pipeline, tests), Python 3.13. The server alone needs src/requirements.txt
 
 # Config and data checks
 python-dotenv>=1.0,<2
