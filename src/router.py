@@ -29,6 +29,7 @@ import yearly
 from answers import BANK_NAMES, say
 from db import ask as query
 from db import remember, run
+from privacy import mask
 from tools import tax
 from tools.common import ALL_CARDS, CARD_TYPES, FILLERS, PAYPAK_NOTE, find_bank, has_fees, words
 from tools.cost_calculator import PURCHASE, cost_calculator
@@ -1215,8 +1216,9 @@ def app():
 
 
 def reply(message, chat):
-    """The state after this message: reply, route, known, pending, log ... Chats are kept in memory until the program ends."""
+    """The state after this message: reply, route, known, pending, log ... Chats are kept in memory until the program ends.
+    Private numbers are taken out here, before a model, the search or the memory gets the message."""
     if not (message or "").strip():
         raise ValueError("The message is empty")
     with remember():
-        return app().invoke({"message": message.strip()[:2000]}, {"configurable": {"thread_id": chat}})
+        return app().invoke({"message": mask(message.strip()[:2000])}, {"configurable": {"thread_id": chat}})

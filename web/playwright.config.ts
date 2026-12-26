@@ -10,6 +10,6 @@ export default defineConfig({
   use: { baseURL: "http://127.0.0.1:3100", channel: "msedge" },
   webServer: [
     { command: "node tests/stand-in.mjs", url: "http://127.0.0.1:8001/health" },
-    { command: "npx next start -p 3100 -H 127.0.0.1", url: "http://127.0.0.1:3100/chat", env: { BANKORA_API: "http://127.0.0.1:8001" } },
+    { command: "npx next start -p 3100 -H 127.0.0.1", url: "http://127.0.0.1:3100/chat", env: { BANKORA_API: "http://127.0.0.1:8001", BANKORA_PROXY_KEY: "made-up-key-for-the-tests" } },
   ],
 });

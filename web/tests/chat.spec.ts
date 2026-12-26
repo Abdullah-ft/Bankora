@@ -161,7 +161,7 @@ test("the text of an answer is never read as HTML", async ({ page }) => {
 test("only the cookie of the chat goes to the API, and only JSON is passed on", async ({ page, context, request, baseURL }) => {
   await context.addCookies([{ name: "other", value: "private", url: baseURL }]);
   await send(page, "headers");
-  await expect(page.getByText("cookies: none; address: yes")).toBeVisible();
+  await expect(page.getByText(/cookies: none; visitor: [\d.:a-f]+; forwarded: none; key: yes/)).toBeVisible();
   expect((await request.post("/api/chat", { headers: { "content-type": "text/plain" }, data: '{"message":"rule"}' })).status()).toBe(415);
   expect((await request.post("/api/chat", { data: { message: "x".repeat(30_000) } })).status()).toBe(413);
 });

@@ -24,6 +24,7 @@ from db import ROOT
 from test_router import Fake, turn
 
 failed = done = 0
+HOME = ("127.0.0.1", 50000)  # without a key in the settings, only this computer is served
 HBL = turn("fee", services=["cheque book"], banks=["HBL"])
 COST = turn("cost", banks=["Allied"], card="debit card", amount=10000)
 seen = []  # every answer of the server, for the search for keys
@@ -38,9 +39,8 @@ def show(ok, text, problem=""):
 
 def fresh():
     """A new visitor without a conversation, and no messages counted yet"""
-    main.app.state.rate = guard.Rate()
-    main.app.state.sums = guard.Rate(most=main.SUMS)
-    return TestClient(main.app, raise_server_exceptions=False)
+    main.limits(main.app)
+    return TestClient(main.app, client=HOME, raise_server_exceptions=False)
 
 
 def say(client, message, *items, **more):
@@ -145,7 +145,7 @@ def test_limits():
     codes = [say(client, "HBL cheque book fee?", turn("out_of_scope"))[0] for _ in range(guard.PER_MINUTE)]
     status, body, answer = say(client, "HBL cheque book fee?", HBL)
     show(set(codes) == {200} and status == 429 and 0 < int(answer.headers["retry-after"]) <= 61 and set(body["message"]) == {"en", "ur"}, "message 11 in a minute is refused, with the time to wait", str(body))
-    same = TestClient(main.app).post("/chat", json={"message": "HBL?"})
+    same = TestClient(main.app, client=HOME).post("/chat", json={"message": "HBL?"})
     show(same.status_code == 429, "a new cookie does not help")
     now = [0.0]
     rate = guard.Rate(lambda: now[0])
@@ -156,8 +156,8 @@ def test_limits():
 
     class Asked:
         def __init__(self, host, forwarded=None):
-            self.client, self.headers = type("C", (), {"host": host}), {"x-forwarded-for": forwarded} if forwarded else {}
-    show(main.visitor(Asked("127.0.0.1", "6.6.6.6, 9.9.9.9")) == "9.9.9.9" and main.visitor(Asked("8.8.8.8", "9.9.9.9")) == "8.8.8.8",
+            self.client, self.headers = type("C", (), {"host": host}), {"x-bankora-visitor": forwarded} if forwarded else {}
+    show(main.visitor(Asked("127.0.0.1", "9.9.9.9")) == "9.9.9.9" and main.visitor(Asked("8.8.8.8", "9.9.9.9")) == "8.8.8.8",
          "the address of the visitor is only taken from the website, not from a stranger")
 
     client = fresh()
@@ -179,7 +179,7 @@ def test_limits():
         first = threading.Thread(target=lambda: results.append(client.post("/chat", json={"message": "HBL cheque book fee?"}).status_code))
         first.start()
         time.sleep(0.5)
-        twin = TestClient(main.app, cookies={main.COOKIE: client.cookies.get(main.COOKIE)})
+        twin = TestClient(main.app, client=HOME, cookies={main.COOKIE: client.cookies.get(main.COOKIE)})
         second = twin.post("/chat", json={"message": "And UBL?"})
         show(second.status_code == 409 and second.json()["error"] == "one at a time", "one question at a time in a conversation", second.text)
         go.set()
@@ -319,7 +319,7 @@ def test_card_abroad():
 
 def test_start():
     search.model.cache_clear()
-    with TestClient(main.app) as client:
+    with TestClient(main.app, client=HOME) as client:
         loaded = search.model.cache_info().currsize
         client.get("/health")
         show(loaded == 1 and search.model.cache_info().misses == 1, "the search model is loaded once, at the start", str(search.model.cache_info()))

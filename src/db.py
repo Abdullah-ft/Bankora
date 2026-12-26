@@ -1,5 +1,6 @@
 """Connection to the Supabase database, for search.py and the tools. Rows come back as dicts."""
 import os
+import re
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
@@ -14,13 +15,14 @@ _kept = ContextVar("kept", default=None)
 
 
 def connect(**options):
-    """The error text of psycopg names the server, so it is not passed on."""
+    """Always encrypted. The error text of psycopg names the server, so it is not passed on."""
     load_dotenv(ROOT / ".env")
     url = (os.getenv("SUPABASE_DB_URL") or "").strip()
     if not url:
         raise RuntimeError("SUPABASE_DB_URL is missing in .env")
+    mode = re.search(r"sslmode=(verify-ca|verify-full)\b", url)
     try:
-        return psycopg.connect(url, connect_timeout=15, prepare_threshold=None, **options)
+        return psycopg.connect(url, sslmode=mode.group(1) if mode else "require", connect_timeout=15, prepare_threshold=None, **options)
     except psycopg.Error:
         raise RuntimeError("No connection to the database") from None
 

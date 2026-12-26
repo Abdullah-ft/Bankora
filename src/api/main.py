@@ -1,6 +1,6 @@
 """The web server for the chat. It calls the same router as chat.py and has no fee logic of its own.
 
-    .venv/Scripts/python -m uvicorn api.main:app --app-dir src --port 8000      # then http://localhost:8000/docs
+    .venv/Scripts/python -m uvicorn api.main:app --app-dir src --port 8000
 
 POST /chat {"message": "..."}   the answer. The conversation is in a cookie, so follow-up questions work
 POST /chat/new                  forgets the conversation
@@ -12,9 +12,12 @@ GET  /calculator/abroad         the fee of each bank for a debit card payment ab
 POST /calculator/abroad {"amount": 30000, "filer": true, "region": "Punjab"}   what one such payment costs extra at each bank. Dollars: "currency": "USD" and "rate"
 GET  /calculator/abroad/rate    rupees for one dollar, with the date, or null if the source does not answer
 GET  /health                    is the search model loaded, does the database answer
+Every request goes through api/shield.py. The switches are in settings.py: for the page /docs, set BANKORA_DOCS=1 before the start.
 Run only one process (no --workers): the conversations are in its memory.
 """
 import asyncio
+import hmac
+import ipaddress
 import logging
 import os
 import time
@@ -30,6 +33,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException
 
 import account_compare
 import calculator
@@ -38,14 +42,19 @@ import exchange
 import llm
 import router
 import search
-from api.guard import AT_ONCE, Conversations, Rate
+import settings
+from api import logs
+from api.guard import AT_ONCE, Conversations, Rate, take
+from api.shield import MAX_BODY, Shield
 from db import ask, remember
 
 COOKIE = "bankora_chat"
 MAX_LENGTH = 1000   # characters of a message
 TIMEOUT = 90        # seconds for one answer
 SUMS = 60           # calculations of one visitor in a minute
-OWN = {"127.0.0.1", "::1"}  # the website runs next to this server and tells the address of the visitor
+LIGHT = 30          # other requests of one visitor in a minute
+DAY = 24 * 60 * 60
+OWN = {"127.0.0.1", "::1"}  # without a key only programs on this computer are served
 log = logging.getLogger("uvicorn.error")
 
 # What the visitor reads. The text of an error can name the server or a key, so it is never sent.
@@ -79,6 +88,12 @@ MESSAGES = {
     "filer": {"en": "Please choose if you are a tax filer.", "ur": "Chunein ke aap tax filer hain ya nahi."},
     "region": {"en": "Please choose a province from the list.", "ur": "List mein se province chunein."},
     "out of date": {"en": "There are no fees and taxes for this day in the data.", "ur": "Is din ki fees aur tax data mein nahi hain."},
+    # refused before the work begins
+    "daily": {"en": "You have reached the number of questions for one day. Please come back tomorrow. The calculator still works.",
+              "ur": "Aaj ke sawalon ki tadaad poori ho gayi hai. Kal dobara aayein. Calculator ab bhi kaam karta hai."},
+    "too large": {"en": "The request is too large.", "ur": "Request bohat bari hai."},
+    "forbidden": {"en": "This server only answers the Bankora website.", "ur": "Yeh server sirf Bankora website ko jawab deta hai."},
+    "not found": {"en": "There is nothing at this address.", "ur": "Is address par kuch nahi hai."},
     # sent together with an answer
     "limit": {"en": "The language models have reached their limit. This is a simpler answer. Fees still come from the bank lists.",
               "ur": "Language models ki limit poori ho gayi hai. Yeh sada jawab hai. Fees phir bhi bank ki list se hain."},
@@ -133,6 +148,7 @@ def forget(chat):
 
 
 def problem(status, why, headers=None, **values):
+    logs.add(**{"blocked" if status in (403, 408, 409, 413, 429) or why == "busy" else "invalid" if status < 500 else "failed": why})
     text = {language: m.format(**values) for language, m in MESSAGES[why].items()}
     return JSONResponse({"error": why, "message": text}, status, headers)
 
@@ -163,10 +179,27 @@ async def lifespan(app):
     app.state.pool.shutdown(wait=False, cancel_futures=True)
 
 
-app = FastAPI(title="Bankora", lifespan=lifespan)
+def docs():
+    """The description of the API is for the developer, not for the public"""
+    shown = settings.on("BANKORA_DOCS")
+    return {"docs_url": "/docs" if shown else None, "redoc_url": "/redoc" if shown else None, "openapi_url": "/openapi.json" if shown else None}
+
+
+def limits(app, store=...):
+    """Sets all counters to zero. With BANKORA_SHARED they are in the database."""
+    if store is ...:
+        store = take if settings.on("BANKORA_SHARED") else None
+    app.state.rate = Rate(name="chat", store=store)
+    app.state.sums = Rate(most=SUMS, name="calculator", store=store)
+    app.state.light = Rate(most=LIGHT, name="other", store=store)
+    app.state.day = Rate(most=settings.number("BANKORA_DAY_VISITOR", 30), seconds=DAY, name="chat day", store=store)
+    app.state.calls = Rate(most=settings.number("BANKORA_DAY_CALLS", 300), seconds=DAY, name="model day", store=store)
+    llm.before = lambda: not app.state.calls.wait("all")
+
+
+app = FastAPI(title="Bankora", lifespan=lifespan, **docs())
+limits(app)
 app.state.conversations = Conversations(forget)
-app.state.rate = Rate()
-app.state.sums = Rate(most=SUMS)
 app.state.pool = ThreadPoolExecutor(AT_ONCE, "answer")
 
 
@@ -181,11 +214,51 @@ async def _unreadable(request, error):
     return problem(422, "number" if numbers else "bad request")
 
 
+@app.exception_handler(HTTPException)
+async def _no_route(request, error):
+    return problem(error.status_code, "not found" if error.status_code == 404 else "bad request", error.headers)
+
+
+def known(request):
+    """Is it the website? It shows the key. Without a key in the settings, only this computer is served."""
+    key = settings.value("BANKORA_PROXY_KEY")
+    if key:
+        return hmac.compare_digest(request.headers.get("x-bankora-key", "").encode("latin-1"), key.encode())
+    return bool(request.client) and request.client.host in OWN
+
+
+def short(address):
+    """The address as it is counted. A home has very many IPv6 addresses, so there the network counts (/64)."""
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return "unknown"
+    ip = getattr(ip, "ipv4_mapped", None) or ip
+    return str(ip) if ip.version == 4 else str(ipaddress.ip_network(f"{ip.packed[:8].hex(':', 2)}::/64"))
+
+
 def visitor(request):
-    """The address of the visitor. X-Forwarded-For counts only if the website on this computer sends it; its last entry is the one that the website adds."""
-    address = request.client.host if request.client else "unknown"
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
-    return forwarded if forwarded and address in OWN else address
+    """The visitor, as the website tells it. X-Forwarded-For is not used, because anyone can write it."""
+    told = request.headers.get("x-bankora-visitor") if known(request) else None
+    return short(told or (request.client.host if request.client else ""))
+
+
+async def count(rate, who):
+    return await asyncio.to_thread(rate.wait, who) if rate.store else rate.wait(who)
+
+
+async def gate(request):
+    """The answer for a request that may not go on, or None"""
+    if not known(request):
+        return problem(403, "forbidden")
+    path, state = request.url.path, app.state
+    sums = path.startswith("/calculator")
+    seconds = await count(state.rate if path == "/chat" else state.sums if sums else state.light, visitor(request))
+    if seconds:
+        return problem(429, "too many sums" if sums else "too many", {"Retry-After": str(seconds)}, seconds=seconds)
+
+
+app.add_middleware(Shield, gate=gate, problem=problem, paths=lambda: {route.path for route in app.routes})
 
 
 def _remember(response, request, chat):
@@ -215,16 +288,15 @@ async def chat(body: Message, request: Request):
         return problem(422, "empty")
     if len(text) > MAX_LENGTH:
         return problem(422, "too long")
-    seconds = app.state.rate.wait(visitor(request))
+    seconds = await count(app.state.day, visitor(request))
     if seconds:
-        return problem(429, "too many", {"Retry-After": str(seconds)}, seconds=seconds)
+        return problem(429, "daily", {"Retry-After": str(seconds)})
 
     conversations, old = app.state.conversations, request.cookies.get(COOKIE)
     chat_id, new = conversations.open(old)
     why = conversations.start(chat_id)
     if why:
         return problem(409 if why == "one at a time" else 503, why)
-    began = time.time()
 
     def work():
         try:
@@ -238,28 +310,23 @@ async def chat(body: Message, request: Request):
     except asyncio.TimeoutError:
         if job.cancel():  # it had not even begun
             conversations.done(chat_id)
-        log.warning("chat: timeout")
         return _remember(problem(504, "timeout"), request, chat_id)
     except Exception as e:
-        log.warning("chat: %s", type(e).__name__)
+        logs.add(error=type(e).__name__)
         down = not await asyncio.to_thread(database_answers)
         return _remember(problem(503, "database") if down else problem(500, "error"), request, chat_id)
 
     lost = llm.unanswered(state["log"])
     models = [line.split(", ", 1)[1].split(" (")[0] for line in state["log"] if ": ok" in line]
-    log.info("chat: %s, %.1f s, %s", state["route"], time.time() - began, ", ".join(models) or f"no model ({lost})")  # never the message itself
+    logs.add(topic=state["route"], model=models, **({"no_model": lost} if lost else {}))  # never the message itself
     return _remember(JSONResponse({
         "reply": state["reply"], "sections": state["sections"], "language": state["language"], "route": state["route"],
         "question": bool(state.get("pending")), "status": "simple" if lost else "ok", "notice": MESSAGES[lost] if lost else None,
         "new_conversation": new, "expired": new and bool(old)}), request, chat_id)
 
 
-async def _calculated(request, work):
+async def _calculated(work):
     """The result of work() in the database thread, or what went wrong"""
-    seconds = app.state.sums.wait(visitor(request))
-    if seconds:
-        return problem(429, "too many sums", {"Retry-After": str(seconds)}, seconds=seconds)
-
     def all_at_once():
         with remember():  # the same rows are needed several times
             return work()
@@ -269,41 +336,41 @@ async def _calculated(request, work):
     except calculator.Wrong as e:
         return problem(422, e.args[0])
     except Exception as e:
-        log.warning("calculator: %s", type(e).__name__)
+        logs.add(error=type(e).__name__)
         down = not await asyncio.to_thread(database_answers)
         return problem(503, "database") if down else problem(500, "error")
 
 
 @app.get("/calculator/options")
-async def calculator_options(request: Request):
-    return await _calculated(request, account_compare.options)
+async def calculator_options():
+    return await _calculated(account_compare.options)
 
 
 @app.post("/calculator")
-async def calculate(body: One, request: Request):
-    return await _calculated(request, lambda: calculator.calculate(**body.model_dump()))
+async def calculate(body: One):
+    return await _calculated(lambda: calculator.calculate(**body.model_dump()))
 
 
 @app.post("/calculator/compare")
-async def compare_accounts(body: Several, request: Request):
-    return await _calculated(request, lambda: account_compare.compare(**body.model_dump()))
+async def compare_accounts(body: Several):
+    return await _calculated(lambda: account_compare.compare(**body.model_dump()))
 
 
 @app.post("/calculator/balance")
-async def balance_limits(body: Several, request: Request):
-    return await _calculated(request, lambda: {"limits": account_compare.balance_limits(**body.model_dump())})
+async def balance_limits(body: Several):
+    return await _calculated(lambda: {"limits": account_compare.balance_limits(**body.model_dump())})
 
 
 @app.get("/calculator/abroad")
-async def abroad_rates(request: Request):
-    return await _calculated(request, card_abroad.rates)
+async def abroad_rates():
+    return await _calculated(card_abroad.rates)
 
 
 @app.post("/calculator/abroad")
-async def abroad_payment(body: Payment, request: Request):
-    return await _calculated(request, lambda: card_abroad.payment(**body.model_dump()))
+async def abroad_payment(body: Payment):
+    return await _calculated(lambda: card_abroad.payment(**body.model_dump()))
 
 
 @app.get("/calculator/abroad/rate")
-async def abroad_dollar(request: Request):
-    return await _calculated(request, exchange.dollar.get)
+async def abroad_dollar():
+    return await _calculated(exchange.dollar.get)

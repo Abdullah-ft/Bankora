@@ -20,8 +20,7 @@ async function sent(page: Page) {
 }
 
 test("only accounts of the chosen type that can be compared, each conventional or Islamic", async ({ page }) => {
-  const names = await account(page, 1).locator("option:not([disabled])").allTextContents();
-  expect(names).toEqual(["UBL Asaan Account (conventional)", "HBL Asaan Account (conventional)", "Allied Asaan Account, current (conventional)", "Meezan Asaan Current Account (Islamic)"]);
+  await expect(account(page, 1).locator("option:not([disabled])")).toHaveText(["UBL Asaan Account (conventional)", "HBL Asaan Account (conventional)", "Allied Asaan Account, current (conventional)", "Meezan Asaan Current Account (Islamic)"]);
   await account(page, 1).selectOption("ubl-asaan");
   await account(page, 3).selectOption("meezan-asaan-current");
   // Also below the field: a long name can hide the end of the option

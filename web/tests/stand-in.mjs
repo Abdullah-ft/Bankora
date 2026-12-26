@@ -133,7 +133,7 @@ createServer(async (request, response) => {
   if (message === "limit") return send(429, { error: "too many", message: { en: "Too many messages. Please try again in 42 seconds.", ur: "Bohat zyada messages." } }, { "retry-after": "42" });
   if (message === "broken") return response.writeHead(500).end("<html>Traceback secret</html>");
   if (message === "cut") return request.socket.destroy();
-  if (message === "headers") return send(200, answer([{ kind: "note", text: `cookies: ${request.headers.cookie ?? "none"}; address: ${request.headers["x-forwarded-for"] ? "yes" : "no"}` }]));
+  if (message === "headers") return send(200, answer([{ kind: "note", text: `cookies: ${request.headers.cookie ?? "none"}; visitor: ${request.headers["x-bankora-visitor"] ?? "none"}; forwarded: ${request.headers["x-forwarded-for"] ?? "none"}; key: ${request.headers["x-bankora-key"] === "made-up-key-for-the-tests" ? "yes" : "no"}` }]));
   if (message === "slow") await new Promise((done) => setTimeout(done, 1500));
   // "Meezan" is only understood in the conversation that began before it
   const got = message === "Meezan" ? (known ? answer([{ kind: "fees", text: "...", tables: [table()] }, VALID]) : question("What do you want to know about Meezan?")) : (ANSWERS[message] ?? ANSWERS.rule)();

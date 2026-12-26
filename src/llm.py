@@ -19,6 +19,7 @@ CHAIN = [
 ADDRESS = {"groq": "https://api.groq.com/openai/v1/chat/completions",
            "gemini": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"}
 only = None  # the model that --model forces
+before = None  # the web server sets a function that is asked before each request to a model. False = the cap of the day is reached
 
 
 class Failed(ValueError):
@@ -50,6 +51,8 @@ def _post(entry, system, user, as_json, effort):
     body["reasoning_effort"] = effort
     if as_json:
         body["response_format"] = {"type": "json_object"}
+    if before and not before():
+        raise Failed("daily cap")
     try:
         answer = httpx.post(ADDRESS[entry["at"]], headers={"Authorization": f"Bearer {key}"}, timeout=TIMEOUT, json=body)
         if answer.status_code != 200:
@@ -102,6 +105,6 @@ def unanswered(log):
     lost = [rest for rest in calls.values() if not any(": ok" in r for r in rest)]
     if not lost:
         return None
-    at_limit = ("(HTTP 429)", "(HTTP 402)")
+    at_limit = ("(HTTP 429)", "(HTTP 402)", "(daily cap)")
     gone = (*at_limit, "(HTTP 404)", "(HTTP 500)", "(HTTP 502)", "(HTTP 503)")
     return "limit" if any(all(r.endswith(gone) for r in rest) and any(r.endswith(at_limit) for r in rest) for rest in lost) else "failed"
