@@ -50,6 +50,14 @@ def merge(*lists):
     return sorted(points, key=lambda i: (-points[i], i))
 
 
+def by_words(texts, question):
+    """BM25: the numbers of the texts that share a word with the question, best first"""
+    from rank_bm25 import BM25Okapi
+    texts, asked = [words(t) for t in texts], words(question)
+    scores = BM25Okapi(texts).get_scores(asked)
+    return [i for i in order(range(len(texts)), scores) if set(texts[i]) & set(asked)]
+
+
 def remote_vectors(model, texts):
     """Vectors of length 1 from OpenRouter, or an error text without the key."""
     load_dotenv(ROOT / ".env")
@@ -106,12 +114,7 @@ def main():
     setups = {f"{name}: original only": by_first, f"{name}: original + rewrite": both}
 
     if args.local:
-        from rank_bm25 import BM25Okapi
-        by_word = []
-        for o, text in zip(own, second):
-            scores = BM25Okapi([words(texts[i]) for i in o]).get_scores(words(text))
-            shared = [bool(set(words(texts[i])) & set(words(text))) for i in o]
-            by_word.append([i for i in order(o, scores) if shared[o.index(i)]])
+        by_word = [[o[i] for i in by_words([texts[i] for i in o], text)] for o, text in zip(own, second)]
         with_words = [merge(a, b, w) for a, b, w in zip(by_first, by_second, by_word)]
         reranker = CrossEncoder(RERANKER, device="cpu")
         reranked = [order(r[:RERANKED], reranker.predict([(text, texts[i]) for i in r[:RERANKED]], show_progress_bar=False))

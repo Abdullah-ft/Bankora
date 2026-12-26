@@ -125,7 +125,7 @@ def database_answers():
 
 def _load():
     """The model and the lists that the first question needs"""
-    search.embed(["ready"])
+    search.load()
     try:
         router.service_groups()
     except Exception as e:  # the server starts all the same, and /health says it
