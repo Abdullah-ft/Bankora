@@ -222,8 +222,9 @@ if __name__ == "__main__":
     if "--json" in sys.argv:
         result = run(from_json)
     else:
-        from sbp_lookup import connect
-        with connect() as conn:
-            conn.prepare_threshold = None  # the Supabase pooler does not keep prepared statements
+        from psycopg.rows import dict_row
+
+        from db import connect
+        with connect(row_factory=dict_row) as conn:
             result = run(lambda **filters: from_database(conn, **filters))
     sys.exit(1 if result else 0)
