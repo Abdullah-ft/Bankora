@@ -7,33 +7,56 @@ import { play, type View } from "@/components/scene/play";
 const SIZE = { width: 202, height: 213 };
 const RECEIPT =
   "M0 27A27 27 0 0 1 27 0L148 0A54 54 0 0 1 172.6 102.1A54 54 0 0 1 202 150.5L202 201.2A11 11 0 0 1 183.2 208.9L166.6 192.2A8 8 0 0 0 155.3 192.1L136.4 210.6A8 8 0 0 1 125.1 210.5L106.8 192.1A8 8 0 0 0 95.5 192.1L77.2 210.4A8 8 0 0 1 65.9 210.4L47.7 192.2A8 8 0 0 0 36.3 192.2L18.8 209.7A11 11 0 0 1 0 201.9Z";
-const LINES = [[30, 50.5, 123.2, 21], [30, 93.1, 77, 20.8], [30, 135.8, 123.2, 21.1]];
-const ORANGE = { x: 139.3, y: 103.5, r: 17.8 };
-const COLORS = { receipt: "#17917f", line: "#5eead4", orange: "#ff9800" };
-const STEP = 6.6; // the distance between two dots of the mark, in units of the logo
+const LINES = [{ from: 34, to: 149.2, y: 61 }, { from: 34, to: 103, y: 103.5 }, { from: 34, to: 149.2, y: 146.3 }]; // each is one row of dots
+const ORANGE = { x: 134.5, y: 103.5, r: 13.8 };
+const COLORS = { fill: "#1fa392", edge: "#2dd4bf", line: "#a7f3e6", orange: "#ff9800" };
+const PARTS = ["fill", "edge", "line", "orange"] as const;
+const EDGE = 4.6; // the distance between two dots on the edge of the mark, in units of the logo
+const FILL = 7.4; // the same inside of it
+const CLEAR = 6; // the free space between the edge or a line and the dots inside
+const RADIUS = { edge: 1.2, line: 1.5, orange: 1.45, fill: 0.72 }; // of a dot, in units of the logo
+const LEAST = { edge: 0.95, line: 1.15, orange: 1.1, fill: 0.7 }; // and in pixels, for a phone
 
 const GRID = 24; // the distance between two dots of the background, in pixels
 const REACH = 230; // how far the light goes
 const PULL = 9; // how far a dot comes towards the cursor at most
 
-type Color = keyof typeof COLORS;
-type Dot = { u: number; v: number; color: Color; x: number; y: number; phase: number };
+type Part = (typeof PARTS)[number];
+type Dot = { u: number; v: number; x: number; y: number };
+type Mark = Record<Part, Dot[]>;
 
-/** One dot for each place of a grid that lies on the mark */
-function dotsOfMark(random: () => number): Dot[] {
+/** The mark in dots: its edge, its three lines and the orange dot, all evenly spaced, and small dots on a square grid inside */
+function dotsOfMark(random: () => number): Mark {
+  const at = (u: number, v: number): Dot => ({ u, v, x: random(), y: random() });
+  const mark: Mark = { fill: [], edge: [], line: [], orange: [] };
   const context = document.createElement("canvas").getContext("2d");
-  if (!context) return [];
+  if (!context) return mark;
+
+  const edge = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  edge.setAttribute("d", RECEIPT);
+  const long = edge.getTotalLength();
+  const many = Math.round(long / EDGE);
+  for (let n = 0; n < many; n++) {
+    const { x, y } = edge.getPointAtLength((n / many) * long);
+    mark.edge.push(at(x, y));
+  }
+  for (const { from, to, y } of LINES) {
+    const dots = Math.round((to - from) / EDGE);
+    for (let n = 0; n <= dots; n++) mark.line.push(at(from + ((to - from) * n) / dots, y));
+  }
+  // Rings around the middle of the orange dot
+  mark.orange.push(at(ORANGE.x, ORANGE.y));
+  for (let ring = 1; ring <= 3; ring++) {
+    for (let n = 0; n < ring * 6; n++) mark.orange.push(at(ORANGE.x + (ORANGE.r / 3) * ring * Math.cos((n / (ring * 6)) * 6.2832), ORANGE.y + (ORANGE.r / 3) * ring * Math.sin((n / (ring * 6)) * 6.2832)));
+  }
   const receipt = new Path2D(RECEIPT);
-  const dots: Dot[] = [];
-  for (let row = 0, v = STEP / 2; v < SIZE.height; v += STEP * 0.87, row++) {
-    for (let u = row % 2 ? STEP : STEP / 2; u < SIZE.width; u += STEP) {
-      if (!context.isPointInPath(receipt, u, v)) continue;
-      const orange = Math.hypot(u - ORANGE.x, v - ORANGE.y) < ORANGE.r;
-      const line = LINES.some(([x, y, width, height]) => u > x && u < x + width && v > y && v < y + height);
-      dots.push({ u, v, color: orange ? "orange" : line ? "line" : "receipt", x: random(), y: random(), phase: random() * 6.28 });
+  for (let v = (SIZE.height % FILL) / 2; v < SIZE.height; v += FILL) {
+    for (let u = (SIZE.width % FILL) / 2; u < SIZE.width; u += FILL) {
+      const taken = [...mark.edge, ...mark.line].some((dot) => Math.hypot(dot.u - u, dot.v - v) < CLEAR) || Math.hypot(ORANGE.x - u, ORANGE.y - v) < ORANGE.r + CLEAR;
+      if (!taken && context.isPointInPath(receipt, u, v)) mark.fill.push(at(u, v));
     }
   }
-  return dots;
+  return mark;
 }
 
 /** A field of dots, and dots that fly together to the mark of the logo in the place of "spot". A soft light follows the cursor, and the dots near it
@@ -41,6 +64,9 @@ function dotsOfMark(random: () => number): Dot[] {
 function start(canvas: HTMLCanvasElement, spot: HTMLElement) {
   const area = canvas.closest("section")!; // the canvas fills it
   const mark = dotsOfMark(Math.random);
+  const receipt = new Path2D(RECEIPT);
+  const plain = document.createElement("canvas").getContext("2d"); // answers only if a place is inside of the receipt
+  let field: { x: number; y: number }[] = []; // the dots of the background, none of them behind the mark
   const place = { x: 0, y: 0, scale: 1 };
   const light = { x: 0, y: 0, strength: 0 };
   let placed = false;
@@ -51,9 +77,13 @@ function start(canvas: HTMLCanvasElement, spot: HTMLElement) {
     place.scale = Math.min(inner.width / SIZE.width, inner.height / SIZE.height);
     place.x = inner.left - outer.left + (inner.width - SIZE.width * place.scale) / 2;
     place.y = inner.top - outer.top + (inner.height - SIZE.height * place.scale) / 2;
+    field = [];
+    for (let y = GRID / 2; y < height; y += GRID) {
+      for (let x = (width % GRID) / 2; x < width; x += GRID) if (!plain?.isPointInPath(receipt, (x - place.x) / place.scale, (y - place.y) / place.scale)) field.push({ x, y });
+    }
     if (placed) return;
     placed = true;
-    for (const dot of mark) [dot.x, dot.y] = [dot.x * width, dot.y * height];
+    for (const dot of PARTS.flatMap((part) => mark[part])) [dot.x, dot.y] = [dot.x * width, dot.y * height];
     Object.assign(light, way(0));
   }
 
@@ -92,12 +122,10 @@ function start(canvas: HTMLCanvasElement, spot: HTMLElement) {
     const lit: [number, number, number][] = [];
     c.globalAlpha = 0.2;
     c.beginPath();
-    for (let y = GRID / 2; y < height; y += GRID) {
-      for (let x = (width % GRID) / 2; x < width; x += GRID) {
-        const dot = drawn(x, y, PULL);
-        if (dot[2] > 0.02) lit.push(dot);
-        else c.rect(x - 0.9, y - 0.9, 1.8, 1.8);
-      }
+    for (const { x, y } of field) {
+      const dot = drawn(x, y, PULL);
+      if (dot[2] > 0.02) lit.push(dot);
+      else c.rect(x - 0.9, y - 0.9, 1.8, 1.8);
     }
     c.fill();
     for (const [x, y, near] of lit) {
@@ -108,19 +136,17 @@ function start(canvas: HTMLCanvasElement, spot: HTMLElement) {
     }
 
     const pull = still ? 1 : 1 - Math.exp(-seconds * 3.2);
-    const radius = STEP * place.scale * 0.3;
-    for (const color of ["receipt", "line", "orange"] as const) {
-      c.fillStyle = COLORS[color];
-      c.globalAlpha = color === "receipt" ? 0.8 : 0.96;
+    for (const part of PARTS) {
+      const radius = Math.max(RADIUS[part] * place.scale, LEAST[part]);
+      c.fillStyle = COLORS[part];
+      c.globalAlpha = part === "fill" ? 0.75 : 1;
       c.beginPath();
-      for (const dot of mark) {
-        const sway = still ? 0 : 1.3;
-        const [x, y, near] = drawn(place.x + dot.u * place.scale + Math.sin(time * 0.9 + dot.phase) * sway, place.y + dot.v * place.scale + Math.cos(time * 0.7 + dot.phase) * sway, PULL * 0.7);
+      for (const dot of mark[part]) {
+        const [x, y] = drawn(place.x + dot.u * place.scale, place.y + dot.v * place.scale, PULL * 0.12);
         dot.x += (x - dot.x) * pull;
         dot.y += (y - dot.y) * pull;
-        const size = radius * (1 + near * 0.28);
-        c.moveTo(dot.x + size, dot.y);
-        c.arc(dot.x, dot.y, size, 0, 6.284);
+        c.moveTo(dot.x + radius, dot.y);
+        c.arc(dot.x, dot.y, radius, 0, 6.284);
       }
       c.fill();
     }

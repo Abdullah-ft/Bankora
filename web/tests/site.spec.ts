@@ -324,3 +324,27 @@ test("the logo is large and complete, also on a phone", async ({ page }) => {
     expect(box.width / box.height).toBeGreaterThan(5); // the mark and the name
   }
 });
+
+test("the dots of the home page show the logo in its own three colours", async ({ page }) => {
+  for (const [width, height] of [[390, 844], [1366, 900]]) {
+    await page.setViewportSize({ width, height });
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" }); // the dots stand at their places at once
+      await page.goto("/");
+      await expect(scene(page)).toHaveAttribute("data-scene", "still");
+      const seen = await scene(page).evaluate((canvas: HTMLCanvasElement) => {
+        const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+        const near = ([r, g, b]: number[]) => {
+          let count = 0;
+          for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && Math.abs(data[i] - r) + Math.abs(data[i + 1] - g) + Math.abs(data[i + 2] - b) < 24) count++;
+          return count;
+        };
+        return { edge: near([45, 212, 191]), line: near([167, 243, 230]), orange: near([255, 152, 0]) };
+      });
+      expect(seen.edge).toBeGreaterThan(seen.line);
+      expect(seen.line).toBeGreaterThan(60);
+      expect(seen.orange).toBeGreaterThan(40);
+      expect(seen.orange).toBeLessThan(seen.edge); // before, every dot was orange
+    }
+  }
+});
