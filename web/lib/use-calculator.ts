@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { askApi } from "./api";
-import type { AbroadRates, AccountChoice, Bank, Failure, Language, UseSent } from "./types";
+import type { AbroadRates, AccountChoice, Bank, DollarRate, Failure, Language, UseSent } from "./types";
 
 /** What a calculator needs before the visitor has filled in anything */
 function useStart<Start extends object>(path: string) {
@@ -34,6 +34,24 @@ export function useBanks() {
 export function useAbroadRates() {
   const { start, ...rest } = useStart<AbroadRates>("/api/calculator/abroad");
   return { rates: start, ...rest };
+}
+
+const RATE_SECONDS = 8;
+
+/** The proposal for the exchange rate, asked for when it is needed. "failed": there is none, and none is made up. */
+export function useDollarRate(needed: boolean) {
+  const [got, setGot] = useState<DollarRate | "failed" | null>(null);
+  useEffect(() => {
+    if (!needed || got) return;
+    let current = true;
+    void askApi<DollarRate>("/api/calculator/abroad/rate", undefined, RATE_SECONDS).then((answer) => {
+      if (current) setGot("error" in answer || !answer.rate ? "failed" : answer);
+    });
+    return () => {
+      current = false;
+    };
+  }, [needed, got]);
+  return got;
 }
 
 /** The result of one address of the API. All numbers come from there. Nothing is calculated in the browser. */

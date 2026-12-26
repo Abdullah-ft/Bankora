@@ -157,10 +157,14 @@ export type AbroadBank = AbroadFee & {
   paypak: { cards: string[]; pages: number[] } | null; // cards that may not work abroad
 };
 export type AbroadRates = { regions: string[]; region: string; banks: AbroadBank[]; why: "unknown" | "overlap" | null };
-export type AbroadSent = { amount: string; filer: boolean | null; region: string | null };
+export type Currency = "PKR" | "USD";
+/** Rupees for one dollar. No rate: the source did not answer. */
+export type DollarRate = { rate: number | null; date: string | null; source: string; page: string };
+export type AbroadSent = { amount: string; currency: Currency; rate: string | null; filer: boolean | null; region: string | null };
 export type AbroadPaymentBank = AbroadBank & { fee: number | null; fee_tax: number | null; advance: number | null; total: number | null };
 export type AbroadPayment = {
-  amount: number;
+  amount: number; // in rupees
+  paid: { currency: Currency; amount: number; rate: number | null }; // as it was typed
   filer: boolean;
   region: string;
   tax_name: string;

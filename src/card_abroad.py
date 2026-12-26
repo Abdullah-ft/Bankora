@@ -2,11 +2,12 @@
 
     rates()                          # the fee of each bank, before the visitor has typed anything
     payment(30000, filer=True)       # bank fee, tax on the fee, advance tax and total of each bank, from the lowest to the highest total
+    payment(120, filer=True, currency="USD", rate=...)   # the same for dollars. The visitor gives the rate; fees and minimums are worked out on the rupee amount
 
 Every fee comes from fee_item and every tax from tax_rate. One payment is worked out by the same function as in the chat (tools/cost_calculator.py).
 The card is an ordinary rupee debit card. A PayPak-only card is never used, also if its fee is lower: it may not work abroad."""
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from answers import BANK_NAMES
 from calculator import Wrong
@@ -17,6 +18,8 @@ from tools.cost_calculator import PURCHASE, work_out
 
 DEFAULT_REGION = "Punjab"  # the page says that it is used if the visitor chooses no province
 MOST = 10**9  # rupees
+HIGHEST_RATE = 10**5  # rupees for one dollar: more is a typing error
+PAISA = Decimal("0.01")
 
 
 def ordinary(rows, line):
@@ -90,11 +93,25 @@ def rates(day=None):
     return plain({"regions": run(tax.regions), "region": DEFAULT_REGION, **valid, "banks": banks, "why": why})
 
 
-def payment(amount, filer, region=None, day=None):
-    """The extra cost of one payment of this many rupees at each bank. A bank whose fee is not known has no amounts and stands last."""
-    amount = Decimal(str(amount))
-    if not amount.is_finite() or not Decimal("0.01") <= amount <= MOST:
-        raise Wrong("payment amount")
+def _rupees(amount, currency, rate):
+    """(the amount in rupees, what the visitor has typed)"""
+    if currency not in ("PKR", "USD"):
+        raise Wrong("currency")
+    dollars = currency == "USD"
+    typed = amount = Decimal(str(amount))
+    rate = Decimal(str(rate)) if dollars and rate is not None else None
+    if dollars and (rate is None or not rate.is_finite() or not 0 < rate <= HIGHEST_RATE):
+        raise Wrong("exchange rate")
+    if amount.is_finite() and dollars and abs(amount) <= MOST:
+        amount = (amount * rate).quantize(PAISA, ROUND_HALF_UP)
+    if not amount.is_finite() or not PAISA <= amount <= MOST:
+        raise Wrong("dollar amount" if dollars else "payment amount")
+    return amount, {"currency": currency, "amount": typed, "rate": rate}
+
+
+def payment(amount, filer, region=None, day=None, currency="PKR", rate=None):
+    """The extra cost of one payment at each bank. "amount" in the result is in rupees, "paid" is what was typed. A bank whose fee is not known has no amounts and stands last."""
+    amount, paid = _rupees(amount, currency, rate)
     region = region or DEFAULT_REGION
     if region not in run(tax.regions):
         raise Wrong("region")
@@ -117,6 +134,6 @@ def payment(amount, filer, region=None, day=None):
     banks = [{**b, "lowest": not unsure and b["total"] == least} for b in banks]
     banks.sort(key=lambda b: (b["total"] is None, b["total"] or 0, b["name"]))
     return plain({
-        "amount": amount, "filer": bool(filer), "region": region, **valid,
+        "amount": amount, "paid": paid, "filer": bool(filer), "region": region, **valid,
         "tax_name": name, "tax_percent": percent, "advance_percent": advance, "tax_source": run(lambda conn: tax.source(conn, name, "any", region, day)),
         "advance_source": run(lambda conn: tax.source(conn, tax.ABROAD, status, None, day)), "banks": banks, "why": "unknown" if unsure else None})

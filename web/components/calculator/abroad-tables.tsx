@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
 import { BankMark } from "@/components/bank-mark";
-import { DataTable, type Column } from "@/components/answer/data-table";
+import { Count } from "@/components/receipt/count";
+import { Ledger, type Column } from "@/components/receipt/ledger";
+import { Perforation, Receipt, Stamp } from "@/components/receipt/receipt";
 import { text } from "@/lib/text";
 import type { AbroadBank, AbroadFee, AbroadPayment, AbroadPaymentBank, AbroadRates, Language } from "@/lib/types";
-import { money } from "./amount";
+import { money, plainMoney } from "./amount";
 import { useArrive } from "./use-arrive";
 
 const known = (fee: AbroadFee) => fee.status !== null;
@@ -22,38 +23,41 @@ export function feeInWords(fee: AbroadFee, language: Language) {
 
 function BankName({ bank, language }: { bank: AbroadBank; language: Language }) {
   return (
-    <span className="flex items-center gap-3">
+    <span className="flex items-center gap-x-4">
       <BankMark bank={bank.bank} />
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="font-medium">{bank.name}</span>
-        {bank.lowest && <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">{text("lowestFee", language)}</span>}
+      <span className="flex flex-col items-start gap-1.5">
+        <span className="font-medium whitespace-nowrap">{bank.name}</span>
+        {bank.lowest && <Stamp>{text("lowestFee", language)}</Stamp>}
       </span>
     </span>
   );
 }
 
 const pageOf = (bank: AbroadBank) => bank.pages.join(", ");
-const strong = (value: ReactNode) => <strong className="whitespace-nowrap">{value}</strong>;
+const large = "text-lg font-bold whitespace-nowrap @max-3xl:text-2xl";
 
 /** The fee of each bank, before the visitor has typed anything */
 export function FeesAbroad({ rates, language }: { rates: AbroadRates; language: Language }) {
   const columns: Column<AbroadBank>[] = [
     { head: text("bank", language), cell: (bank) => <BankName bank={bank} language={language} />, card: "name" },
-    {
-      head: text("bankFee", language),
-      cell: (bank) => strong(feeInWords({ ...bank, minimum: null, maximum: null }, language)),
-      card: "amount",
-    },
-    { head: text("minimumFee", language), cell: (bank) => known(bank) && (bank.minimum === null ? text("noMinimum", language) : money(bank.minimum)) },
-    { head: text("maximumFee", language), cell: (bank) => bank.maximum !== null && money(bank.maximum) },
-    { head: text("page", language), cell: pageOf },
+    { head: text("minimumFee", language), cell: (bank) => known(bank) && (bank.minimum === null ? text("noMinimum", language) : money(bank.minimum)), figure: true },
+    { head: text("maximumFee", language), cell: (bank) => bank.maximum !== null && money(bank.maximum), figure: true },
+    { head: text("page", language), cell: pageOf, figure: true },
+    { head: text("bankFee", language), cell: (bank) => <strong className={large}>{feeInWords({ ...bank, minimum: null, maximum: null }, language)}</strong>, card: "amount", figure: true },
   ];
   return (
-    <div className="panel arrive @container flex flex-col gap-3 p-4 sm:p-6">
-      <DataTable over={text("cardAbroad", language)} title={text("normalFees", language)} columns={columns} rows={rates.banks} middle />
+    <Receipt className="print">
+      <Ledger plain over={text("cardAbroad", language)} title={text("normalFees", language)} columns={columns} rows={rates.banks} />
       {rates.why && <p>{text(rates.why === "unknown" ? "noLowestFeeUnknown" : "noLowestFeeOverlap", language)}</p>}
-    </div>
+    </Receipt>
   );
+}
+
+/** What was typed, in words: "PKR 30,000", or "USD 120 at PKR 250 = PKR 30,000" */
+function paidInWords({ amount, paid }: AbroadPayment, language: Language) {
+  if (paid.currency === "PKR") return money(amount);
+  const rate = paid.rate!.toLocaleString("en-US", { maximumFractionDigits: 6 });
+  return text("paidDollars", language).replace("{amount}", plainMoney(paid.amount)).replace("{rate}", rate).replace("{rupees}", money(amount));
 }
 
 /** What one payment costs extra at each bank. All amounts and their order come from the API. */
@@ -63,28 +67,39 @@ export function PaymentAbroad({ result, language }: { result: AbroadPayment; lan
   const tax = text(result.tax_name.includes("excise") ? "exciseOnFee" : "salesTaxOnFee", language);
   const columns: Column<AbroadPaymentBank>[] = [
     { head: text("bank", language), cell: (bank) => <BankName bank={bank} language={language} />, card: "name" },
-    { head: text("totalExtra", language), cell: (bank) => strong(bank.total === null ? text("feeUnclear", language) : money(bank.total)), card: "amount" },
     {
       head: text("bankFee", language),
       cell: (bank) => bank.fee !== null && (
         <>
           <span className="whitespace-nowrap">{money(bank.fee)}</span>
-          <span className="block text-sm text-muted-foreground">{feeInWords(bank, language)}</span>
+          <span className="block font-sans text-sm text-muted-foreground @3xl:whitespace-nowrap">{feeInWords(bank, language)}</span>
         </>
       ),
+      figure: true,
     },
-    { head: `${tax} (${result.tax_percent}%)`, cell: (bank) => amount(bank.fee_tax) },
-    { head: `${text("advanceTax", language)} (${result.advance_percent}%)`, cell: (bank) => amount(bank.advance) },
-    { head: text("page", language), cell: pageOf },
+    { head: `${tax} (${result.tax_percent}%)`, cell: (bank) => amount(bank.fee_tax), figure: true },
+    { head: `${text("advanceTax", language)} (${result.advance_percent}%)`, cell: (bank) => amount(bank.advance), figure: true },
+    { head: text("page", language), cell: pageOf, figure: true },
+    {
+      head: text("totalExtra", language),
+      cell: (bank) => <strong className={large}>{bank.total === null ? text("feeUnclear", language) : <Count>{money(bank.total)}</Count>}</strong>,
+      card: "amount",
+      figure: true,
+    },
   ];
   return (
-    <section ref={top} tabIndex={-1} aria-label={text("result", language)} className="panel arrive @container flex scroll-mt-40 flex-col gap-3 p-4 outline-none sm:scroll-mt-36 sm:p-6">
-      <p className="font-medium">
-        {`${money(result.amount)}, ${text(result.filer ? "isFiler" : "isNotFiler", language)}, ${result.region}`}
-      </p>
-      <DataTable over={text("cardAbroad", language)} title={text("extraCosts", language)} columns={columns} rows={result.banks} middle />
-      {result.why && <p>{text("noLowestFeeUnknown", language)}</p>}
-      <p className="text-sm text-muted-foreground">{text("lowToHigh", language)}</p>
+    <section ref={top} tabIndex={-1} aria-label={text("extraCosts", language)} className="scroll-mt-40 outline-none sm:scroll-mt-32">
+      <Receipt className="print">
+        <p className="font-medium">
+          {`${paidInWords(result, language)}, ${text(result.filer ? "isFiler" : "isNotFiler", language)}, ${result.region}`}
+        </p>
+        <Perforation className="-mx-4 sm:-mx-7" />
+        <Ledger plain over={text("cardAbroad", language)} title={text("extraCosts", language)} columns={columns} rows={result.banks} />
+        {result.why && <p>{text("noLowestFeeUnknown", language)}</p>}
+        <p className="text-sm text-muted-foreground">
+          {text("lowToHigh", language)} {result.paid.currency === "USD" && text("rateDiffers", language)}
+        </p>
+      </Receipt>
     </section>
   );
 }
@@ -92,10 +107,10 @@ export function PaymentAbroad({ result, language }: { result: AbroadPayment; lan
 /** Beside the form: which card, and what is not in the total */
 export function AboutAbroad({ language }: { language: Language }) {
   return (
-    <aside className="flex flex-col gap-3 self-start rounded-xl border bg-muted p-4 sm:p-6">
+    <aside className="flex flex-col gap-3 self-start lg:mt-16">
       <h2 className="font-heading text-lg font-semibold">{text("goodToKnow", language)}</h2>
-      <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-muted-foreground">
-        {(["abroadCard", "abroadExchange", "abroadBefore"] as const).map((key) => <li key={key}>{text(key, language)}</li>)}
+      <ul className="border-t-2 border-foreground text-muted-foreground">
+        {(["abroadCard", "abroadExchange", "abroadBefore"] as const).map((key) => <li key={key} className="border-b-2 border-dotted py-4">{text(key, language)}</li>)}
       </ul>
     </aside>
   );
@@ -118,9 +133,9 @@ export function BankNotes({ banks, language }: { banks: AbroadBank[]; language: 
     ),
   ]).filter(Boolean);
   return notes.length > 0 && (
-    <section className="flex flex-col gap-3">
-      <h2 className="font-heading text-lg font-semibold">{text("bankNotes", language)}</h2>
-      <ul className="flex max-w-4xl list-disc flex-col gap-2 pl-5 text-muted-foreground">{notes}</ul>
+    <section className="grid gap-x-14 gap-y-4 md:grid-cols-[14rem_minmax(0,1fr)]">
+      <h2 className="font-heading text-lg leading-snug font-bold">{text("bankNotes", language)}</h2>
+      <ul className="border-t-2 border-foreground text-muted-foreground *:border-b-2 *:border-dotted *:py-4">{notes}</ul>
     </section>
   );
 }

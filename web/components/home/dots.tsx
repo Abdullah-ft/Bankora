@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { play, type View } from "@/components/scene/play";
 
 // The mark of the Bankora logo (public/logo-mark.svg, 202 x 213). The dots take their places from it.
 const SIZE = { width: 202, height: 213 };
@@ -8,14 +9,15 @@ const RECEIPT =
   "M0 27A27 27 0 0 1 27 0L148 0A54 54 0 0 1 172.6 102.1A54 54 0 0 1 202 150.5L202 201.2A11 11 0 0 1 183.2 208.9L166.6 192.2A8 8 0 0 0 155.3 192.1L136.4 210.6A8 8 0 0 1 125.1 210.5L106.8 192.1A8 8 0 0 0 95.5 192.1L77.2 210.4A8 8 0 0 1 65.9 210.4L47.7 192.2A8 8 0 0 0 36.3 192.2L18.8 209.7A11 11 0 0 1 0 201.9Z";
 const LINES = [[30, 50.5, 123.2, 21], [30, 93.1, 77, 20.8], [30, 135.8, 123.2, 21.1]];
 const ORANGE = { x: 139.3, y: 103.5, r: 17.8 };
-const COLORS = { receipt: "#17917f", line: "#5eead4", orange: "#ff9800", loose: "#2dd4bf" };
+const COLORS = { receipt: "#17917f", line: "#5eead4", orange: "#ff9800" };
 const STEP = 6.6; // the distance between two dots of the mark, in units of the logo
-const PRINT_SECONDS = 7; // so often a new line of light runs down the receipt, as if it were printed again
-const REACH = 90; // how near the mouse must be to push a dot, in pixels
+
+const GRID = 24; // the distance between two dots of the background, in pixels
+const REACH = 230; // how far the light goes
+const PULL = 9; // how far a dot comes towards the cursor at most
 
 type Color = keyof typeof COLORS;
 type Dot = { u: number; v: number; color: Color; x: number; y: number; phase: number };
-type Loose = { x: number; y: number; dx: number; dy: number; size: number; color: Color; phase: number };
 
 /** One dot for each place of a grid that lies on the mark */
 function dotsOfMark(random: () => number): Dot[] {
@@ -34,155 +36,120 @@ function dotsOfMark(random: () => number): Dot[] {
   return dots;
 }
 
-/** Draws on the canvas until stop() is called. The dots fly together and form the mark in the place of "spot". */
+/** A field of dots, and dots that fly together to the mark of the logo in the place of "spot". A soft light follows the cursor, and the dots near it
+    come a little towards it. Without a mouse, as on a phone, the light goes slowly to and fro by itself. */
 function start(canvas: HTMLCanvasElement, spot: HTMLElement) {
-  const context = canvas.getContext("2d");
-  if (!context) return () => {};
   const area = canvas.closest("section")!; // the canvas fills it
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const mark = dotsOfMark(Math.random);
-  let loose: Loose[] = [];
-  let width = 0, height = 0, place = { x: 0, y: 0, scale: 1 };
-  let frame = 0, last = 0, time = 0, inView = true, placed = false;
+  const place = { x: 0, y: 0, scale: 1 };
+  const light = { x: 0, y: 0, strength: 0 };
+  let placed = false;
   let mouse: { x: number; y: number } | null = null;
 
-  function measure() {
+  function onSize(width: number, height: number) {
     const [outer, inner] = [area.getBoundingClientRect(), spot.getBoundingClientRect()];
-    const sharp = Math.min(devicePixelRatio || 1, 2);
-    const old = { width, height };
-    width = outer.width;
-    height = outer.height;
-    canvas.width = Math.round(width * sharp);
-    canvas.height = Math.round(height * sharp);
-    context!.setTransform(sharp, 0, 0, sharp, 0, 0);
-    const scale = Math.min(inner.width / SIZE.width, inner.height / SIZE.height);
-    place = { scale, x: inner.left - outer.left + (inner.width - SIZE.width * scale) / 2, y: inner.top - outer.top + (inner.height - SIZE.height * scale) / 2 };
-    if (!placed) {
-      placed = true;
-      for (const dot of mark) [dot.x, dot.y] = [dot.x * width, dot.y * height];
-    }
-    if (Math.abs(old.width - width) > 1) {
-      loose = Array.from({ length: Math.min(90, Math.round((width * height) / 9000)) }, (_, n) => ({
-        x: Math.random() * width, y: Math.random() * height, dx: (Math.random() - 0.5) * 9, dy: -2 - Math.random() * 7,
-        size: 0.8 + Math.random() * 1.1, color: n % 9 ? "loose" : "orange", phase: Math.random() * 6.28,
-      }));
-    }
+    place.scale = Math.min(inner.width / SIZE.width, inner.height / SIZE.height);
+    place.x = inner.left - outer.left + (inner.width - SIZE.width * place.scale) / 2;
+    place.y = inner.top - outer.top + (inner.height - SIZE.height * place.scale) / 2;
+    if (placed) return;
+    placed = true;
+    for (const dot of mark) [dot.x, dot.y] = [dot.x * width, dot.y * height];
+    Object.assign(light, way(0));
   }
 
-  function draw(seconds: number, still: boolean) {
-    const c = context!;
-    c.clearRect(0, 0, width, height);
-    for (const dot of loose) {
-      if (!still) {
-        dot.x = (dot.x + dot.dx * seconds + width) % width;
-        dot.y = (dot.y + dot.dy * seconds + height) % height;
+  const way = (time: number) => ({
+    x: place.x + SIZE.width * place.scale * (0.5 - 0.75 * Math.cos(time * 0.35)),
+    y: place.y + SIZE.height * place.scale * (0.5 + 0.35 * Math.sin(time * 0.55)),
+  });
+
+  /** Where a dot goes that belongs to (x, y): a little towards the light. The second value: how much light it has */
+  function drawn(x: number, y: number, pull: number): [number, number, number] {
+    const [dx, dy] = [light.x - x, light.y - y];
+    const away = Math.hypot(dx, dy);
+    if (away >= REACH || !light.strength) return [x, y, 0];
+    const near = (1 - away / REACH) ** 2 * light.strength;
+    const step = Math.min(pull * near * 2.2, away * 0.3) / (away || 1);
+    return [x + dx * step, y + dy * step, near];
+  }
+
+  function draw({ c, width, height, time, seconds, still }: View) {
+    const to = mouse ?? way(time);
+    const follow = 1 - Math.exp(-seconds * (mouse ? 5 : 1.4));
+    light.x += (to.x - light.x) * follow;
+    light.y += (to.y - light.y) * follow;
+    light.strength = still ? 0 : light.strength + ((mouse ? 1 : 0.7) - light.strength) * (1 - Math.exp(-seconds * 2));
+
+    if (light.strength) {
+      const glow = c.createRadialGradient(light.x, light.y, 0, light.x, light.y, REACH * 1.25);
+      glow.addColorStop(0, `rgb(45 212 191 / ${0.17 * light.strength})`);
+      glow.addColorStop(0.5, `rgb(45 212 191 / ${0.06 * light.strength})`);
+      glow.addColorStop(1, "rgb(45 212 191 / 0)");
+      c.fillStyle = glow;
+      c.fillRect(0, 0, width, height);
+    }
+
+    c.fillStyle = "#2dd4bf";
+    const lit: [number, number, number][] = [];
+    c.globalAlpha = 0.2;
+    c.beginPath();
+    for (let y = GRID / 2; y < height; y += GRID) {
+      for (let x = (width % GRID) / 2; x < width; x += GRID) {
+        const dot = drawn(x, y, PULL);
+        if (dot[2] > 0.02) lit.push(dot);
+        else c.rect(x - 0.9, y - 0.9, 1.8, 1.8);
       }
-      c.globalAlpha = 0.22 + 0.14 * Math.sin(time * 0.8 + dot.phase);
-      c.fillStyle = COLORS[dot.color];
+    }
+    c.fill();
+    for (const [x, y, near] of lit) {
+      c.globalAlpha = 0.2 + 0.5 * near;
       c.beginPath();
-      c.arc(dot.x, dot.y, dot.size, 0, 6.284);
+      c.arc(x, y, 1.05 + near * 0.7, 0, 6.284);
       c.fill();
     }
-    const light = ((time % PRINT_SECONDS) / PRINT_SECONDS) * SIZE.height * 1.9 - 30;
+
     const pull = still ? 1 : 1 - Math.exp(-seconds * 3.2);
     const radius = STEP * place.scale * 0.3;
     for (const color of ["receipt", "line", "orange"] as const) {
       c.fillStyle = COLORS[color];
-      for (const near of [false, true]) { // two groups: the dots in the light, and all the others
-        c.globalAlpha = near ? 1 : color === "receipt" ? 0.72 : 0.95;
-        c.beginPath();
-        for (const dot of mark) {
-          if (dot.color !== color) continue;
-          const lit = !still && Math.abs(dot.v - light) < 9;
-          if (lit !== near) continue;
-          let toX = place.x + dot.u * place.scale;
-          let toY = place.y + dot.v * place.scale;
-          if (!still) {
-            toX += Math.sin(time * 0.9 + dot.phase) * 1.3;
-            toY += Math.cos(time * 0.7 + dot.phase) * 1.3;
-            const away = mouse ? Math.hypot(toX - mouse.x, toY - mouse.y) : REACH;
-            if (mouse && away < REACH) {
-              const push = ((REACH - away) / REACH) * 34;
-              toX += ((toX - mouse.x) / (away || 1)) * push;
-              toY += ((toY - mouse.y) / (away || 1)) * push;
-            }
-          }
-          dot.x += (toX - dot.x) * pull;
-          dot.y += (toY - dot.y) * pull;
-          const size = lit ? radius * 1.35 : radius;
-          c.moveTo(dot.x + size, dot.y);
-          c.arc(dot.x, dot.y, size, 0, 6.284);
-        }
-        c.fill();
+      c.globalAlpha = color === "receipt" ? 0.8 : 0.96;
+      c.beginPath();
+      for (const dot of mark) {
+        const sway = still ? 0 : 1.3;
+        const [x, y, near] = drawn(place.x + dot.u * place.scale + Math.sin(time * 0.9 + dot.phase) * sway, place.y + dot.v * place.scale + Math.cos(time * 0.7 + dot.phase) * sway, PULL * 0.7);
+        dot.x += (x - dot.x) * pull;
+        dot.y += (y - dot.y) * pull;
+        const size = radius * (1 + near * 0.28);
+        c.moveTo(dot.x + size, dot.y);
+        c.arc(dot.x, dot.y, size, 0, 6.284);
       }
-    }
-    c.globalAlpha = 1;
-  }
-
-  function next(now: number) {
-    const seconds = Math.min((now - last) / 1000, 0.05);
-    last = now;
-    time += seconds;
-    draw(seconds, false);
-    frame = requestAnimationFrame(next);
-  }
-
-  /** Moves, stands still or stops, after anything that decides it has changed */
-  function decide() {
-    cancelAnimationFrame(frame);
-    if (calm.matches) {
-      draw(0, true);
-      canvas.dataset.dots = "still";
-    } else if (document.hidden || !inView) {
-      canvas.dataset.dots = "stopped";
-    } else {
-      last = performance.now();
-      frame = requestAnimationFrame(next);
-      canvas.dataset.dots = "moving";
+      c.fill();
     }
   }
 
-  const follow = (event: PointerEvent) => {
+  const move = (event: PointerEvent) => {
     if (event.pointerType !== "mouse") return;
     const box = area.getBoundingClientRect();
     mouse = { x: event.clientX - box.left, y: event.clientY - box.top };
   };
-  const leave = () => (mouse = null);
-  const size = new ResizeObserver(() => {
-    measure();
-    if (canvas.dataset.dots !== "moving") draw(0, true);
-  });
-  const view = new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    decide();
-  });
-  measure();
-  decide();
-  size.observe(area);
-  view.observe(area);
-  calm.addEventListener("change", decide);
-  document.addEventListener("visibilitychange", decide);
-  area.addEventListener("pointermove", follow);
+  const leave = () => void (mouse = null);
+  const stop = play(canvas, { area, perSecond: 72, draw, onSize });
+  area.addEventListener("pointermove", move);
   area.addEventListener("pointerleave", leave);
   return () => {
-    cancelAnimationFrame(frame);
-    size.disconnect();
-    view.disconnect();
-    calm.removeEventListener("change", decide);
-    document.removeEventListener("visibilitychange", decide);
-    area.removeEventListener("pointermove", follow);
+    stop();
+    area.removeEventListener("pointermove", move);
     area.removeEventListener("pointerleave", leave);
   };
 }
 
-/** The background of the <section> around it: loose dots, and dots that form the mark of the logo in its empty place */
+/** The background of the <section> around it. The mark stands in the empty place that this leaves. */
 export function Dots({ className }: { className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const spot = useRef<HTMLDivElement>(null);
   useEffect(() => start(canvas.current!, spot.current!), []);
   return (
     <>
-      <canvas ref={canvas} data-dots="stopped" aria-hidden className="pointer-events-none absolute inset-0 size-full" />
+      <canvas ref={canvas} data-scene="stopped" data-name="mark" aria-hidden className="pointer-events-none absolute inset-0 size-full" />
       <div ref={spot} aria-hidden className={className} />
     </>
   );

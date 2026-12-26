@@ -109,6 +109,19 @@ def test_payment():
     show(not different, f"the same amounts as the cost calculator of the chat ({n} cases)", str(different[:3]))
 
 
+def test_dollars():
+    rupees, dollars = (ca.payment(amount, True, day=START, **more) for amount, more in ((30000, {}), (120, {"currency": "USD", "rate": 250})))
+    show(rupees["paid"] == {"currency": "PKR", "amount": 30000, "rate": None}, "a payment in rupees has no exchange rate", str(rupees.get("paid")))
+    show(dollars["paid"] == {"currency": "USD", "amount": 120, "rate": 250} and dollars["amount"] == 30000, "120 dollars at 250 are Rs 30,000", str(dollars)[:200])
+    show(dollars["banks"] == rupees["banks"], "and cost the same as Rs 30,000")
+    small = by_bank(ca.payment(4, True, day=START, currency="USD", rate=250))
+    show([small[b]["fee"] for b in ("HBL", "MEEZAN", "ABL", "MCB", "UBL")] == [40, 40, 100, 120, 175], "the minimum fee is compared with the rupee amount", str(small))
+    # 12.99 x 281.55 = 3657.3345 rupees; HBL 4%: 146.29, 16% tax on it: 23.41, 0.5% advance tax: 18.29
+    odd = ca.payment(12.99, True, day=START, currency="USD", rate=281.55)
+    show(odd["amount"] == 3657.33 and parts(by_bank(odd)["HBL"]) == (146.29, 23.41, 18.29, 187.99), "the rupee amount is rounded to paisa", str((odd["amount"], parts(by_bank(odd)["HBL"]))))
+    show(ca.payment(30000, True, day=START, rate=250)["paid"]["rate"] is None, "a rate does not change an amount in rupees")
+
+
 def test_unknown():
     old = ca.ordinary
     ca.ordinary = lambda rows, line: [] if rows[0]["bank"] == "MCB" else old(rows, line)
@@ -127,6 +140,14 @@ def test_wrong():
             show(False, f"wrong input: {text}", str(ca.payment(*values)))
         except Wrong as e:
             show(e.args[0] == why, f"wrong input: {text}", str(e.args))
+    usd = {"currency": "USD", "rate": 250}
+    for text, amount, more, why in (("dollars without a rate", 100, {"rate": None}, "exchange rate"), ("a rate of zero", 100, {"rate": 0}, "exchange rate"), ("a rate below zero", 100, {"rate": -250}, "exchange rate"),
+                                    ("a rate that is no number", 100, {"rate": float("nan")}, "exchange rate"), ("a rate that is too large", 100, {"rate": 10**6}, "exchange rate"), ("no dollars", 0, {}, "dollar amount"),
+                                    ("too many dollars", 10**8, {}, "dollar amount"), ("less than one paisa in dollars", 0.00001, {}, "dollar amount"), ("an unknown currency", 100, {"currency": "EUR"}, "currency")):
+        try:
+            show(False, f"wrong input: {text}", str(ca.payment(amount, True, day=START, **{**usd, **more}))[:200])
+        except Wrong as e:
+            show(e.args[0] == why, f"wrong input: {text}", str(e.args))
     show(ca.payment(100, True, day=date(2026, 12, 1))["valid_from"] == "2027-01-01", "before 1 January: the fees of the first day of the lists")
 
 
@@ -143,7 +164,7 @@ def main():
     llm.complete = lambda *a, **k: calls.append(a)
     try:
         with remember():
-            for test in (test_rates, test_mark, test_card, test_payment, test_unknown, test_wrong):
+            for test in (test_rates, test_mark, test_card, test_payment, test_dollars, test_unknown, test_wrong):
                 test()
             if "--show" in sys.argv:
                 table()

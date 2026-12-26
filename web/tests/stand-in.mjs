@@ -100,14 +100,18 @@ const ABROAD = [
 ];
 const PERIOD = { valid_from: "2027-01-01", valid_to: "2027-06-30" };
 const RATES = { regions: ["Balochistan", "Islamabad", "KP", "Punjab", "Sindh"], region: "Punjab", ...PERIOD, banks: ABROAD, why: null };
-function pay({ amount, filer, region }) {
+const DOLLAR = { rate: 250.5, date: "2026-12-24", source: "Frankfurter (average of central bank rates)", page: "https://frankfurter.dev" }; // made up
+function pay({ amount, currency = "PKR", rate = null, filer, region }) {
+  const dollars = currency === "USD";
+  if (dollars && !Number(amount)) return [422, { error: "dollar amount", message: { en: "Please type an amount in dollars that is above zero and not too large.", ur: "Dollars mein amount likhein, zero se zyada aur munasib." } }];
+  if (dollars && !Number(rate)) return [422, { error: "exchange rate", message: { en: "Please type the exchange rate: how many rupees one dollar costs.", ur: "Exchange rate likhein: aik dollar kitne rupees ka hai." } }];
   if (!Number(amount)) return [422, { error: "payment amount", message: { en: "Please type an amount in rupees that is above zero and not too large.", ur: "Rupees mein amount likhein, zero se zyada aur munasib." } }];
   if (typeof filer !== "boolean") return [422, { error: "filer", message: { en: "Please choose if you are a tax filer.", ur: "Chunein ke aap tax filer hain ya nahi." } }];
   const capital = region === "Islamabad";
   const banks = ABROAD.map((bank, n) => ({ ...bank, fee: 1200 + n, fee_tax: 180.5, advance: filer ? 150 : 300, total: 7000 + 10 * Math.floor(n / 2) }));
   if (Number(amount) === 404) banks[4] = { ...banks[4], status: null, percent: null, minimum: null, pages: [], fee: null, fee_tax: null, advance: null, total: null };
   const unknown = Number(amount) === 404;
-  return [200, { amount: Number(amount), filer, region: region ?? "Punjab", ...PERIOD, tax_name: capital ? "federal excise duty on services" : "sales tax on services", tax_percent: capital || (region ?? "Punjab") === "Punjab" ? 16 : 15, advance_percent: filer ? 0.5 : 1,
+  return [200, { amount: dollars ? 31234.5 : Number(amount), paid: { currency, amount: Number(amount), rate: dollars ? Number(rate) : null }, filer, region: region ?? "Punjab", ...PERIOD, tax_name: capital ? "federal excise duty on services" : "sales tax on services", tax_percent: capital || (region ?? "Punjab") === "Punjab" ? 16 : 15, advance_percent: filer ? 0.5 : 1,
     tax_source: "https://example.org/tax", advance_source: "https://example.org/advance", banks: banks.map((bank) => ({ ...bank, lowest: !unknown && bank.lowest })), why: unknown ? "unknown" : null }];
 }
 
@@ -123,6 +127,7 @@ createServer(async (request, response) => {
   if (request.url === "/calculator/balance") return send(200, { limits: [...new Set(JSON.parse(body).choices.flatMap((one) => LIMITS[one.account] ?? []))].sort((a, b) => a - b) });
   if (request.url === "/calculator/compare") return send(...sideBySide(JSON.parse(body)));
   if (request.url === "/calculator/abroad") return request.method === "GET" ? send(200, RATES) : send(...pay(JSON.parse(body)));
+  if (request.url === "/calculator/abroad/rate") return send(200, DOLLAR);
   if (request.url === "/calculator") return send(...year(JSON.parse(body)));
   const { message } = JSON.parse(body);
   if (message === "limit") return send(429, { error: "too many", message: { en: "Too many messages. Please try again in 42 seconds.", ur: "Bohat zyada messages." } }, { "retry-after": "42" });

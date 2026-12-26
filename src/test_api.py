@@ -8,12 +8,14 @@ import re
 import sys
 import threading
 import time
+from types import SimpleNamespace
 
 from dotenv import dotenv_values
 from fastapi.testclient import TestClient
 
 import calculator
 import card_abroad
+import exchange
 import llm
 import router
 import search
@@ -298,6 +300,18 @@ def test_card_abroad():
                           ({"amount": "nan", "filer": True}, "payment amount"), ({"amount": 100}, "filer"), ({"amount": 100, "filer": "maybe"}, "filer"), ({"amount": 100, "filer": True, "region": "x"}, "region"), ({}, "payment amount"), ([], "bad request")):
             answer = client.post("/calculator/abroad", json=sent)
             show(answer.status_code == 422 and answer.json()["error"] == why and answer.json()["message"]["ur"], f"card abroad, wrong input: {sent}", answer.text)
+
+        answer = client.post("/calculator/abroad", json={"amount": "120", "currency": "USD", "rate": "250", "filer": True})
+        show(answer.status_code == 200 and answer.json() == json.loads(json.dumps(card_abroad.payment(120, True, currency="USD", rate=250))) and answer.json()["amount"] == 30000, "card abroad: dollars at the rate of the visitor", answer.text[:300])
+        for sent, why in (({"rate": None}, "exchange rate"), ({"rate": ""}, "exchange rate"), ({"rate": "much"}, "exchange rate"), ({"rate": 0}, "exchange rate"), ({"amount": ""}, "dollar amount"), ({"amount": 0}, "dollar amount"), ({"currency": "EUR"}, "currency"), ({"amount": "", "rate": ""}, "dollar amount")):
+            answer = client.post("/calculator/abroad", json={"amount": 100, "currency": "USD", "rate": 250, "filer": True, **sent})
+            show(answer.status_code == 422 and answer.json()["error"] == why and answer.json()["message"]["ur"], f"card abroad, dollars, wrong input: {sent}", answer.text)
+        real, exchange.dollar = exchange.dollar, SimpleNamespace(get=lambda: {"rate": 250.5, "date": "2027-01-14", "source": "x", "page": "y"})
+        try:
+            answer = client.get("/calculator/abroad/rate")
+            show(answer.status_code == 200 and answer.json()["rate"] == 250.5 and answer.json()["date"] == "2027-01-14", "card abroad: the exchange rate with its date", answer.text)
+        finally:
+            exchange.dollar = real
     finally:
         llm.complete = old
     show(not asked, "card abroad: no model is asked")

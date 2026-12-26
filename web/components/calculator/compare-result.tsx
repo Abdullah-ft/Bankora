@@ -1,4 +1,6 @@
 import { BankMark } from "@/components/bank-mark";
+import { Count } from "@/components/receipt/count";
+import { Stamp } from "@/components/receipt/receipt";
 import { text, type TextKey } from "@/lib/text";
 import type { Comparison, CompareRow, Calculation, Language, YearlyLine } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -13,7 +15,7 @@ const NAMES: Record<CompareRow["id"], TextKey> = {
 function Cost({ line, language }: { line: YearlyLine; language: Language }) {
   return (
     <div className="not-first:mt-3">
-      <strong className="block text-lg tabular-nums">{amountOf(line, language)}</strong>
+      <strong className="figure block text-lg">{amountOf(line, language)}</strong>
       <span className="block text-sm">{costName(line, language)}</span>
       <span className="block text-sm text-muted-foreground">
         {line.tax && `${line.tax}. `}
@@ -48,25 +50,27 @@ function Cell({ row, result, language }: { row: CompareRow; result: Calculation;
 }
 
 const Kind = ({ islamic, language }: { islamic: boolean; language: Language }) => (
-  <span className="rounded-md bg-secondary px-2 py-0.5 text-sm font-medium text-secondary-foreground">{text(islamic ? "islamic" : "conventional", language)}</span>
+  <span className="text-sm text-muted-foreground">{text(islamic ? "islamic" : "conventional", language)}</span>
 );
 
-const Lowest = ({ language }: { language: Language }) => <span className="mt-1 block font-medium text-primary">{text("lowestTotal", language)}</span>;
+const Lowest = ({ language }: { language: Language }) => <Stamp className="mt-3 mb-1 whitespace-normal">{text("lowestTotal", language)}</Stamp>;
 
-/** The totals alone, to read at once. On a phone one account below the other. */
+/** The totals alone, to read at once */
 function Summary({ result, language }: { result: Comparison; language: Language }) {
   return (
-    <ul aria-label={text("summary", language)} className={cn("grid panel gap-x-4 px-4 max-md:divide-y", result.columns.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
+    <ul aria-label={text("summary", language)} className="border-t-2 border-foreground">
       {result.columns.map(({ result: one }) => (
-        <li key={one.account.id} className="min-w-0 py-3">
-          <span className="flex flex-col items-start gap-1.5">
-            <BankMark bank={one.account.bank} />
+        <li key={one.account.id} className="grid items-center gap-x-6 gap-y-3 border-b-2 border-dotted py-4 md:grid-cols-[8.5rem_minmax(0,1fr)_minmax(0,1.2fr)]">
+          <BankMark bank={one.account.bank} />
+          <span className="flex flex-col">
             <span className="font-medium">{one.account.name}</span>
             <Kind islamic={one.account.islamic} language={language} />
           </span>
-          <strong className="mt-1 block text-lg leading-snug">{one.label}</strong>
-          {result.lowest === one.account.id && <Lowest language={language} />}
-          <span className="mt-1 block text-sm text-muted-foreground">{one.may_add?.text ?? text("mayAddNothing", language)}</span>
+          <span className="flex flex-col items-start md:items-end md:text-right">
+            <strong className="text-lg leading-snug"><Count>{one.label}</Count></strong>
+            {result.lowest === one.account.id && <Lowest language={language} />}
+            <span className="mt-1 text-sm text-muted-foreground">{one.may_add?.text ?? text("mayAddNothing", language)}</span>
+          </span>
         </li>
       ))}
     </ul>
@@ -80,13 +84,13 @@ export function ComparisonResult({ result, counted, language }: Props) {
   const top = useArrive<HTMLElement>(result);
   const notes = [...new Set(result.columns.flatMap((column) => column.result.notes))];
   const label = (name: string, value: React.ReactNode, className?: string) => (
-    <div key={name} className={cn("border-t px-4 py-3", className)}>
+    <div key={name} className={cn("border-t-2 border-dotted px-5 py-3", className)}>
       <dt className="text-sm font-medium text-muted-foreground">{name}</dt>
       <dd className="mt-1 break-words">{value}</dd>
     </div>
   );
   return (
-    <section ref={top} tabIndex={-1} aria-label={text("comparison", language)} className="flex arrive scroll-mt-40 flex-col gap-5 outline-none sm:scroll-mt-36">
+    <section ref={top} tabIndex={-1} aria-label={text("comparison", language)} className="flex arrive scroll-mt-32 flex-col gap-6 outline-none">
       <h2 className="section-title">{text("comparison", language)}</h2>
       <Summary result={result} language={language} />
       <div className="flex flex-col gap-2">
@@ -94,13 +98,13 @@ export function ComparisonResult({ result, counted, language }: Props) {
         {counted && <p className="text-sm text-muted-foreground">{counted}</p>}
       </div>
       {/* The rows of the columns share their heights (subgrid): 1 for the name and 9 for the costs */}
-      <div className={cn("grid gap-4 md:gap-y-0", result.columns.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
+      <div className={cn("paper-shadow grid gap-5 md:gap-y-0", result.columns.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
         {result.columns.map(({ card, result: one }) => (
-          <article key={one.account.id} className="panel min-w-0 md:row-span-10 md:grid md:grid-rows-subgrid">
-            <header className="flex flex-col items-start gap-1.5 p-4">
+          <article key={one.account.id} className="paper min-w-0 py-4 md:row-span-10 md:grid md:grid-rows-subgrid">
+            <header className="flex flex-col items-start gap-1.5 px-5 py-4">
               <BankMark bank={one.account.bank} />
               <Kind islamic={one.account.islamic} language={language} />
-              <h3 className="font-heading text-lg leading-snug font-semibold">{one.account.name}</h3>
+              <h3 className="text-lg leading-snug font-semibold">{one.account.name}</h3>
               <p className="text-sm text-muted-foreground">{card}</p>
             </header>
             <dl className="md:row-span-9 md:grid md:grid-rows-subgrid">
@@ -108,10 +112,10 @@ export function ComparisonResult({ result, counted, language }: Props) {
               {label(
                 text("yearTotal", language),
                 <>
-                  <strong className="block text-xl leading-snug">{one.label}</strong>
+                  <strong className="figure block text-xl leading-snug">{one.label}</strong>
                   {result.lowest === one.account.id && <Lowest language={language} />}
                 </>,
-                "border-t-4 border-t-primary",
+                "border-solid border-foreground",
               )}
               {label(text("mayAddUpTo", language), one.may_add?.text ?? text("nothing", language))}
               {label(

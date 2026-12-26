@@ -19,15 +19,15 @@ export function MessageList({ messages, loading, language, onAsk }: Props) {
   }, [messages, loading]);
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto border-t">
-      <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="mx-auto w-full max-w-5xl px-4 pt-2 pb-10 sm:px-6">
         {!messages.length && (
-          <div className="flex flex-col gap-6">
-            <p className="max-w-prose text-lg text-muted-foreground">{text("welcome", language)}</p>
-            <Examples heading="h2" disabled={loading} onAsk={onAsk} />
+          <div className="flex flex-col gap-10">
+            <p className="max-w-[38rem] text-lg text-muted-foreground">{text("welcome", language)}</p>
+            <Examples heading="h2" className="lg:grid-cols-[1.15fr_1fr]" disabled={loading} onAsk={onAsk} />
           </div>
         )}
-        <div ref={list} className="flex flex-col gap-3" role="log" aria-live="polite" aria-busy={loading}>
+        <div ref={list} className="flex flex-col gap-5" role="log" aria-live="polite" aria-busy={loading}>
           {messages.map((message, n) => {
             if (message.from === "visitor") return <VisitorMessage key={n} language={language}>{message.text}</VisitorMessage>;
             if (message.from === "error") return <Notice key={n} bad>{message.message[language]}</Notice>;

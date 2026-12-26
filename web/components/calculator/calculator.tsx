@@ -11,9 +11,9 @@ import { text } from "@/lib/text";
 import type { AccountChoice, AccountType, Calculation, Comparison, Language, UseSent } from "@/lib/types";
 import { countedLine, DEFAULTS, toSend, wantsBooks, type Usage } from "@/lib/usage";
 import { useBalanceLimits, useBanks, useResult } from "@/lib/use-calculator";
-import { Calculators } from "./calculators";
 import { chosen, CompareAccounts, NO_PICKS } from "./compare-form";
 import { ComparisonResult } from "./compare-result";
+import { PART } from "./fields";
 import { HowTo } from "./how-to";
 import { CalculationResult } from "./result";
 import { NO_CARD, NOTHING, SingleAccount } from "./single-form";
@@ -52,20 +52,20 @@ export function Calculator() {
   }
 
   const form = (accounts: ReactNode, action: string, loading: boolean, send: () => void) => (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_21rem]">
       <HowTo language={language} />
       <form
-        className="panel flex min-w-0 flex-col gap-6 self-start p-4 sm:p-6"
+        className="flex min-w-0 flex-col self-start border-t-2 border-foreground"
         onSubmit={(event) => {
           event.preventDefault();
           if (balance.ready) send();
         }}
       >
-        {accounts}
+        <div className={PART}>{accounts}</div>
         <UsageQuestions usage={usage} limits={limits} counted={counted} hasCard={hasCard} language={language} onChange={changeUsage} />
-        {balance.checking && <p role="status" className="text-sm text-muted-foreground">{text("balanceChecking", language)}</p>}
+        {balance.checking && <p role="status" className="pb-4 text-sm text-muted-foreground">{text("balanceChecking", language)}</p>}
         {balance.failure && (
-          <div className="flex flex-col items-start gap-3">
+          <div className="flex flex-col items-start gap-3 pb-5">
             <Notice bad>{`${text("balanceFailed", language)} ${balance.failure.message[language]}`}</Notice>
             <Button type="button" variant="outline" size="xl" onClick={balance.tryAgain}>{text("tryAgain", language)}</Button>
           </div>
@@ -76,8 +76,7 @@ export function Calculator() {
   );
 
   return (
-    <Page>
-      <Calculators here="/calculator" language={language} />
+    <Page scene="receipts">
       <PageTitle title={text("calculatorTitle", language)} lead={text("calculatorLead", language)}>
         <p className="font-medium">{text("calculatorValid", language)}</p>
       </PageTitle>
@@ -90,12 +89,12 @@ export function Calculator() {
       )}
 
       <Tabs.Root value={tab} onValueChange={(value) => setTab(value as typeof tab)} className="flex flex-col gap-8">
-        <Tabs.List className="flex gap-6 border-b">
+        <Tabs.List className="flex gap-7 border-b-2 border-dotted">
           {(["one", "compare"] as const).map((value) => (
             <Tabs.Tab
               key={value}
               value={value}
-              className="-mb-px min-h-11 border-b-2 border-transparent px-1 text-base font-medium text-muted-foreground transition-colors focus-line hover:text-foreground aria-selected:border-primary aria-selected:text-foreground"
+              className="-mb-0.5 min-h-11 border-b-2 border-transparent text-base font-medium text-muted-foreground transition-colors focus-line hover:text-foreground aria-selected:border-foreground aria-selected:text-foreground"
             >
               {text(value === "one" ? "oneAccount" : "compare", language)}
             </Tabs.Tab>

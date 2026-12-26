@@ -1,23 +1,17 @@
-# Bank logos
+# Logos of the banks and SBP
 
-The logos belong to the banks. Bankora is not affiliated with these banks. Each file comes from the bank's own official
-website, downloaded on 26 December 2026. Colours and shapes are not changed, and no logo is drawn by us.
+The logos belong to the banks and to the State Bank of Pakistan (SBP). Bankora is not affiliated with these banks or SBP.
+Colours and shapes are not changed, and no logo is drawn by us. The original files are in `assets/logo_originals`.
 
-| File | Bank | Source |
-| --- | --- | --- |
-| `ubl.png` | UBL | https://www.ubldigital.com/Portals/_default/skins/ubldigital/NewHome/imgs/ubl-base-sprite.png (the site keeps its images in one file; this is the part at the top left, cut out without any other change) |
-| `ubl-small.png` | UBL | The same file, the version without the slogan that the site uses in its footer |
-| `meezan.png` | Meezan Bank | https://www.meezanbank.com/wp-content/themes/mbl/images/logo.png (the file as it is) |
+All files are SVGs with a transparent background. White parts that belong to a logo are still white. The website gives
+every bank logo the same area (`web/lib/banks.ts`, `web/components/bank-mark.tsx`). In the dark theme the bank logos stand
+on a white plate, because the dark letters of Allied and Meezan could not be read there and a logo may not be recoloured.
 
-## Not here yet
-
-The websites of these banks refuse downloads by a program, so the website shows the name of the bank with a plain icon.
-The page of the bank can be opened in a normal browser and the logo saved by hand.
-
-| Bank | Official website | Address of the logo on its home page |
-| --- | --- | --- |
-| HBL | https://www.hbl.com/ | not known: the home page itself was refused (HTTP 403) |
-| MCB | https://www.mcb.com.pk/ | https://www.mcb.com.pk/assets/images/mcb-logo.svg (refused, HTTP 403) |
-| Allied Bank | https://www.abl.com/ | https://www.abl.com/wp-content/uploads/2024/01/abl-logo-22.png (refused, HTTP 403) |
-
-To add one: save the file in this folder, add a line for it in `web/lib/banks.ts` with its width and height, and move its row to the first table.
+| File | Whose logo | Where it comes from | Pixels that clearly differ from the source |
+| --- | --- | --- | --- |
+| `hbl.svg` | HBL | Traced by a program from `imageHBL-Logo.png`. The logo in it is only 265 pixels wide, so at a very large size its corners look slightly round | 0.02% |
+| `ubl.svg` | UBL | Traced by a program from `UBL-logo.png`. Without the slogan, as UBL shows it in the footer of its own website | 0.11% |
+| `abl.svg` | Allied Bank | Traced by a program from `ABL-Logo.png` | 0.06% |
+| `mcb.svg` | MCB | The original vector shapes from MCB's own Schedule of Charges (PDF page 3), without the line "Bank for Life". `MCB-Logo.jpg` was not used: it has the mark of another website and other colours | Not traced |
+| `meezan.svg` | Meezan Bank | Traced by a program from the picture (1074 x 315 pixels) in Meezan's own Schedule of Charges | 0.54% |
+| `sbp.svg` | State Bank of Pakistan | Traced by a program from `SBP-logo.png` | 0.13% |

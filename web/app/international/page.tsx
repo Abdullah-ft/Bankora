@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { CardAbroad } from "@/components/calculator/abroad";
 
-export const metadata: Metadata = { title: "Card payment abroad" };
+export const metadata: Metadata = { title: "International" };
 
-export default function CardAbroadPage() {
+export default function InternationalPage() {
   return <CardAbroad />;
 }

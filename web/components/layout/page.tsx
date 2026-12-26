@@ -1,9 +1,15 @@
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
+import type { DrawingName } from "@/components/scene/drawings";
+import { Scene } from "@/components/scene/scene";
 
-/** The main part of a page: the same width, sides and distances everywhere */
-export function Page({ children, narrow = false }: { children: ReactNode; narrow?: boolean }) {
-  return <main className={cn("mx-auto flex w-full flex-1 flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14", narrow ? "max-w-3xl" : "max-w-6xl")}>{children}</main>;
+/** The main part of a page: the same width, sides and distances everywhere, and its own moving background behind the title */
+export function Page({ children, scene }: { children: ReactNode; scene: DrawingName }) {
+  return (
+    <main className="relative isolate w-full flex-1">
+      <Scene name={scene} className="h-[25rem]" />
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-10 sm:px-6 sm:py-16">{children}</div>
+    </main>
+  );
 }
 
 /** The title of a page and what it is about */

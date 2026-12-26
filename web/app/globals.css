@@ -10,6 +10,11 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body);
   --font-heading: var(--font-title);
+  --font-heading--font-variation-settings: "wdth" 75;
+  --color-paper: var(--paper);
+  --color-band: var(--band);
+  --color-notice-strong: var(--notice-strong);
+  --color-notice-strong-foreground: var(--notice-strong-foreground);
   --color-hero: var(--hero);
   --color-hero-soft: var(--hero-soft);
   --color-plate: var(--plate);
@@ -59,23 +64,15 @@
 
 /* The sizes of the headings, the same on every page */
 @utility page-title {
-  @apply font-heading text-3xl font-semibold tracking-tight text-balance sm:text-5xl;
+  @apply font-heading text-[1.7rem] leading-tight font-bold tracking-tight text-balance sm:text-4xl sm:leading-tight;
 }
 @utility section-title {
-  @apply font-heading text-2xl font-semibold tracking-tight text-balance sm:text-3xl;
+  @apply font-heading text-2xl font-bold tracking-tight text-balance sm:text-3xl;
 }
-/* A card. "lift" is for a card that is a link. */
+/* A card */
 @utility panel {
   @apply rounded-xl border bg-card text-card-foreground;
   box-shadow: var(--shadow-card);
-}
-@utility lift {
-  transition: translate 0.2s ease-out, border-color 0.2s, box-shadow 0.2s;
-  &:hover {
-    translate: 0 -3px;
-    border-color: var(--primary);
-    box-shadow: var(--shadow-lift);
-  }
 }
 /* The line around what has the focus of the keyboard */
 @utility focus-line {
@@ -107,8 +104,23 @@
     scroll-behavior: auto !important;
   }
   .reveal,
-  .arrive {
+  .arrive,
+  .stamp,
+  .print,
+  .found,
+  ::view-transition-old(.page),
+  ::view-transition-new(.page) {
     animation: none !important;
+  }
+}
+
+/* The moving background of a page: weaker behind the words at the left, gone where the forms and tables begin */
+@utility scene {
+  opacity: 0.55;
+  mask: linear-gradient(to right, rgb(0 0 0 / 0.22), #000 62%), linear-gradient(to bottom, #000 var(--fade, 52%), #0000);
+  mask-composite: intersect;
+  @media (width < 48rem) {
+    opacity: 0.24;
   }
 }
 
@@ -116,6 +128,111 @@
 @utility torn {
   --tooth: 1.5rem;
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+}
+/* The same edge at the top */
+@utility torn-top {
+  --tooth: 1.5rem;
+  mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+}
+/* The same edge at the right, as on a ticket */
+@utility torn-right {
+  --tooth: 0.5rem;
+  mask: conic-gradient(from 225deg at right, #0000, #000 1deg 89deg, #0000 90deg) 0 50% / 100% var(--tooth);
+}
+
+/* The paper of a receipt, torn above and below */
+@utility paper {
+  --tooth: 0.875rem;
+  overflow: clip; /* a stamp that comes down is larger than its place */
+  background: var(--paper);
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x;
+}
+@utility paper-shadow {
+  filter: drop-shadow(0 0 0.5px var(--paper-line)) drop-shadow(0 0 0.5px var(--paper-line)) drop-shadow(0 8px 14px rgb(12 18 32 / 0.1));
+}
+/* The line of holes where a receipt or a ticket is torn */
+@utility perforation {
+  height: 4px;
+  border: 0;
+  background: radial-gradient(circle, var(--paper-line) 2px, #0000 2.4px) 0 50% / 11px 4px round;
+}
+@utility perforation-y {
+  width: 4px;
+  background: radial-gradient(circle, var(--paper-line) 2px, #0000 2.4px) 50% 0 / 4px 11px round;
+}
+/* Amounts: all digits are equally wide, so they stand below each other */
+@utility figure {
+  @apply font-heading tracking-tight;
+}
+@utility stamp {
+  @apply inline-block font-heading text-xs font-bold tracking-wide whitespace-nowrap text-primary uppercase;
+  padding: 0.3rem 0.5rem;
+  border: 3px double currentColor;
+  rotate: -4deg;
+  animation: stamped 0.35s 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+@keyframes stamped {
+  from {
+    opacity: 0;
+    scale: 1.7;
+    rotate: 6deg;
+  }
+}
+/* A receipt comes out of the printer: from the top, line by line */
+@utility print {
+  animation: printed 0.7s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+@keyframes printed {
+  from {
+    clip-path: inset(-2rem -2rem 100% -2rem);
+    translate: 0 -0.75rem;
+  }
+  to {
+    clip-path: inset(-2rem);
+  }
+}
+/* A line that the lens has found */
+@utility found {
+  animation: found 0.4s both;
+}
+@keyframes found {
+  from {
+    opacity: 0;
+    translate: -0.5rem 0;
+  }
+}
+
+/* From one page to the next: the old page goes, the new one comes up. The top of the site stays. */
+::view-transition-old(.page) {
+  animation: 0.12s ease-in both page-out;
+}
+::view-transition-new(.page) {
+  animation: 0.28s 0.08s ease-out both page-in;
+}
+::view-transition-group(site-header),
+::view-transition-group(site-menu) {
+  z-index: 1;
+}
+::view-transition-old(site-header),
+::view-transition-old(site-menu) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(site-menu) {
+  animation: none;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
 }
 
 /* The page in Roman Urdu waits for its texts (lib/restore.ts). Without scripts it appears after one second. */

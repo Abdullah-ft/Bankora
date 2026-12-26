@@ -6,6 +6,7 @@ const TEXT = {
   home: { en: "Home", ur: "Home" },
   chat: { en: "Chat", ur: "Chat" },
   calculator: { en: "Calculator", ur: "Calculator" },
+  international: { en: "International", ur: "International" },
   about: { en: "About", ur: "About" },
   pages: { en: "Pages", ur: "Pages" },
   pageLanguage: { en: "Language of the page", ur: "Page ki zaban" },
@@ -23,15 +24,25 @@ const TEXT = {
   },
   start: { en: "Ask a question", ur: "Sawal poochein" },
   openCalculator: { en: "Open the calculator", ur: "Calculator kholein" },
-  examples: { en: "Try a question", ur: "Yeh pooch kar dekhein" },
   examplesMore: {
     en: "Ask in English or Roman Urdu. The answer comes in the same language.",
     ur: "English ya Roman Urdu mein poochein. Jawab usi zaban mein aata hai.",
   },
-  banks: { en: "Five banks", ur: "Paanch banks" },
-  banksMore: { en: "The fee lists of these banks for January to June 2027, side by side.", ur: "In banks ki January se June 2027 ki fee lists, aik saath." },
-  notAffiliated: { en: "Bankora is not affiliated with these banks.", ur: "Bankora ka in banks se koi taalluq nahi." },
-  tools: { en: "What you can do here", ur: "Aap yahan kya kar sakte hain" },
+  notAffiliated: { en: "Bankora is not affiliated with these banks or SBP.", ur: "Bankora ka in banks ya SBP se koi taalluq nahi." },
+  rulesFrom: { en: "Account-opening rules come from the framework of the State Bank of Pakistan (SBP).", ur: "Account kholne ke rules State Bank of Pakistan (SBP) ke framework se hain." },
+  receipts: { en: "One purchase, five receipts", ur: "Aik khareedari, paanch receipts" },
+  receiptsMore: {
+    en: "You buy something for PKR 30,000 on a foreign website with a debit card. Choose a bank and see what it adds.",
+    ur: "Aap foreign website se debit card par PKR 30,000 ki cheez lete hain. Bank chunein aur dekhein woh kya jorta hai.",
+  },
+  receipt: { en: "Receipt", ur: "Receipt" },
+  receiptPrice: { en: "Your purchase", ur: "Aap ki khareedari" },
+  receiptHidden: { en: "Not on the shop's receipt", ur: "Dukaan ki receipt par nahi" },
+  receiptBasis: {
+    en: "For a tax filer in {region}. The exchange rate difference is not included. The fees start on 1 January 2027.",
+    ur: "{region} ke tax filer ke liye. Exchange rate ka farq shamil nahi. Fees 1 January 2027 se shuru hoti hain.",
+  },
+  receiptOwn: { en: "Use your own amount", ur: "Apni amount se dekhein" },
   toolChat: { en: "Ask about fees and rules", ur: "Fees aur rules poochein" },
   toolChatMore: {
     en: "Cards, lockers, cheque books, transfers, and the SBP rules for opening an account.",
@@ -51,7 +62,7 @@ const TEXT = {
   footerAbout: { en: "Fees of five banks in Pakistan and the SBP rules for opening an account. A student project, not a bank.", ur: "Pakistan ke paanch banks ki fees aur account kholne ke SBP rules. Student project hai, bank nahi." },
   footerPages: { en: "All pages", ur: "Tamam pages" },
   footerFees: { en: "Fee lists for 1 January to 30 June 2027. Always confirm a fee with your bank.", ur: "Fee lists 1 January se 30 June 2027 tak ki hain. Fee hamesha apne bank se confirm karein." },
-  logosBelong: { en: "The logos belong to the banks.", ur: "Logos banks ke hain." },
+  logosBelong: { en: "The logos belong to the banks and to SBP.", ur: "Logos banks aur SBP ke hain." },
 
   // Calculator. The texts of the result come from the API (src/calculator.py)
   calculatorTitle: { en: "What does an account cost in a year?", ur: "Aik account saal mein kitne ka parta hai?" },
@@ -119,8 +130,8 @@ const TEXT = {
   step4: { en: "Read the total together with the Not counted list.", ur: 'Total ke saath "Jo nahi gina gaya" ki list bhi parhein.' },
   disclaimer: { en: "Disclaimer", ur: "Disclaimer" },
   disclaimerText: {
-    en: "This is an estimate, not a bank statement. Fees are from each bank's schedule for 1 January to 30 June 2027. Totals are before extra tax. Actual charges depend on your account and use. Confirm with your bank. Bankora is a student project and is not connected with any bank.",
-    ur: "Yeh andaza hai, bank statement nahi. Fees har bank ke 1 January se 30 June 2027 ke schedule se hain. Total extra tax se pehle ke hain. Asal charges aap ke account aur istemal par hain. Apne bank se confirm karein. Bankora aik student project hai aur kisi bank se is ka taalluq nahi.",
+    en: "This is an estimate, not a bank statement. Fees are from each bank's schedule for 1 January to 30 June 2027. Totals are before extra tax. Actual charges depend on your account and use. Confirm with your bank. Bankora is a student project and is not connected with any bank or SBP.",
+    ur: "Yeh andaza hai, bank statement nahi. Fees har bank ke 1 January se 30 June 2027 ke schedule se hain. Total extra tax se pehle ke hain. Asal charges aap ke account aur istemal par hain. Apne bank se confirm karein. Bankora aik student project hai aur kisi bank ya SBP se is ka taalluq nahi.",
   },
   // Compare
   oneAccount: { en: "One account", ur: "Aik account" },
@@ -175,7 +186,6 @@ const TEXT = {
   },
 
   // Card payment abroad. The amounts come from the API (src/card_abroad.py)
-  calculators: { en: "Calculators", ur: "Calculators" },
   yearlyCost: { en: "Yearly account cost", ur: "Account ka saalana kharcha" },
   cardAbroad: { en: "Card payment abroad", ur: "Bahar card se payment" },
   abroadTitle: { en: "What does a card payment abroad cost extra?", ur: "Bahar card se payment par kitna extra lagta hai?" },
@@ -184,6 +194,19 @@ const TEXT = {
     ur: "Foreign website ya bahar ki dukaan se khareedari ke liye, jab payment debit card se ho. Paanchon banks ki fee aur tax nazar aate hain.",
   },
   abroadAmount: { en: "Amount in rupees", ur: "Rupees mein amount" },
+  currency: { en: "Currency", ur: "Currency" },
+  rupees: { en: "Rupees", ur: "Rupees" },
+  dollars: { en: "US dollars", ur: "US dollars" },
+  abroadDollars: { en: "Amount in US dollars", ur: "US dollars mein amount" },
+  dollarRate: { en: "Rupees for one US dollar", ur: "Aik US dollar ke kitne rupees" },
+  rateLoading: { en: "Loading a rate...", ur: "Rate aa raha hai..." },
+  rateFrom: { en: "Rate of {date} from {source}. You can change it.", ur: "{date} ka rate, {source} se. Aap ise badal sakte hain." },
+  rateFailed: { en: "No rate could be loaded. Please type one, for example from your bank.", ur: "Rate nahi mil saka. Khud likhein, maslan apne bank ka." },
+  rateDiffers: {
+    en: "Your bank uses its own exchange rate, which will differ from this one. That difference is not included in the result.",
+    ur: "Aap ka bank apna exchange rate lagata hai, jo is se alag hoga. Yeh farq result mein shamil nahi.",
+  },
+  paidDollars: { en: "USD {amount} at PKR {rate} = {rupees}", ur: "USD {amount}, rate PKR {rate} = {rupees}" },
   filerQuestion: { en: "Are you a tax filer?", ur: "Kya aap tax filer hain?" },
   province: { en: "Province", ur: "Province" },
   provinceHint: { en: "The tax on the bank fee depends on it.", ur: "Bank fee ka tax is par hota hai." },
@@ -218,8 +241,8 @@ const TEXT = {
     ur: "Exchange rate ka farq shamil nahi. Bank paise apne rate par badalta hai, is liye asal kharcha zyada ho sakta hai.",
   },
   abroadBefore: {
-    en: "This is an estimate. Confirm with your bank before you pay. Bankora is a student project and is not connected with any bank.",
-    ur: "Yeh andaza hai. Payment se pehle apne bank se confirm karein. Bankora aik student project hai aur kisi bank se is ka taalluq nahi.",
+    en: "This is an estimate. Confirm with your bank before you pay. Bankora is a student project and is not connected with any bank or SBP.",
+    ur: "Yeh andaza hai. Payment se pehle apne bank se confirm karein. Bankora aik student project hai aur kisi bank ya SBP se is ka taalluq nahi.",
   },
   ameenList: { en: "{bank} Ameen has its own list:", ur: "{bank} Ameen ki apni list hai:" },
   paypakCard: {

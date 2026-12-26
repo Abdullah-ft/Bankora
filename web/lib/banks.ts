@@ -1,10 +1,20 @@
-/** The official logo of a bank, from its own website (public/banks/SOURCES.md). A bank that is not here has a plain icon beside its name. */
+/** The logos (public/banks/SOURCES.md). A bank that is not here has a plain icon beside its name. SBP is the State Bank, whose rules the site shows. */
 type Logo = { file: string; width: number; height: number };
-const LOGOS: Record<string, { large: Logo; small: Logo }> = {
-  UBL: { large: { file: "/banks/ubl.png", width: 232, height: 139 }, small: { file: "/banks/ubl-small.png", width: 106, height: 49 } },
-  MEEZAN: { large: { file: "/banks/meezan.png", width: 500, height: 153 }, small: { file: "/banks/meezan.png", width: 500, height: 153 } },
+const LOGOS: Record<string, Logo> = {
+  HBL: { file: "/banks/hbl.svg", width: 263.812, height: 52.25 },
+  UBL: { file: "/banks/ubl.svg", width: 920, height: 419.75 },
+  MCB: { file: "/banks/mcb.svg", width: 319.68, height: 265.21 },
+  ABL: { file: "/banks/abl.svg", width: 1532.25, height: 301 },
+  MEEZAN: { file: "/banks/meezan.svg", width: 1036, height: 294.25 },
 };
-export const logoOf = (bank: string) => LOGOS[bank];
+
+/** The logo with this area in pixels. The same area, not the same height, makes a wide and a square logo look equally large. */
+export function logoOf(bank: string, area: number) {
+  const logo = LOGOS[bank];
+  if (!logo) return undefined;
+  const ratio = logo.width / logo.height;
+  return { file: logo.file, width: Math.sqrt(area * ratio), height: Math.sqrt(area / ratio) };
+}
 
 // The names of the banks in the answers of the API (BANK_NAMES in src/answers.py). UBL Ameen has a logo of its own, which is not UBL's.
 const CODES: Record<string, string> = { HBL: "HBL", UBL: "UBL", "UBL conventional": "UBL", "UBL Ameen": "AMEEN", MCB: "MCB", "Allied Bank": "ABL", "Meezan Bank": "MEEZAN" };

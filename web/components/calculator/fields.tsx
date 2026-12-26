@@ -1,6 +1,9 @@
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+/** One question of a form: a dotted line below it, as on a receipt */
+export const PART = "border-b-2 border-dotted py-5";
+
 const BOX =
   "h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-base transition-colors focus-line hover:border-ring focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -38,15 +41,15 @@ export function SelectField({ value, choices, empty, disabled, onChange, ...fiel
 }
 
 /** A number as text, so that "60,000" can be typed. The API reads it and says what is wrong with it. */
-export function NumberField({ value, onChange, ...field }: FieldProps & { value: string; onChange: (value: string) => void }) {
+export function NumberField({ value, onChange, decimal = false, ...field }: FieldProps & { value: string; decimal?: boolean; onChange: (value: string) => void }) {
   return (
     <Field {...field}>
       {(id, hintId) => (
         <input
           id={id}
           aria-describedby={hintId}
-          className={cn(BOX, "tabular-nums placeholder:text-muted-foreground")}
-          inputMode="numeric"
+          className={cn(BOX, "figure placeholder:text-muted-foreground")}
+          inputMode={decimal ? "decimal" : "numeric"}
           autoComplete="off"
           maxLength={20}
           placeholder="0"

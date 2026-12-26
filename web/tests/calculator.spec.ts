@@ -105,7 +105,7 @@ test("more than Rs. 25,000 without the amount is not counted as nothing", async 
 });
 
 test("the side panel: open on a desktop, a closed box above the form on a phone", async ({ page }) => {
-  const disclaimer = page.getByText("This is an estimate, not a bank statement. Fees are from each bank's schedule for 1 January to 30 June 2027. Totals are before extra tax. Actual charges depend on your account and use. Confirm with your bank. Bankora is a student project and is not connected with any bank.");
+  const disclaimer = page.getByText("This is an estimate, not a bank statement. Fees are from each bank's schedule for 1 January to 30 June 2027. Totals are before extra tax. Actual charges depend on your account and use. Confirm with your bank. Bankora is a student project and is not connected with any bank or SBP.");
   await expect(disclaimer).toBeVisible();
   await expect(page.getByRole("complementary").getByRole("listitem")).toHaveCount(4);
   const [panel, form] = [await page.getByRole("complementary").boundingBox(), await page.locator("form").boundingBox()];

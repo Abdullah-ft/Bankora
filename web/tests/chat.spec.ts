@@ -56,6 +56,7 @@ test("all banks side by side, also on a phone", async ({ page }) => {
   await expect(table.getByRole("row")).toHaveCount(3);
   await expect(table.getByRole("row").nth(1)).toHaveText("HBLfreemonthlyPDF page 21PKR 325monthlyNothing with a balance of PKR 50,000 or abovePDF page 19");
   await expect(table.getByRole("row").nth(2)).toHaveText("Allied Banknot found in PDFCurrent account: PKR 250Saving account: PKR 425monthlyPDF page 16");
+  await expect(page.getByRole("article").locator('img[src^="/banks/"]')).toHaveCount(2); // one in each row: the title is not about one bank
   await expect(page.getByText("Free: HBL; UBL.")).toBeVisible();
   await expect(page.getByText("does not mean free")).toBeVisible();
   await page.setViewportSize({ width: 360, height: 740 });

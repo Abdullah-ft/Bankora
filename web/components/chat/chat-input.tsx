@@ -18,9 +18,10 @@ export function ChatInput({ language, disabled, onSend }: { language: Language; 
   }
 
   return (
-    <div className="border-t bg-background">
+    <div className="bg-background">
+      <hr aria-hidden className="perforation" />
       <form
-        className="mx-auto flex w-full max-w-4xl items-end gap-2 px-4 pt-3 pb-2 sm:px-6"
+        className="mx-auto flex w-full max-w-5xl items-end gap-2 px-4 pt-3 pb-2 sm:px-6"
         onSubmit={(event) => {
           event.preventDefault();
           send();
@@ -46,7 +47,7 @@ export function ChatInput({ language, disabled, onSend }: { language: Language; 
           {text("send", language)}
         </Button>
       </form>
-      <p className="mx-auto w-full max-w-4xl px-4 pb-3 text-xs text-muted-foreground sm:px-6">{text("notAffiliated", language)}</p>
+      <p className="mx-auto w-full max-w-5xl px-4 pb-3 max-md:pb-2 text-xs text-muted-foreground sm:px-6">{text("notAffiliated", language)}</p>
     </div>
   );
 }

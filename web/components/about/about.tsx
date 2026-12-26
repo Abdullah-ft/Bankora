@@ -2,64 +2,81 @@
 
 import { ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
-import { BankMark } from "@/components/bank-mark";
+import { BankMark, SbpMark } from "@/components/bank-mark";
 import { Page, PageTitle } from "@/components/layout/page";
+import { Receipt } from "@/components/receipt/receipt";
 import { BANKS, RULES } from "@/lib/documents";
 import { usePageLanguage } from "@/lib/preferences";
-import { text } from "@/lib/text";
+import { text, type TextKey } from "@/lib/text";
+import type { Language } from "@/lib/types";
 
+/** The title at the left stays in view while its part goes by */
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="font-heading text-2xl font-semibold tracking-tight">{title}</h2>
+    <section className="grid gap-x-14 gap-y-5 pt-6 md:grid-cols-[17rem_minmax(0,1fr)]">
+      <h2 className="font-heading text-xl leading-snug font-bold tracking-tight text-balance sm:text-2xl md:sticky md:top-36 md:self-start">{title}</h2>
       {children}
     </section>
+  );
+}
+
+function Lines({ keys, numbers = false, language }: { keys: readonly TextKey[]; numbers?: boolean; language: Language }) {
+  const List = numbers ? "ol" : "ul";
+  return (
+    <List className="border-t-2 border-foreground">
+      {keys.map((key, n) => (
+        <li key={key} className="reveal flex gap-5 border-b-2 border-dotted py-4">
+          {numbers ? <span aria-hidden className="figure text-lg font-bold text-primary">{n + 1}</span> : <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full border-2 border-highlight" />}
+          <span className="max-w-prose">{text(key, language)}</span>
+        </li>
+      ))}
+    </List>
   );
 }
 
 export function About() {
   const language = usePageLanguage();
   return (
-    <Page narrow>
+    <Page scene="sheets">
       <PageTitle title={text("aboutTitle", language)} lead={text("aboutLead", language)} />
 
-      <section className="flex gap-3 rounded-xl border border-destructive/40 p-5">
-        <ShieldAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-destructive" />
+      <section className="flex max-w-xl gap-4 border-l-4 border-destructive py-2 pl-5">
+        <ShieldAlert aria-hidden className="mt-0.5 size-6 shrink-0 text-destructive" strokeWidth={1.75} />
         <div className="flex flex-col gap-1">
-          <h2 className="font-heading font-semibold text-destructive">{text("privacy", language)}</h2>
+          <h2 className="text-lg font-semibold text-destructive">{text("privacy", language)}</h2>
           <p>{text("privacyMore", language)}</p>
         </div>
       </section>
 
       <Part title={text("documents", language)}>
-        <ul className="border-t" lang="en">
-          {[...BANKS, RULES].map(({ code, short, document }) => (
-            <li key={code} className="grid grid-cols-[5rem_1fr] items-center gap-4 border-b py-3">
-              <BankMark bank={code} />
-              <span className="flex flex-col">
-                <span className="font-semibold">{short}</span>
-                <span className="text-muted-foreground">{document}</span>
+        <Receipt>
+          <ul lang="en">
+            {BANKS.map(({ code, short, document }) => (
+              <li key={code} className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b-2 border-dotted py-3">
+                <BankMark bank={code} />
+                <span className="flex min-w-56 flex-1 flex-col">
+                  <span className="font-semibold">{short}</span>
+                  <span className="text-muted-foreground">{document}</span>
+                </span>
+              </li>
+            ))}
+            <li className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4">
+              <span className="flex w-34 dark:justify-center sm:w-42"><SbpMark className="size-24" /></span>
+              <span className="flex min-w-56 flex-1 flex-col">
+                <span className="font-semibold">{RULES.short}</span>
+                <span className="text-muted-foreground">{RULES.document}</span>
               </span>
             </li>
-          ))}
-        </ul>
-        <p>{text("documentsMore", language)}</p>
+          </ul>
+          <p className="border-t-2 border-foreground pt-4 text-sm text-muted-foreground">{text("documentsMore", language)}</p>
+        </Receipt>
       </Part>
 
       <Part title={text("how", language)}>
-        <ol className="flex list-decimal flex-col gap-2 pl-5 marker:text-muted-foreground">
-          {(["how1", "how2", "how3"] as const).map((key) => (
-            <li key={key} className="pl-1">{text(key, language)}</li>
-          ))}
-        </ol>
+        <Lines numbers keys={["how1", "how2", "how3"]} language={language} />
       </Part>
-
       <Part title={text("limits", language)}>
-        <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-muted-foreground">
-          {(["limit1", "limit2", "limit3", "limit4"] as const).map((key) => (
-            <li key={key} className="pl-1">{text(key, language)}</li>
-          ))}
-        </ul>
+        <Lines keys={["limit1", "limit2", "limit3", "limit4"]} language={language} />
       </Part>
     </Page>
   );

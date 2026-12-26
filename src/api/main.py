@@ -9,7 +9,8 @@ POST /calculator {"account": "ubl-asaan", ...}   what the account costs in a yea
 POST /calculator/compare {"choices": [{"account": ..., "card": ...}, ...], ...}   the same for two or three accounts, next to each other
 POST /calculator/balance {"choices": [...], ...}   from which average balances the costs change, so that the page asks only then
 GET  /calculator/abroad         the fee of each bank for a debit card payment abroad
-POST /calculator/abroad {"amount": 30000, "filer": true, "region": "Punjab"}   what one such payment costs extra at each bank
+POST /calculator/abroad {"amount": 30000, "filer": true, "region": "Punjab"}   what one such payment costs extra at each bank. Dollars: "currency": "USD" and "rate"
+GET  /calculator/abroad/rate    rupees for one dollar, with the date, or null if the source does not answer
 GET  /health                    is the search model loaded, does the database answer
 Run only one process (no --workers): the conversations are in its memory.
 """
@@ -33,6 +34,7 @@ from pydantic import BaseModel, Field
 import account_compare
 import calculator
 import card_abroad
+import exchange
 import llm
 import router
 import search
@@ -71,6 +73,9 @@ MESSAGES = {
     "type": {"en": "Please choose accounts of the same type.", "ur": "Aik hi qism ke accounts chunein."},
     # the card payment abroad
     "payment amount": {"en": "Please type an amount in rupees that is above zero and not too large.", "ur": "Rupees mein amount likhein, zero se zyada aur munasib."},
+    "dollar amount": {"en": "Please type an amount in dollars that is above zero and not too large.", "ur": "Dollars mein amount likhein, zero se zyada aur munasib."},
+    "exchange rate": {"en": "Please type the exchange rate: how many rupees one dollar costs.", "ur": "Exchange rate likhein: aik dollar kitne rupees ka hai."},
+    "currency": {"en": "Please choose rupees or US dollars.", "ur": "Rupees ya US dollars chunein."},
     "filer": {"en": "Please choose if you are a tax filer.", "ur": "Chunein ke aap tax filer hain ya nahi."},
     "region": {"en": "Please choose a province from the list.", "ur": "List mein se province chunein."},
     "out of date": {"en": "There are no fees and taxes for this day in the data.", "ur": "Is din ki fees aur tax data mein nahi hain."},
@@ -116,7 +121,9 @@ class Several(Use):
 
 class Payment(BaseModel):
     """One debit card payment on a foreign website or in a foreign shop"""
-    amount: float = Field(description="in rupees")
+    amount: float = Field(description="in the currency below")
+    currency: Literal["PKR", "USD"] = "PKR"
+    rate: float | None = Field(None, description="rupees for one dollar, only for USD")
     filer: bool
     region: str | None = Field(None, max_length=40, description="a province from GET /calculator/abroad, or null for the default")
 
@@ -167,7 +174,9 @@ app.state.pool = ThreadPoolExecutor(AT_ONCE, "answer")
 async def _unreadable(request, error):
     if request.url.path == "/calculator/abroad":
         fields = {e["loc"][-1] for e in error.errors()}
-        return problem(422, next((why for field, why in (("amount", "payment amount"), ("filer", "filer"), ("region", "region")) if field in fields), "bad request"))
+        amount = "dollar amount" if isinstance(error.body, dict) and error.body.get("currency") == "USD" else "payment amount"
+        order = (("currency", "currency"), ("amount", amount), ("rate", "exchange rate"), ("filer", "filer"), ("region", "region"))
+        return problem(422, next((why for field, why in order if field in fields), "bad request"))
     numbers = request.url.path.startswith("/calculator") and all(e["loc"][-1] in calculator.LIMITS for e in error.errors())
     return problem(422, "number" if numbers else "bad request")
 
@@ -292,4 +301,9 @@ async def abroad_rates(request: Request):
 
 @app.post("/calculator/abroad")
 async def abroad_payment(body: Payment, request: Request):
-    return await _calculated(request, lambda: card_abroad.payment(body.amount, body.filer, body.region))
+    return await _calculated(request, lambda: card_abroad.payment(**body.model_dump()))
+
+
+@app.get("/calculator/abroad/rate")
+async def abroad_dollar(request: Request):
+    return await _calculated(request, exchange.dollar.get)

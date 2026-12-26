@@ -8,19 +8,24 @@ import { Page, PageTitle } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { usePageLanguage } from "@/lib/preferences";
 import { text } from "@/lib/text";
-import type { AbroadPayment, AbroadSent } from "@/lib/types";
+import type { AbroadPayment, AbroadSent, Currency } from "@/lib/types";
 import { typed } from "@/lib/usage";
-import { useAbroadRates, useResult } from "@/lib/use-calculator";
+import { useAbroadRates, useDollarRate, useResult } from "@/lib/use-calculator";
+import { cn } from "@/lib/utils";
+import { dayOf } from "./amount";
 import { AboutAbroad, BankNotes, FeesAbroad, PaymentAbroad } from "./abroad-tables";
-import { Calculators } from "./calculators";
-import { ChoiceField, NumberField, SelectField } from "./fields";
+import { ChoiceField, NumberField, PART, SelectField } from "./fields";
 
 /** What one debit card payment abroad costs extra at the five banks */
 export function CardAbroad() {
   const language = usePageLanguage();
   const { rates, offline, load } = useAbroadRates();
-  const [form, setForm] = useState({ amount: "", filer: "", region: "" }); // region "": the default of the API
+  const [form, setForm] = useState({ currency: "PKR" as Currency, amount: "", rate: null as string | null, filer: "", region: "" }); // rate null: not touched; region "": the default of the API
   const payment = useResult<AbroadSent, AbroadPayment>("/api/calculator/abroad", language);
+  const dollars = form.currency === "USD";
+  const proposal = useDollarRate(dollars);
+  const proposed = proposal && proposal !== "failed" ? proposal : null;
+  const rate = form.rate ?? (proposed ? String(proposed.rate) : "");
   const region = form.region || rates?.region || "";
   const failed = payment.result && "error" in payment.result ? payment.result : null;
   const result = payment.result && !("error" in payment.result) ? payment.result : null;
@@ -31,8 +36,7 @@ export function CardAbroad() {
   }
 
   return (
-    <Page>
-      <Calculators here="/calculator/abroad" language={language} />
+    <Page scene="globe">
       <PageTitle title={text("abroadTitle", language)} lead={text("abroadLead", language)}>
         <p className="font-medium">{text("calculatorValid", language)}</p>
       </PageTitle>
@@ -44,28 +48,58 @@ export function CardAbroad() {
         </div>
       ) : (
         <>
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
             <form
-              className="panel flex min-w-0 flex-col gap-6 p-4 sm:p-6"
+              className="flex min-w-0 flex-col border-t-2 border-foreground"
               onSubmit={(event) => {
                 event.preventDefault();
-                payment.send({ amount: typed(form.amount), filer: form.filer ? form.filer === "yes" : null, region: region || null });
+                payment.send({ amount: typed(form.amount), currency: form.currency, rate: dollars ? typed(rate) : null, filer: form.filer ? form.filer === "yes" : null, region: region || null });
               }}
             >
-              <NumberField className="sm:max-w-72" label={text("abroadAmount", language)} value={form.amount} onChange={(amount) => change({ amount })} />
-              <ChoiceField
-                label={text("filerQuestion", language)}
-                value={form.filer}
-                choices={[{ value: "yes", name: text("yes", language) }, { value: "no", name: text("no", language) }]}
-                onChange={(filer) => change({ filer })}
-              />
-              <div className="flex flex-col gap-2">
-                <details className="group rounded-lg border">
-                  <summary className="focus-line flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 font-medium transition-colors hover:bg-muted [&::-webkit-details-marker]:hidden">
+              <div className={PART}>
+                <ChoiceField
+                  label={text("currency", language)}
+                  value={form.currency}
+                  choices={[{ value: "PKR", name: text("rupees", language) }, { value: "USD", name: text("dollars", language) }]}
+                  onChange={(currency) => change({ currency: currency as Currency })}
+                />
+              </div>
+              <div className={cn(PART, "flex flex-col gap-4")}>
+                <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                  <NumberField decimal label={text(dollars ? "abroadDollars" : "abroadAmount", language)} value={form.amount} onChange={(amount) => change({ amount })} />
+                  {dollars && (
+                    <NumberField
+                      decimal
+                      className="arrive"
+                      label={text("dollarRate", language)}
+                      value={rate}
+                      hint={
+                        form.rate === null && proposed ? text("rateFrom", language).replace("{date}", dayOf(proposed.date!)).replace("{source}", proposed.source)
+                        : proposal === null ? text("rateLoading", language)
+                        : proposal === "failed" ? text("rateFailed", language)
+                        : undefined
+                      }
+                      onChange={(typedRate) => change({ rate: typedRate })}
+                    />
+                  )}
+                </div>
+                {dollars && <p className="arrive border-l-4 border-highlight pl-3">{text("rateDiffers", language)}</p>}
+              </div>
+              <div className={PART}>
+                <ChoiceField
+                  label={text("filerQuestion", language)}
+                  value={form.filer}
+                  choices={[{ value: "yes", name: text("yes", language) }, { value: "no", name: text("no", language) }]}
+                  onChange={(filer) => change({ filer })}
+                />
+              </div>
+              <div className="flex flex-col gap-1 py-4">
+                <details className="group">
+                  <summary className="focus-line flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium transition-colors hover:text-primary [&::-webkit-details-marker]:hidden">
                     {text("moreOptions", language)}
                     <ChevronDown aria-hidden className="size-5 text-muted-foreground transition-transform group-open:rotate-180" />
                   </summary>
-                  <div className="border-t p-4">
+                  <div className="pt-2 pb-3">
                     <SelectField
                       className="sm:max-w-72"
                       label={text("province", language)}

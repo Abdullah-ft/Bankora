@@ -1,8 +1,8 @@
 import { BankMark } from "@/components/bank-mark";
+import { Ledger, type Column } from "@/components/receipt/ledger";
 import { bankCalled } from "@/lib/banks";
 import { text } from "@/lib/text";
 import type { CompareBlock, CompareTableData, Language } from "@/lib/types";
-import { DataTable, type Column } from "./data-table";
 
 function Block({ block, language }: { block: CompareBlock; language: Language }) {
   const small = [block.more, block.note, block.page && `${text("page", language)} ${block.page}`].filter(Boolean);
@@ -11,7 +11,7 @@ function Block({ block, language }: { block: CompareBlock; language: Language })
       {block.fees.map(({ who, fee }, n) => (
         <span key={n} className="block">
           {who && `${who}: `}
-          <strong>{fee}</strong>
+          <strong className="figure">{fee}</strong>
         </span>
       ))}
       {small.map((line, n) => (
@@ -44,5 +44,5 @@ export function CompareTable({ table, language }: { table: CompareTableData; lan
         row.cells[n]?.length ? row.cells[n].map((block, i) => <Block key={i} block={block} language={language} />) : null,
     })),
   ];
-  return <DataTable over={table.over} title={table.title} columns={columns} rows={table.rows} />;
+  return <Ledger over={table.over} title={table.title} columns={columns} rows={table.rows} />;
 }

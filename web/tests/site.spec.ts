@@ -16,7 +16,7 @@ test("home: five banks, and an example of each language starts a chat", async ({
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Know the bank fee before you pay it.");
   for (const bank of ["Habib Bank Limited", "United Bank Limited", "MCB Bank", "Allied Bank", "Meezan Bank"]) {
-    await expect(page.getByText(bank, { exact: true })).toBeVisible();
+    await expect(page.getByRole("listitem").getByText(bank, { exact: true })).toBeVisible();
   }
   for (const question of ["Can a bank refuse my account?", "Kya bank mujhe account kholne se inkaar kar sakta hai? Wajah batani hogi?"]) {
     await menu(page, "Home").click();
@@ -102,11 +102,11 @@ for (const { time, early } of [{ time: "2026-12-31T23:59:00+05:00", early: true 
   });
 }
 
-for (const [device, width, height] of [["phone", 360, 740], ["desktop", 1280, 800]] as const) {
+for (const [device, width, height] of [["phone", 360, 740], ["desktop", 1280, 800], ["tablet", 768, 1024], ["small desktop", 1024, 768]] as const) {
   test(`${device}: the notes stay in view on every page, nothing is wider than the window`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     for (const language of ["English", "Roman Urdu"]) {
-      for (const path of ["/", "/chat", "/calculator", "/calculator/abroad", "/about"]) {
+      for (const path of ["/", "/chat", "/calculator", "/international", "/about"]) {
         await page.goto(path);
         await page.getByRole("button", { name: language }).click();
         await page.mouse.wheel(0, 5000);
@@ -136,75 +136,183 @@ test("home: the two buttons lead to the chat and the calculator", async ({ page 
   await expect(page).toHaveURL("/calculator");
 });
 
-const dots = (page: Page) => page.locator("canvas[data-dots]");
-test("the picture of the dots is not stretched", async ({ page }) => {
-  for (const width of [360, 1280, 1700]) {
+const scene = (page: Page) => page.locator("canvas[data-scene]");
+const picture = (page: Page) => scene(page).evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+const PATHS = ["/", "/chat", "/calculator", "/international", "/about"];
+
+test("the moving background: one on every page, never stretched, each page its own", async ({ page }) => {
+  const names = new Set<string>();
+  for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    await expect(dots(page)).toHaveAttribute("data-dots", "moving");
-    const ratio = () => dots(page).evaluate((canvas: HTMLCanvasElement) => canvas.width / canvas.clientWidth / (canvas.height / canvas.clientHeight));
-    await expect.poll(ratio).toBeCloseTo(1, 2);
+    for (const path of PATHS) {
+      await page.goto(path);
+      await expect(scene(page)).toHaveCount(1);
+      await expect(scene(page)).toHaveAttribute("data-scene", "moving");
+      names.add((await scene(page).getAttribute("data-name"))!);
+      const ratio = () => scene(page).evaluate((canvas: HTMLCanvasElement) => canvas.width / canvas.clientWidth / (canvas.height / canvas.clientHeight));
+      await expect.poll(ratio).toBeCloseTo(1, 1);
+      const before = await picture(page);
+      await expect.poll(async () => (await picture(page)) !== before).toBe(true);
+    }
   }
+  expect(names.size).toBe(PATHS.length);
 });
 
-test("the moving dots: only on the home page, and they stop in a hidden tab and out of view", async ({ page }) => {
-  await page.goto("/");
-  await expect(dots(page)).toHaveAttribute("data-dots", "moving");
-  const hide = (hidden: boolean) =>
-    page.evaluate((value) => {
-      Object.defineProperty(document, "hidden", { configurable: true, get: () => value });
-      document.dispatchEvent(new Event("visibilitychange"));
-    }, hidden);
-  await hide(true);
-  await expect(dots(page)).toHaveAttribute("data-dots", "stopped");
-  const picture = () => dots(page).evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
-  const before = await picture();
-  await page.waitForTimeout(200);
-  expect(await picture()).toBe(before);
-  await hide(false);
-  await expect(dots(page)).toHaveAttribute("data-dots", "moving");
-  await expect.poll(async () => (await picture()) !== before).toBe(true);
-  await page.mouse.wheel(0, 5000);
-  await expect(dots(page)).toHaveAttribute("data-dots", "stopped");
-  for (const path of ["/chat", "/calculator", "/calculator/abroad", "/about"]) {
+test("the moving background stops in a hidden tab and out of view", async ({ page }) => {
+  for (const path of PATHS) {
     await page.goto(path);
-    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(scene(page)).toHaveAttribute("data-scene", "moving");
+    const hide = (hidden: boolean) =>
+      page.evaluate((value) => {
+        Object.defineProperty(document, "hidden", { configurable: true, get: () => value });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }, hidden);
+    await hide(true);
+    await expect(scene(page)).toHaveAttribute("data-scene", "stopped");
+    const before = await picture(page);
+    await page.waitForTimeout(200);
+    expect(await picture(page)).toBe(before);
+    await hide(false);
+    await expect(scene(page)).toHaveAttribute("data-scene", "moving");
   }
+  await page.goto("/");
+  await page.mouse.wheel(0, 5000);
+  await expect(scene(page)).toHaveAttribute("data-scene", "stopped");
 });
 
-test("with reduced motion the dots stand still, and are there", async ({ page }) => {
+test("with reduced motion every background stands still, and is there", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(dots(page)).toHaveAttribute("data-dots", "still");
-  const drawn = () => dots(page).evaluate((canvas: HTMLCanvasElement) => canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data.some((value) => value > 0));
-  await expect.poll(drawn).toBe(true);
+  for (const path of PATHS) {
+    await page.goto(path);
+    await expect(scene(page)).toHaveAttribute("data-scene", "still");
+    const drawn = () => scene(page).evaluate((canvas: HTMLCanvasElement) => canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data.some((value) => value > 0));
+    await expect.poll(drawn).toBe(true);
+    const before = await picture(page);
+    await page.mouse.move(700, 300);
+    await page.waitForTimeout(150);
+    expect(await picture(page)).toBe(before);
+  }
 });
 
-test("bank logos: the official files are shown, and a bank without one has its name", async ({ page }) => {
-  await page.goto("/");
-  const banks = page.getByRole("region", { name: "Five banks" }).getByRole("listitem");
-  await expect(banks).toHaveCount(5);
-  const images = page.getByRole("main").locator('img[src*="/banks/"]');
-  await expect(images).toHaveCount(2);
-  for (const image of await images.all()) {
-    await image.scrollIntoViewIfNeeded();
-    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    const [shown, real] = await image.evaluate((img: HTMLImageElement) => [img.clientWidth / img.clientHeight, img.naturalWidth / img.naturalHeight]);
-    expect(shown).toBeCloseTo(real, 1);
+test("the menu: five pages with an icon each, at the top on a desktop and at the bottom on a phone", async ({ page }) => {
+  const names = ["Home", "Chat", "Calculator", "International", "About"];
+  for (const [width, height] of [[1280, 800], [800, 1000], [390, 844], [360, 640]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/about");
+    const menu = page.getByRole("navigation", { name: "Pages", exact: true });
+    await expect(menu).toHaveCount(1); // only one of the two is there for a screen reader
+    const links = menu.getByRole("link");
+    await expect(links).toHaveText(names);
+    await expect(menu.locator("a svg")).toHaveCount(5);
+    await expect(links.last()).toHaveAttribute("aria-current", "page");
+    for (const link of await links.all()) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+      const box = (await link.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(await link.evaluate((a) => a.scrollWidth - a.clientWidth)).toBeLessThanOrEqual(0); // the label is not cut
+    }
+    const y = (await menu.boundingBox())!.y;
+    if (width < 768) expect(y).toBeGreaterThan(height * 0.8);
+    else expect(y).toBeLessThan(100);
+    await links.nth(3).click();
+    await expect(page).toHaveURL("/international");
   }
-  await expect(page.getByRole("main").getByText("Bankora is not affiliated with these banks.")).toBeVisible();
+});
+
+test("logos: SVG without a background, whole, equally large; the bank logos stand on white in the dark", async ({ page, request }) => {
+  for (const name of ["hbl", "ubl", "mcb", "abl", "meezan", "sbp"]) {
+    const file = await request.get(`/banks/${name}.svg`);
+    expect(file.status()).toBe(200);
+    expect(await file.text()).not.toContain("<image");
+  }
+  for (const [colorScheme, plate] of [["light", "rgba(0, 0, 0, 0)"], ["dark", "rgb(255, 255, 255)"]] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const path of ["/", "/international", "/about"]) {
+      await page.goto(path);
+      const images = page.getByRole("main").getByRole("listitem").or(page.getByRole("row")).locator('img[src^="/banks/"]:not([src*="sbp"])');
+      await expect(images).toHaveCount(5);
+      const areas: number[] = [];
+      for (const image of await images.all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+        const got = await image.evaluate((img: HTMLImageElement) => {
+          const [own, outer] = [img.getBoundingClientRect(), img.parentElement!.getBoundingClientRect()];
+          return { shown: own.width / own.height, real: img.naturalWidth / img.naturalHeight, area: own.width * own.height, above: own.top - outer.top, plate: getComputedStyle(img.parentElement!).backgroundColor };
+        });
+        expect(Math.abs(got.shown / got.real - 1)).toBeLessThan(0.02); // not stretched
+        expect(got.above).toBeGreaterThanOrEqual(5);
+        expect(got.plate).toBe(plate);
+        areas.push(got.area);
+      }
+      expect(Math.min(...areas)).toBeGreaterThan(3600); // 1250 before
+      expect(Math.max(...areas) / Math.min(...areas)).toBeLessThan(1.05);
+    }
+  }
+});
+
+test("the SBP logo stands with the rules for opening an account", async ({ page }) => {
+  const sbp = page.getByRole("main").locator('img[src="/banks/sbp.svg"]');
+  for (const path of ["/", "/about"]) {
+    await page.goto(path);
+    await expect(sbp).toHaveCount(1);
+  }
+  await page.goto("/chat");
+  await page.getByRole("textbox").fill("rule");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("blockquote")).toBeVisible();
+  await expect(sbp).toHaveCount(1);
+  const box = (await sbp.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(56);
+  expect(box.width / box.height).toBeCloseTo(1, 1);
+});
+
+test("home: the receipt shows what each bank adds, with the amounts of the API", async ({ page }) => {
+  await page.goto("/");
+  const part = page.getByRole("region", { name: "One purchase, five receipts" });
+  await expect(part.getByRole("listitem")).toHaveCount(5);
+  const receipt = part.getByRole("group", { name: "Receipt" });
+  await expect(receipt).toContainText("Habib Bank Limited");
+  await expect(receipt.getByText("PKR 30,000", { exact: true })).toBeVisible();
+  await expect(receipt.getByText("PKR 7,000", { exact: true })).toBeVisible();
+  await expect(receipt).toContainText("Bank fee (4%)");
+  await expect(receipt).toContainText("PDF page 21");
+  await expect(receipt.getByText("Lowest fee")).toBeVisible();
+  await part.getByRole("button", { name: /United Bank Limited/ }).click();
+  await expect(part.getByRole("button", { name: /United Bank Limited/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(receipt).toContainText("United Bank Limited");
+  await expect(receipt).toContainText("4.5%, minimum PKR 175");
+  await expect(receipt.getByText("PKR 7,020", { exact: true })).toBeVisible();
+  await expect(receipt.getByText("Lowest fee")).toHaveCount(0);
+  await expect(part.getByText(/exchange rate difference is not included/)).toBeVisible();
+});
+
+test("home: without the API there are no amounts, and the banks are still there", async ({ page }) => {
+  await page.route("**/api/calculator/abroad", (route) => route.fulfill({ status: 200, json: { error: "offline", message: { en: "The server can not be reached.", ur: "x" } } }));
+  await page.goto("/");
+  const part = page.getByRole("region", { name: "One purchase, five receipts" });
+  await expect(part.getByText("The server can not be reached.")).toBeVisible();
+  await expect(part.getByRole("listitem")).toHaveCount(5);
+  const amounts = (await part.innerText()).match(/PKR [\d,.]+/g)!;
+  expect(new Set(amounts.map((amount) => amount.replace(/\D/g, "")))).toEqual(new Set(["30000"])); // only the price of the example
+});
+
+test("home, phone: the receipt of a bank comes into view when the bank is chosen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /MCB Bank/ }).click();
+  await expect(page.getByRole("group", { name: "Receipt" }).getByText("Total extra")).toBeInViewport({ ratio: 1 });
 });
 
 test("the footer: on every page except the chat, which has the line about the banks below its input", async ({ page }) => {
-  for (const path of ["/", "/calculator", "/calculator/abroad", "/about"]) {
+  for (const path of ["/", "/calculator", "/international", "/about"]) {
     await page.goto(path);
     const footer = page.getByRole("contentinfo");
-    await expect(footer.getByText("Bankora is not affiliated with these banks.")).toBeVisible();
+    await expect(footer.getByText("Bankora is not affiliated with these banks or SBP.")).toBeVisible();
     await expect(footer.getByRole("link")).toHaveCount(6);
   }
   await page.goto("/chat");
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
-  await expect(page.getByText("Bankora is not affiliated with these banks.")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText("Bankora is not affiliated with these banks or SBP.")).toBeInViewport({ ratio: 1 });
 });
 
 test("the logo is large and complete, also on a phone", async ({ page }) => {

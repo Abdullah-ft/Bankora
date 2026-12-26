@@ -1,23 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { PAGES } from "@/lib/pages";
 import { useLanguage } from "@/lib/preferences";
 import { text } from "@/lib/text";
 import { Logo } from "./logo";
-
-const PAGES = [
-  { path: "/", name: "home" },
-  { path: "/chat", name: "chat" },
-  { path: "/calculator", name: "yearlyCost" },
-  { path: "/calculator/abroad", name: "cardAbroad" },
-  { path: "/about", name: "about" },
-] as const;
 
 /** Below every page except the chat. Dark in both themes, like the first part of the home page. */
 export function SiteFooter() {
   const language = useLanguage();
   return (
-    <footer className="dark mt-auto border-t bg-hero text-foreground">
+    <footer className="dark torn-top mt-auto bg-hero pt-3 [html.dark_&]:bg-band text-foreground">
       <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-4 py-12 sm:px-6 md:grid-cols-[1fr_auto]">
         <div className="flex max-w-prose flex-col items-start gap-4">
           <Link href="/" className="focus-line rounded-md"><Logo /></Link>
