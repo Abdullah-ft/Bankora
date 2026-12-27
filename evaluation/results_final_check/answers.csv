@@ -1,0 +1,133 @@
+﻿no,language,question,expected answer,app answer,model used,pages the app cited,error,score,note,point,kind,live run
+9,English,need another copy of my ubl account statment. how much?,"PKR 35 per statement, tax included.","UBL, duplicate statement:
+- conventional: PKR 35, per statement, tax is included (PDF page 11)
+- islamic: PKR 35, per statement, tax is included (PDF page 72)
+Other accounts with their own fee: UBL Ameen Good Citizen Account, UBL Ameen Mukammal Account, UBL Ameen Pensioner Account, UBL Ameen Signature Priority Banking, UBL Ameen Sohni Dharti Remittance Account, UBL Business Partner Plus and 6 more.
+Source: UBL Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"11, 72",,,,1,original,2
+10,Roman Urdu,"hbl mein doosre shehar ki branch pe cash jama karwana hai, kitna lagay ga?","PKR 625 flat, tax extra, paid by the depositor. Not charged for Conventional Current, Haryali, @Work and ReadyCash accounts, and for Freedom with an average balance of PKR 50,000 or more. (Same city: free.)","HBL, online cash deposit, other branch:
+- free, per transaction. Within the city (PDF page 7)
+- PKR 625, per transaction, tax alag hai (PDF page 7). To another city. The person who deposits pays. Not for a Conventional Current Account, which pays nothing (PDF page 8)
+- free, per transaction. Conventional Current Account, also in another city (PDF page 7)
+- free, per transaction. Foreign currency, within the city (PDF page 7)
+- 0.1%, kam az kam USD 5, per transaction, tax alag hai. Foreign currency (USD), another city. Decimals are rounded down (PDF page 7)
+- 0.1%, kam az kam GBP 3, per transaction, tax alag hai. Foreign currency (GBP), another city. Decimals are rounded down (PDF page 7)
+- 0.1%, kam az kam EUR 4, per transaction, tax alag hai. Foreign currency (EUR), another city. Decimals are rounded down (PDF page 7)
+- 0.1%, kam az kam CNY 20, per transaction, tax alag hai. Foreign currency (CNY), another city. Decimals are rounded down (PDF page 7)
+In accounts ki apni alag fee hai: HBL @Work Account, HBL Freedom Account, HBL Haryali Account, HBL Preferred, HBL Premium, HBL Prestige aur 1 mazeed.
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",gemini-3.5-flash-lite,"7, 8",,,,1,original,3
+11,Roman Urdu,MCB branch mein cheque ke baghair sirf angoothay se paise nikalne ki kya fee hai?,"PKR 300 per transaction (cheque-less cash withdrawal with biometric, 3 transactions a day). Not the PKR 18 of the ATM.","MCB, extra counter transaction fee:
+- PKR 300, per transaction, tax alag hai. For a cash withdrawal by biometric, without a cheque. The PDF adds: 3 transactions per day (PDF page 17)
+Source: MCB Schedule of Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,17,,,,1,original,2
+N1,Roman Urdu,Main Karachi mein hoon. Allied ki yahan ki branch se apni behen ke Lahore wale saving account mein cash daalun to kitni fee hai?,"PKR 600 up to PKR 500,000, 0.12% above that (cash deposit to another city, saving account), page 2.","Allied Bank, online cash deposit, other branch:
+- free, per transaction. Saving account. Within the city (PDF page 2)
+- PKR 600, per transaction, tax alag hai. Saving account. To another city, up to Rs. 500,000 (PDF page 2)
+- 0.12%, zyada se zyada PKR 3,000, per transaction, tax alag hai. Saving account. To another city, above Rs. 500,000 (PDF page 2)
+- free, per transaction. Foreign currency, saving account. Within the city, at authorized branches only (PDF page 20)
+- USD 5, per transaction, tax alag hai. Foreign currency (USD), saving account. To another city, at authorized branches only (PDF page 20)
+- GBP 3, per transaction, tax alag hai. Foreign currency (GBP), saving account. To another city, at authorized branches only (PDF page 20)
+- EUR 4, per transaction, tax alag hai. Foreign currency (EUR), saving account. To another city, at authorized branches only (PDF page 20)
+- JPY 400, per transaction, tax alag hai. Foreign currency (JPY), saving account. To another city, at authorized branches only (PDF page 20)
+In accounts ki apni alag fee hai: Allied Business Account, Allied Express Account, Allied Freelancer Account, Allied Khanum Current Account, Allied Salary Management Account (Current), Allied Senior Citizen Current Account aur 2 mazeed.
+Source: Allied Bank Schedule of Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,"2, 20",,,,1,new,2
+N7,English,HBL gave me a bank statement last month but I misplaced it. What do they take for a fresh one?,"Free (duplicate statement), page 18.","HBL, duplicate statement:
+- free, per statement (PDF page 18)
+Other accounts with their own fee: HBL Prestige.
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",gemini-3.5-flash-lite,18,,,,1,new,3
+30,English,Do I get free cheque books with an HBL Nisa account?,"Only the first cheque book of 10 leaves is free. After that PKR 40 per leaf, tax extra depending on the region.","HBL, cheque book:
+- HBL Nisa Account: free, per leaf. Only for HBL Nisa Account. Only the first cheque book of 10 leaves. The next ones at the normal fee (PDF page 18)
+- normal fee, if there is no own fee or its condition is not met: PKR 40, per leaf, tax is extra in Sindh, Punjab, Balochistan and KPK, not in Islamabad, AJK and Gilgit-Baltistan. A Conventional Current Account pays nothing with a monthly average balance of PKR 50,000 or above (PDF page 18)
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,18,,,,2,original,2
+N2,English,Would I pay for my cheque book if I open the HBL Money Club account?,"The first cheque book of 10 leaves is free. After that PKR 40 per leaf, page 18.","HBL, cheque book:
+- HBL Money Club: free, per leaf. Only for HBL Money Club. Only the first cheque book of 10 leaves. The next ones at the normal fee (PDF page 18)
+- normal fee, if there is no own fee or its condition is not met: PKR 40, per leaf, tax is extra in Sindh, Punjab, Balochistan and KPK, not in Islamabad, AJK and Gilgit-Baltistan. A Conventional Current Account pays nothing with a monthly average balance of PKR 50,000 or above (PDF page 18)
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,18,,,,2,new,2
+8,English,What does Allied charge if I move money to another Allied account by phone banking?,"PKR 50 per transaction (IVR / phone banking), tax extra.","Allied Bank, own-bank transfer, phone banking:
+- PKR 50, per transaction, tax is extra. To an own account (PDF page 14)
+- PKR 50, per transaction, tax is extra. To any other Allied account (PDF page 14)
+Source: Allied Bank Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,14,,,,3,original,2
+23,Roman Urdu,"Allied ka aam current account, UPI PayPak Classic card pehle se, counter transactions ke SMS, aur saal mein 25 leaves ki cheque book. Saal ka total?","PKR 6,775 before extra tax: card 2,900 + SMS 250 x 12 = 3,000 + cheque book 25 x 35 = 875. Dispatch of the cheque book is extra. No service charge on the regular current account.","Allied Bank, SMS alerts, branch transactions:
+- PKR 250, monthly, tax alag hai. Current account (PDF page 16)
+In accounts ki apni alag fee hai: Allied NRP Business Value Account / Foreign Currency Business Value Account, Allied Roshan Digital Account / Simplified-Low Income RDA.
+Allied Bank, card annual fee:
+- UPI & PayPak Classic (debit): PKR 2,900, yearly, tax alag hai. One fee for issuance, annual and renewal, taken in advance (PDF page 10)
+In accounts ki apni alag fee hai: Allied Express Account, Allied Freelancer Account, Allied Salary Management Account (Current), Allied Senior Citizen Current Account, Allied Senior Citizen Saving Account.
+Allied Bank, cheque book:
+- PKR 35, per leaf, tax alag hai. Current account, not for the Allied Business Account. Dispatch charges are added (PDF page 14)
+- USD 5, per cheque book, tax alag hai. Foreign currency account, per book of 25 leaves, or the same value. Dispatch charges are added (PDF page 14)
+In accounts ki apni alag fee hai: Allied Business Account, Allied Express Account, Allied NRP Business Value Account / Foreign Currency Business Value Account, Allied Roshan Digital Account / Simplified-Low Income RDA.
+Allied Bank, SMS alerts, digital transactions: PDF mein nahi mili. Iska matlab yeh nahi ke yeh free hai. Bank se pooch lein.
+Source: Allied Bank Schedule of Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",gemini-3.5-flash-lite,"16, 10, 14",,,,3,original,3
+N3,English,"If I ring Allied's helpline and move funds to my own second account there, what is the fee?","PKR 50 per transaction, tax extra (phone banking, to an own account), page 14.","Allied Bank, own-bank transfer, phone banking:
+- PKR 50, per transaction, tax is extra. To an own account (PDF page 14)
+- PKR 50, per transaction, tax is extra. To any other Allied account (PDF page 14)
+Source: Allied Bank Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",gemini-3.5-flash-lite,14,,,,3,new,3
+N8,English,I have a plain conventional UBL savings account with branch SMS alerts and I use one cheque book a year. What do I pay?,"SMS PKR 250 a month, tax extra, page 42 (PKR 3,000 a year). Cheque book free, page 9 (only a customized one costs money, page 11).","UBL, SMS alerts, branch transactions:
+- conventional: PKR 250, monthly, tax is extra. Taken every month, no matter how many SMS are sent (PDF page 42)
+Other accounts with their own fee: UBL Business Partner Plus, UBL Digital Mukammal Account, UBL Freelancer Account, UBL Mukammal Current Account, UBL Pensioner Current Account, UBL Signature Priority Banking and 1 more.
+UBL, cheque book:
+- conventional: free, per leaf. PLS (saving) accounts, all currencies (PDF page 9)
+- conventional: free, per leaf. All other accounts, all currencies (PDF page 9)
+- conventional: PKR 11, per leaf, tax is included. Customized cheque book on order, size 9.5 inch x 3.75 inch (PDF page 11)
+- conventional: PKR 14.30, per leaf, tax is included. Customized cheque book on order, size 9 inch x 12 inch a4 size (PDF page 11)
+- conventional: PKR 8.25, per leaf, tax is included. Customized cheque book on order, size 2.85 inch x 8.5 inch (PDF page 11)
+Other accounts with their own fee: UBL @ Work Current Plus Account (salary PKR 25,000 or more), UBL Business Partner, UBL Business Partner Plus, UBL Digital Mukammal Account, UBL First Minor Account, UBL Freelancer Account and 6 more.
+UBL, account service charge: not found in PDF. I could not find this fee, and that does not mean it is free. Please ask the bank.
+Source: UBL Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",gemini-3.5-flash-lite,"42, 9, 11",,,,3,new,3
+25,English,"How much must I keep in an MCB One Current Account, and what happens below that?","Monthly average of PKR 10,000. Below that PKR 50 a month, tax included.","MCB One Current Account: I have only some fees of this account. Ask for one fee, for example the cheque book.
+- account service charge: PKR 50, monthly, tax is included. Only if the monthly average balance is below Rs. 10,000. Not for salary and pension accounts of government staff, Zakat, students, MCB staff and deceased accounts (PDF page 16)
+Source: MCB Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,16,,,,4,only sent as the parent of a follow-up,2
+26,English,Does the regular current account have that charge too?,No. MCB takes no service charge on regular current and savings accounts.,"MCB, account service charge:
+- free, monthly. Regular current and saving accounts (PDF page 16). MCB: free means Rs. 1 plus tax, unless SBP has ordered it to be free (PDF page 5)
+Other accounts with their own fee: MCB 365 Gold Savings Account, MCB Business Account, MCB Enhanced Savings Account, MCB One Current Account, MCB Smart Business Account.
+Source: MCB Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"16, 5",,,,4,original,2
+N4a,Roman Urdu,Allied Business Account mein kam az kam kitna balance rakhna zaroori hai?,"Monthly average of PKR 50,000. Below that PKR 50 a month, page 15. (Only sent as the parent of N4.)","Allied Business Account: mere paas is account ki sirf kuch fees hain. Koi aik fee poochein, maslan cheque book.
+- account service charge: PKR 50, monthly, tax shamil hai. Only if the monthly average balance is below Rs. 50,000. Not for salary and pension accounts of government staff, Zakat, students, ABL staff, deceased, Rising Star and Freelancer accounts (PDF page 15)
+Source: Allied Bank Schedule of Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,15,,,,4,only sent as the parent of a follow-up,2
+N4,Roman Urdu,Aur agar simple current account ho to us par bhi yeh katega?,"No. The regular current account in rupees has no service charge, page 15.","Allied Bank, account service charge:
+- free, monthly. Regular Current Account in Rupees. The PDF takes the service charge only from current accounts other than the regular one (PDF page 15)
+- USD 2, monthly, tax alag hai. New FCY account in USD, only if the average balance of the month is below USD 500. Not for Roshan Digital Accounts (PDF page 15)
+- GBP 2, monthly, tax alag hai. New FCY account in GBP, only if the average balance of the month is below GBP 500. Not for Roshan Digital Accounts (PDF page 15)
+- EUR 2, monthly, tax alag hai. New FCY account in EUR, only if the average balance of the month is below EUR 500. Not for Roshan Digital Accounts (PDF page 15)
+- JPY 300, monthly, tax alag hai. New FCY account in JPY, only if the average balance of the month is below JPY 50,000. Not for Roshan Digital Accounts (PDF page 15)
+- USD 5, monthly, tax alag hai. Frozen account in USD, only if the average balance of the month is below USD 500. Not for Roshan Digital Accounts (PDF page 15)
+- GBP 5, monthly, tax alag hai. Frozen account in GBP, only if the average balance of the month is below GBP 500. Not for Roshan Digital Accounts (PDF page 15)
+- EUR 5, monthly, tax alag hai. Frozen account in EUR, only if the average balance of the month is below EUR 500. Not for Roshan Digital Accounts (PDF page 15)
+- JPY 500, monthly, tax alag hai. Frozen account in JPY, only if the average balance of the month is below JPY 50,000. Not for Roshan Digital Accounts (PDF page 15)
+In accounts ki apni alag fee hai: Allied Business Account, Allied Express Account, Allied Freelancer Account, Allied Khanum Account (Current and Saving), Allied NRP Business Value Account / Foreign Currency Business Value Account, Allied Roshan Digital Account / Simplified-Low Income RDA aur 6 mazeed.
+Source: Allied Bank Schedule of Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,15,,,,4,new,2
+N9a,English,MCB Business Account: what average balance do I need to avoid the monthly charge?,"PKR 10,000 monthly average, else PKR 50 a month, page 16. (Only sent as the parent of N9.)","MCB, account service charge:
+- MCB Business Account: PKR 50, monthly, tax is included. Only for MCB Business Account. Only if the monthly average balance is below Rs. 10,000. Not for salary and pension accounts of government staff, Zakat, students, MCB staff and deceased accounts (PDF page 16)
+Source: MCB Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",gemini-3.5-flash-lite,16,,,,4,only sent as the parent of a follow-up,3
+N9,English,Is a normal savings account treated the same way?,"No. MCB takes no service charge on regular current and savings accounts, page 16.","MCB, account service charge:
+- free, monthly. Regular current and saving accounts (PDF page 16). MCB: free means Rs. 1 plus tax, unless SBP has ordered it to be free (PDF page 5)
+Other accounts with their own fee: MCB 365 Gold Savings Account, MCB Business Account, MCB Enhanced Savings Account, MCB One Current Account, MCB Smart Business Account.
+Source: MCB Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",gemini-3.5-flash-lite,"16, 5",,,,4,new,3
+38,Roman Urdu,Sole proprietorship ka account kholne ke liye kaunse kaghzat chahiye?,"Copy of the valid identity document, and any one of: sales tax registration or NTN certificate, proof of membership of a trade body, declaration of sole proprietorship on business letterhead, account opening request on business letterhead.","Documents, apni sharton ke saath. PDF ka asal text:
+SBP Consolidated Customer Onboarding Framework, PDF page 15:
+- Copy/ Scanned copy of the applicable valid identity document
+- 2) Any one of the following documents:
+  - a) Sales tax registration or NTN certificate, wherever applicable
+  - b) Certificate or proof of membership of trade bodies etc., wherever applicable
+  - c) Declaration of sole proprietorship on business letterhead
+  - d) Account/wallet opening requisition on business letterhead",gemini-3.5-flash-lite,15,,,,5,original,3
+N5,English,My two brothers and I run a partnership. What paperwork will a bank want before it opens an account for our firm?,"Identity documents of all partners and signatories, attested Partnership Deed, attested Registration Certificate (or a note on the form that the firm is unregistered), original authority letter signed by all partners, page 15.","Documents, with their conditions. Source text, copied from the PDF:
+SBP Consolidated Customer Onboarding Framework, PDF page 15:
+- Copy of the applicable valid identity document of all partners and authorized signatories
+- Attested copy of ‘Partnership Deed’ duly signed by all partners of the firm
+- Attested copy of Registration Certificate with Registrar of Firms
+- Authority letter, in original, signed by all partners for opening and operating the account",gemini-3.5-flash-lite,15,,,,5,new,3
+32,English,My company has handed in all papers for a bank account. How many days may the bank take to decide?,At most 5 working days after it has received the complete documents (entity customer).,"The bank may take up to five (5) working days to decide on your company's account opening request, counted from the day it receives the complete documents (PDF page 9).
+Source text, copied from the PDF:
+- SBP Consolidated Customer Onboarding Framework, PDF page 9: ""1. The maximum Turn-Around Time (TAT) for a decision to accept or decline an account/wallet opening request by: [...] - an entity customer shall be five (5) working days from the day of receipt of complete account/wallet opening documents""",openai/gpt-oss-120b,9,,,,6,original,2
+36,Roman Urdu,Kya Sohni Dharti Remittance Account mein apni salary jama karwa sakta hoon?,No. The account can only receive home remittances from abroad.,"SDRA sirf foreign inward home remittances se hi fund ho sakta hai, is liye salary deposit karna mumkin nahi (PDF page 18).
+PDF ka asal text:
+- SBP Consolidated Customer Onboarding Framework, PDF page 18: ""This account can only be fed through foreign inward home remittances""",openai/gpt-oss-120b,18,,,,6,original,2
+37,English,i left my online account opening in the middle. how long can i continue without starting again?,Up to 30 days: the application must save the session.,"You can resume your online account opening session for up to 30 days from when you stopped, without having to start again (PDF page 9).
+Source text, copied from the PDF:
+- SBP Consolidated Customer Onboarding Framework, PDF page 9: ""Shall ensure that the online onboarding application have the functionality to save ongoing sessions which can be resumed by the customer for up to 30 days without having to restart the applications""",openai/gpt-oss-120b,9,,,,6,original,2
+N6,English,"Under State Bank rules, can an Asaan account hold US dollars?","No. An Asaan Account is in PKR only, page 18.","An Asaan Account can hold only Pakistani rupees (PKR) and cannot hold foreign currencies such as US dollars (PDF page 18).
+Source text, copied from the PDF:
+- SBP Consolidated Customer Onboarding Framework, PDF page 18: ""PKR only""",openai/gpt-oss-120b,18,,,,6,new,2
+N10,English,Is it allowed to take dollars out in cash from my freelancer ESFCA account here in Karachi?,"No. Foreign currency cash withdrawal from the ESFCA is not allowed in Pakistan, page 19.","According to the State Bank of Pakistan SBP Consolidated Customer Onboarding Framework, FCY cash withdrawal from ESFCA shall not be allowed in Pakistan (PDF page 19).
+Source text, copied from the PDF:
+- SBP Consolidated Customer Onboarding Framework, PDF page 19: ""FCY Cash withdrawal from ESFCA shall not be allowed in Pakistan""",gemini-3.5-flash-lite,19,,,,6,new,3

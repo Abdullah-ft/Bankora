@@ -9,7 +9,7 @@ import re
 import compare
 from answers import BANK_NAMES, _day, _valid, say
 from db import ask
-from tools.common import find_bank, words
+from tools.common import FEES, find_bank, show, words
 
 TYPE_NOTE = "Page 12 has this account only in"  # a condition of the data that is about the type of the account
 MAX_FULL, MAX_TABLE, MAX_ITEMS = 3, 14, 4  # accounts that are told in full; accounts in one table; free services in a cell or an overview
@@ -37,8 +37,10 @@ OTHER_SUBJECT = r"(?i)\bdocuments?\b|\bkaghaz|\bdormant|\bclos(e|ing)\b|\brefus|
 PROFIT = r"(?i)\bprofit|\bmunaf|\binterest\b|\breturn rate"
 # "What will be cut from me in a year?": all regular costs of an account (yearly.py), and not one fee whose name the customer says
 TAKES = r"(?i)\b(cut|deduct\w*|debited|kaa?t\w{0,6}|kitoti)\b|\btaken? (away )?(from|out of) m[ey]\b"
+BACK = r"(?i)\b(it|that|this|same|yeh|ye|yehi|wo|woh|wohi)\b"  # points to the last answer
 YEAR = r"(?i)\b(year(ly|s)?|annual(ly)?|saa?l|saalana|salana|per annum|12 months)\b"
 COSTS = r"(?i)\b(charges?|fees?|costs?|expenses?|deductions?|kharch\w*|pay)\b"
+HAPPENED = r"(?i)\bbounc|\breturned\b|\bdishono|\blost\b|\bstolen\b|\blate\b|\bgum\b|\bchori\b"  # the customer asks what this one thing costs
 EVERY_COST = r"(?i)\b(all|total|regular|hidden|kaun ?kaun ?s[aei]|kya kya)\b (of )?((the|my|yearly|annual|monthly|bank|regular) ){0,2}(charges|fees|costs|deductions|kharch\w*)\b"
 ONE_SERVICE = r"(?i)\bche(que|ck)|\bcards?\b|\bsms\b|\balerts?\b|\blockers?\b|\batm\b|\btransfer|\bibft\b|\braast\b|\brtgs\b|\bpay ?order|\bdrafts?\b|\bstatement|\bcertificate|\bremit|" \
               r"\bsend|\bbhej|\bwithdraw|\bnikal|\bservice charge|\bmonthly (charge|fee)|\bmaintenance|\btax|\bzakat|\bwithholding|\bloan|\bmark-?up|\bpurchase|\bkhareed|\babroad|\bbahar\b|\bbiometric"
@@ -49,6 +51,7 @@ BEST = r"(?i)\bbest\b|\bbehtar(een)?\b|\bach[chai]+\b|\brecommend|\bsuggest|\bsh
 GENERIC = set(words("account accounts the and of for all normal regular no product name special current savings saving asaan basic banking salary bank digital pak rupee foreign currency exporter "
                     "freelancer senior citizen citizens pensioner pensioners pension student students youth young minor teenager teens kids women category direct remittances two also card debit "
                     "proposition management conventional islamic government hbl ubl mcb allied abl meezan ameen employee flexible pls fcy at"))
+PLAIN = set(words("my mine mera meri mere apna apni aam sada simple ordinary standard basic personal individual joint single new naya nayi any koi ek aur wala wale ka ke ki"))  # said of an account, but no name
 WEAK = set(words("plus money club first star classic premium smart partner fun rise pocket rising work"))  # everyday words: only a name if the whole name is said
 
 TEXT = {
@@ -63,6 +66,7 @@ TEXT = {
         "not opened": "not checked, the site refused access", "website not opened": "website: not checked, the site refused access",
         "no deposit": "I found no opening deposit amount in my data",
         "none": "{bank}: I found no such account in my data.", "only fees": "{name}: I have only some fees of this account. Ask for one fee, for example the cheque book.",
+        "other name": "{name}: I found no account with this name in my data. This is about other accounts of the bank:",
         "for": "Accounts for {group} in my data:", "of": "Accounts in my data:", "women": "women", "senior citizens": "senior citizens", "youth and minors": "youth and minors", "students": "students",
         "pensioners": "pensioners", "freelancers": "freelancers", "normal": "for everyone", "all kinds": "current, saving, Asaan, salary, and accounts for women, senior citizens, youth, students, pensioners and freelancers",
         "by name": "only the name says for whom it is", "not said": "the PDF does not say for whom it is", "which": "Which account do you want to know more about?",
@@ -81,6 +85,7 @@ TEXT = {
         "not opened": "check nahi hua, site ne access nahi diya", "website not opened": "website: check nahi hua, site ne access nahi diya",
         "no deposit": "Opening deposit ki raqam mere data mein nahi mili",
         "none": "{bank}: mere data mein aisa account nahi mila.", "only fees": "{name}: mere paas is account ki sirf kuch fees hain. Koi aik fee poochein, maslan cheque book.",
+        "other name": "{name}: is naam ka account mere data mein nahi mila. Yeh bank ke doosre accounts ke baray mein hai:",
         "for": "Mere data mein {group} ke accounts:", "of": "Mere data mein yeh accounts hain:", "women": "khawateen", "senior citizens": "senior citizens", "youth and minors": "bachon aur naujawanon", "students": "students",
         "pensioners": "pensioners", "freelancers": "freelancers", "normal": "sab ke liye", "all kinds": "current, saving, Asaan, salary, aur khawateen, senior citizens, naujawanon, students, pensioners aur freelancers ke accounts",
         "by name": "sirf naam se pata chalta hai ke kis ke liye hai", "not said": "PDF mein nahi likha ke kis ke liye hai", "which": "Kis account ke bare mein mazeed jaanna hai?",
@@ -149,6 +154,8 @@ def asks_all_costs(message):
         if re.search(ONE_SERVICE, sentence):
             continue
         takes, yearly = re.search(TAKES, sentence), re.search(YEAR, sentence)
+        if takes and not yearly and re.search(HAPPENED, message):
+            continue
         if takes and (about_account or yearly and re.search(r"(?i)\b(me|my|mujh\w*|mer[aei])\b", sentence)) or about_account and (yearly and re.search(COSTS, sentence) or re.search(EVERY_COST, sentence)):
             return True
     return False
@@ -411,15 +418,30 @@ def _last(used, language):
 
 # ---------- the answer ----------
 
-def _only_fees(name, banks):
-    """The name in the fee list, if the bank has fees for this account, but there are no facts about it"""
-    said = set(words(name)) - GENERIC
-    if not said:
-        return None
+def _own_name(name):
+    """The words that make the name of an account, without "my normal current account" """
+    return {w for w in words(name) if len(w) > 1} - GENERIC - PLAIN
+
+
+def _only_fees(name, message, banks):
+    """(name in the fee list, its rows), if the bank has fees for this account, but there are no facts about it. (None, []) if not. The message can say
+    the whole name, also if the LLM only gave "current account"."""
+    said, message = _own_name(name), " ".join(words(message))
     codes = [code for code, _ in map(find_bank, banks) if code]
-    rows = ask("select distinct bank_product_name as name from public.v_fee where bank = any(%s) and bank_product_name is not null order by 1", (codes,))
-    fits = [r["name"] for r in rows if said <= set(words(r["name"]))]
-    return min(fits, key=len) if fits else None
+    rows = [show(r) for r in ask(f"{FEES} where v.bank = any(%s) and v.bank_product_name is not null order by v.fee_id", (codes,))]
+    whole = {r["account"]: " ".join(w for w in words(_plain(r["account"])) if w != r["bank"].lower()) for r in rows}
+    fits = [n for n, own in whole.items() if set(own.split()) - GENERIC and f" {own} " in f" {message} "] or [n for n in whole if said and said <= set(words(n))]
+    best = min(fits, key=len) if fits else None
+    return best, [r for r in rows if r["account"] == best]
+
+
+def _fee_lines(rows, topics, language):
+    """The fees of an account that only the fee list has. Asked for a balance or a monthly charge: only that charge, because its condition names the balance.
+    More than MAX_TABLE lines: none, the customer asks for one fee"""
+    import yearly  # it uses this file
+    charge = [r for r in rows if r["service"] in CHARGES]
+    lines = yearly._lines(charge if charge and set(topics) & {"open", "charge"} else rows, language)
+    return lines if len(lines) <= MAX_TABLE else []
 
 
 def answer(question, message, banks, language, topics, groups, types, account, line, earlier, no_islamic):
@@ -456,12 +478,18 @@ def answer(question, message, banks, language, topics, groups, types, account, l
             chosen = [p for p in here if not p["group"] and p["type"] in types]
     else:
         chosen = [p for p in here if not p["group"]]
-    unknown_name = account and not named and not groups and not types and how != "earlier" and set(words(account)) - GENERIC
     best = bool(re.search(BEST, message))
-    if unknown_name:
-        fees = _only_fees(account, banks)
-        notes += [tell(language, "only fees", name=fees)] if fees else [tell(language, "none", bank=", ".join(dict.fromkeys(BANK_NAMES[c] for c, _ in wanted if c)))]
-        return {"sections": [{"kind": "note", "text": "\n".join(notes), "cases": []}], "picked": [], "names": []}
+    if not named and how != "earlier":
+        fees, rows = _only_fees(account, message, banks)
+        if fees:  # never the facts of another account instead
+            text, lists = compare.valid([[r] for r in rows], language)
+            return {"sections": [{"kind": "note", "text": "\n".join([*notes, tell(language, "only fees", name=fees), *_fee_lines(rows, topics, language)]), "cases": []},
+                                 {"kind": "valid", "text": text, "lists": lists}], "picked": [], "names": [_plain(fees)]}
+        if _own_name(account) and not groups and not types:
+            notes.append(tell(language, "none", bank=", ".join(dict.fromkeys(BANK_NAMES[c] for c, _ in wanted if c))))
+            return {"sections": [{"kind": "note", "text": "\n".join(notes), "cases": []}], "picked": [], "names": []}
+        if _own_name(account):
+            notes.append(tell(language, "other name", name=account))
     if not how and (len({p["bank"] for p in here}) > 1 or not here):
         ask_kind = tell(language, "which kind", kinds=tell(language, "all kinds"))
         return {"sections": [{"kind": "note", "text": "\n".join([*notes, *([tell(language, "best kind")] if best else []), *([ask_kind] if here or not notes else [])]), "cases": []}], "picked": [], "names": []}

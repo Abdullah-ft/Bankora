@@ -5,7 +5,8 @@ from db import ask
 from tools.common import ALL_CARDS, CARD_TYPES, FEES, fee_of_card, find_bank, has_fees, hay, matching, name_words, no_fees_of, paypak_only, PAYPAK_NOTE, show, terms, unknown_bank, words
 
 SERVICE_FILLERS = {"fee", "charge", "cost", "price", "the", "my", "a", "an", "of", "for", "on", "in"}
-KINDS = {"current", "saving", "pls", "regular", "normal"}  # not the name of one product
+PLAIN = set("aam sada simple ordinary usual mera meri mere apna apni wala wali wale ka ke ki".split())  # "my ordinary account", also in Roman Urdu. No card or account has these words in its name
+KINDS = {"current", "saving", "pls", "regular", "normal"} | PLAIN  # not the name of one product
 CURRENCY = {"rupee", "pkr", "pak", "local", "foreign", "currency", "fcy", "fc", "lcy", "usd", "dollar", "gbp", "pound", "eur", "euro"}  # neither is what money the account holds
 
 
@@ -152,6 +153,8 @@ def fee_lookup(bank, service, name=None):
         if named and not cards and not any(_is_sure(r, given, code, len(named) == 1) for r in rows if r["account_type"]) \
                 and not any(name_words(r["bank_product_name"], code) == given for r in rows):
             guess = sorted(filter(None, named))
+        if not rows and given & KINDS and given - KINDS:  # "Young Current Account": the bank writes some of its fees only under "Young Account"
+            rows = [r for r in found if r["account_type"] and name_words(r["bank_product_name"], code) == given - KINDS - CARD_TYPES]
         chosen = {r["fee_id"] for r in rows}
         rows = [r for r in found if r["fee_id"] in chosen]
         account = any(r["account_type"] and _names_account(r, given) for r in real)

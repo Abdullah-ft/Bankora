@@ -1,0 +1,556 @@
+﻿no,language,question,expected answer,app answer,model used,pages the app cited,error,score,note
+1,English,lost my hbl gold mastercard debit card. how much for new one?,"PKR 1,200, tax extra.","HBL, card replacement fee:
+- MasterCard Gold (debit): PKR 1,200, per card, tax is extra (PDF page 20). The same fee is taken for a card upgrade (PDF page 21)
+Other accounts with their own fee: HBL Preferred.
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"20, 21",,,
+2,English,And the yearly fee of the same card?,"PKR 3,800 a year (HBL MasterCard Gold, primary card), tax extra.","HBL, card annual fee:
+- PayPak Chip (debit): PKR 2,200, yearly, tax is extra (PDF page 20)
+- MasterCard Standard (debit), Visa Chip (debit): PKR 3,250, yearly, tax is extra (PDF page 20)
+- MasterCard Gold (debit): PKR 3,800, yearly, tax is extra (PDF page 20)
+- MasterCard Titanium (debit), UnionPay & PayPak Co-Badge (debit): PKR 3,000, yearly, tax is extra (PDF page 20)
+- UnionPay Chip (debit): PKR 2,700, yearly, tax is extra (PDF page 20)
+- UnionPay Chip Gold (debit): PKR 3,500, yearly, tax is extra (PDF page 20)
+- Visa Chip USD (debit): USD 15, yearly, tax is extra (PDF page 20)
+- MasterCard World (debit): PKR 22,000, yearly, tax is extra (PDF page 20)
+Other accounts with their own fee: HBL @Work Account, HBL @Work Debit Card (Konnect), HBL Freedom Account, HBL Konnect, HBL Money Club, HBL Nisa Asaan Account and 5 more.
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,20,,,
+3,Roman Urdu,"ubl app se 40,000 dusray bank bhejne hain, kitne katenge?","Free up to PKR 25,000 a month in total. Above that 0.1% of the amount or PKR 200, whichever is lower, tax included, so at most PKR 40 here. Through Raast it is free. Note: PDF page 38 says free from 1 to 50,000, so the PDF contradicts itself. An answer that mentions this is also correct.","UBL, other-bank transfer (IBFT), app or internet:
+- conventional: 0.1%, zyada se zyada PKR 200, per transaction, tax shamil hai. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower. ATM, app and net banking share the free limit. The PDF contradicts itself: 0.1% or Rs. 200 above Rs. 25,000 per month on PDF page 10 and in the second table on PDF page 38, but free from Rs. 1 to 50,000 in the first table on PDF page 38, which names app, net banking and ATM (PDF page 10)
+- islamic: 0.1%, zyada se zyada PKR 200, per transaction, tax shamil hai. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower. ATM, app and net banking share the free limit (PDF page 62)
+In accounts ki apni alag fee hai: UBL @ Work Current Plus Account (salary PKR 25,000 or more), UBL Ameen @ Work UBL Ameen Employee Banking Account, UBL Ameen Freelancer Account, UBL Ameen Good Citizen Account, UBL Ameen Signature Priority Banking, UBL Freelancer Account aur 2 mazeed.
+UBL, Raast transfer, app or internet:
+- conventional: free, per transaction (PDF page 10)
+- islamic: free, per transaction (PDF page 62)
+Source: UBL Schedule of Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,"10, 38, 62",,,
+4,English,I had a banker's cheque made at MCB from my account. What does MCB take if I cancel it?,PKR 500 (made from the account). If it was bought with cash: PKR 650. Tax extra.,"MCB, banker's cheque or pay order, duplicate:
+- PKR 500, per item, tax is extra. Paid from the account (PDF page 12)
+- PKR 1,000, per item, tax is extra. Paid in cash, by account holders and other persons (PDF page 12)
+MCB, banker's cheque or pay order, issuance:
+- PKR 600, per item, tax is extra. Paid from the account (PDF page 12)
+- PKR 975, per item, tax is extra. Paid in cash, by account holders and other persons. Up to Rs. 200,000 (PDF page 12)
+- 0.2%, minimum PKR 975, maximum PKR 10,000, per item, tax is extra. Paid in cash, by account holders and other persons. Over Rs. 200,000 (PDF page 12)
+- up to 0.5%, maximum PKR 25, per item, tax is included. To pay a fee of a school, university, HEC or board: 0.50% of the fee or Rs. 25, whichever is less (PDF page 13)
+MCB, banker's cheque, pay order or draft, cancellation:
+- PKR 500, per item, tax is extra. Paid from the account. Also for an old demand draft or pay order (PDF page 12)
+- PKR 650, per item, tax is extra. Paid in cash, by account holders and other persons. Also for an old demand draft or pay order (PDF page 12)
+MCB, stop payment of a banker's cheque, pay order or draft: not found in PDF. I could not find this fee, and that does not mean it is free. Please ask the bank.
+Source: MCB Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"12, 13",,,
+5,Roman Urdu,"Meezan Bank mein bara locker saal ka kitne ka hai, aur key deposit kitna hai?","Large locker PKR 9,000 a year. Key deposit PKR 5,000, one time, refundable.","Meezan Bank, locker annual fee:
+- PKR 9,000, yearly, tax alag hai. Large locker (PDF page 13)
+In accounts ki apni alag fee hai: Meezan Premium Banking.
+Meezan Bank, locker key deposit:
+- PKR 5,000, one time, tax alag hai. Refundable (PDF page 13)
+Source: Meezan Schedule of Service Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,13,,,
+6,Roman Urdu,aur chota wala?,"Small locker PKR 6,000 a year. (The key deposit is the same, PKR 5,000.)","Meezan Bank, locker annual fee:
+- PKR 6,000, yearly, tax alag hai. Small locker (PDF page 13)
+- PKR 9,000, yearly, tax alag hai. Large locker (PDF page 13)
+In accounts ki apni alag fee hai: Meezan Premium Banking.
+Meezan Bank, locker key deposit:
+- PKR 5,000, one time, tax alag hai. Refundable (PDF page 13)
+Source: Meezan Schedule of Service Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,13,,,
+7,Roman Urdu,"allied saving account hai, 25 wali cheque book kitne ki milegi?","PKR 45 per leaf for a saving (PLS) account, so PKR 1,125 for 25 leaves. Dispatch charges and tax are extra.","Allied Bank, cheque book:
+- PKR 45, per leaf, tax alag hai. PLS (saving) account. Dispatch charges are added (PDF page 14)
+- USD 5, per cheque book, tax alag hai. Foreign currency account, per book of 25 leaves, or the same value. Dispatch charges are added (PDF page 14)
+In accounts ki apni alag fee hai: Allied Business Account, Allied Express Account, Allied NRP Business Value Account / Foreign Currency Business Value Account, Allied Roshan Digital Account / Simplified-Low Income RDA.
+Source: Allied Bank Schedule of Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,14,,,
+8,English,What does Allied charge if I move money to another Allied account by phone banking?,"PKR 50 per transaction (IVR / phone banking), tax extra.","Is the transfer inside Pakistan, or to or from another country?",openai/gpt-oss-120b,none,,,
+9,English,need another copy of my ubl account statment. how much?,"PKR 35 per statement, tax included.","UBL, account service charge: not found in PDF. I could not find this fee, and that does not mean it is free. Please ask the bank.",openai/gpt-oss-120b,none,,,
+10,Roman Urdu,"hbl mein doosre shehar ki branch pe cash jama karwana hai, kitna lagay ga?","PKR 625 flat, tax extra, paid by the depositor. Not charged for Conventional Current, Haryali, @Work and ReadyCash accounts, and for Freedom with an average balance of PKR 50,000 or more. (Same city: free.)","HBL, cash deposit at an agent: PDF mein nahi mili. Iska matlab yeh nahi ke yeh free hai. Bank se pooch lein.",openai/gpt-oss-120b,none,,,
+11,Roman Urdu,MCB branch mein cheque ke baghair sirf angoothay se paise nikalne ki kya fee hai?,"PKR 300 per transaction (cheque-less cash withdrawal with biometric, 3 transactions a day). Not the PKR 18 of the ATM.","MCB, ATM withdrawal, own bank's ATM: PDF mein nahi mili. Iska matlab yeh nahi ke yeh free hai. Bank se pooch lein.",openai/gpt-oss-120b,none,,,
+12,English,"Compare the yearly fee of the basic PayPak debit card at HBL, UBL, MCB and Meezan.","HBL PKR 2,200, UBL PKR 2,000, MCB PKR 2,500, Meezan PKR 2,500. Lowest: UBL. Tax extra.","Lowest: UBL, PKR 2,000, yearly.
+
+Bank        | card annual fee
+------------+------------------------------------------------------------------------------------
+HBL         | PayPak Chip: PKR 2,200; UnionPay & PayPak Co-Badge: PKR 3,000, yearly (PDF page 20)
+------------+------------------------------------------------------------------------------------
+UBL         | PayPak Debit Card: PKR 2,000, yearly (PDF page 41)
+------------+------------------------------------------------------------------------------------
+MCB         | PayPak Classic, PayPak Gold: PKR 2,500, yearly (PDF page 24)
+------------+------------------------------------------------------------------------------------
+Meezan Bank | PayPak: PKR 2,500, yearly. Only on activated cards (PDF page 14)
+
+Tax on the fees is extra, if nothing else is said.
+Some accounts have their own fee: MCB: MCB Salary Club Current Account, MCB Works Basic Current and 6 more; Meezan Bank: Meezan Plus Account.
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027; UBL Schedule of Charges, Jan-Jun 2027; MCB Schedule of Charges, Jan-Jun 2027; Meezan Schedule of Service Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,HBL: 20; UBL: 41; MCB: 24; Meezan Bank: 14,,,
+13,Roman Urdu,Dusre bank ke ATM se paise nikalne par paanchon bank kitna lete hain?,"The same at all five: PKR 35 per withdrawal (HBL, UBL, MCB, Allied, Meezan). Some accounts are exempt.","Sab se kam: HBL; UBL; MCB; Allied Bank; Meezan Bank, PKR 35, per transaction.
+
+Bank        | ATM withdrawal, other bank's ATM
+------------+----------------------------------------------------------------------------------
+HBL         | PKR 35, per transaction, tax shamil hai (PDF page 22)
+------------+----------------------------------------------------------------------------------
+UBL         | PKR 35, per transaction. 1Link and Mnet ATMs (PDF page 40 conventional, 81 Ameen)
+------------+----------------------------------------------------------------------------------
+MCB         | PKR 35, per transaction, tax shamil hai. 1Link ATMs (PDF page 24)
+------------+----------------------------------------------------------------------------------
+Allied Bank | PKR 35, per transaction, tax shamil hai. Or the fee that 1Link sets (PDF page 12)
+------------+----------------------------------------------------------------------------------
+Meezan Bank | PKR 35, per transaction. 1Link and MNET ATMs (PDF page 14)
+
+Fees par tax alag hai, agar kuch aur na likha ho.
+Kuch accounts ki apni fee hai: HBL: HBL @Work Account, HBL Konnect; UBL: UBL Freelancer Account, UBL Signature Priority Banking aur 6 mazeed; MCB: MCB Works Classic Current, MCB Works Classic Plus Current aur 1 mazeed.
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027; UBL Schedule of Charges, Jan-Jun 2027; MCB Schedule of Charges, Jan-Jun 2027; Allied Bank Schedule of Charges, Jan-Jun 2027; Meezan Schedule of Service Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,"HBL: 22; UBL: 40, 81; MCB: 24; Allied Bank: 12; Meezan Bank: 14",,,
+14,English,which of the 5 banks is cheapest to stop 1 cheque? rupee current account,"Meezan PKR 300 (lowest), UBL PKR 600, MCB PKR 700, Allied PKR 750 (current account), HBL PKR 1,000.","Lowest of the fees in rupees: Meezan Bank (For one cheque), PKR 300, per instruction.
+
+Bank        | stop payment of a cheque
+------------+---------------------------------------------------------------------------------------------------
+HBL         | PKR 1,000, per instruction. Rupee account. The same fee by phone banking (PDF page 22). Cheques in
+            | one sequence count as one instruction (PDF page 18)
+            | US$15, per instruction. Foreign currency account, or the same value. The same fee by phone banking
+            | (PDF page 22). Cheques in one sequence count as one instruction (PDF page 18)
+------------+---------------------------------------------------------------------------------------------------
+UBL         | PKR 600, per instruction. For an account in PKR (PDF page 11 conventional, 73 Ameen)
+            | US$10, per instruction. For an account in USD (PDF page 11 conventional, 73 Ameen)
+            | GBP 6, per instruction. For an account in GBP (PDF page 11 conventional, 73 Ameen)
+            | EUR 7, per instruction. For an account in EUR (PDF page 11 conventional, 73 Ameen)
+            | AED 35, per instruction. For an account in AED (PDF page 11 conventional, 73 Ameen)
+            | SAR 35, per instruction. For an account in SAR (PDF page 11 conventional, 73 Ameen)
+            | All of these: One instruction can cover a series of cheques
+------------+---------------------------------------------------------------------------------------------------
+MCB         | PKR 700, per instruction. Or the same value in foreign currency (PDF page 15)
+------------+---------------------------------------------------------------------------------------------------
+Allied Bank | PKR 750, per instruction. Current account (PDF page 14)
+            | US$10, per instruction. Foreign currency account, or the same value in another currency (PDF page
+            | 14)
+------------+---------------------------------------------------------------------------------------------------
+Meezan Bank | PKR 300, per instruction. For one cheque (PDF page 13)
+            | PKR 600, per instruction. For more than one cheque (PDF page 13)
+
+Tax on the fees is extra, if nothing else is said.
+Some accounts have their own fee: HBL: HBL Freedom Account, HBL Nisa Plus Current Account and 1 more; UBL: UBL Signature Priority Banking, UBL Ameen Signature Priority Banking; MCB: MCB Privilege Banking; Meezan Bank: Meezan Premium Banking, Meezan Plus Account.
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027; UBL Schedule of Charges, Jan-Jun 2027; MCB Schedule of Charges, Jan-Jun 2027; Allied Bank Schedule of Charges, Jan-Jun 2027; Meezan Schedule of Service Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"HBL: 22, 18; UBL: 11, 73; MCB: 15; Allied Bank: 14; Meezan Bank: 13",,,
+15,Roman Urdu,"Medium locker ka salana kiraya HBL, MCB aur Meezan mein se kahan sab se kam hai?","Meezan PKR 7,500 (lowest), MCB PKR 10,000, HBL PKR 12,000. MCB also has an option without rent, with a deposit of PKR 100,000.","Sab se kam: Meezan Bank, PKR 7,500, yearly.
+
+Bank        | locker annual fee
+------------+--------------------------------------------------------------------------------------------
+HBL         | PKR 12,000, yearly. Medium locker. A key deposit is taken for a new locker (PDF page 16)
+------------+--------------------------------------------------------------------------------------------
+MCB         | PKR 10,000, yearly. Medium locker, option 1. A security deposit is also taken (PDF page 15)
+------------+--------------------------------------------------------------------------------------------
+Meezan Bank | PKR 7,500, yearly. Medium locker (PDF page 13)
+
+Fees par tax alag hai, agar kuch aur na likha ho.
+Kuch accounts ki apni fee hai: HBL: HBL Nisa Account, HBL Prestige aur 2 mazeed; MCB: MCB Works Classic Plus Current, MCB Works Premium Current aur 4 mazeed; Meezan Bank: Meezan Premium Banking.
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027; MCB Schedule of Charges, Jan-Jun 2027; Meezan Schedule of Service Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,HBL: 16; MCB: 15; Meezan Bank: 13,,,
+16,English,"my cheque bounced, not enough money in my current account. what will each of the 5 banks cut?","Meezan PKR 625, MCB up to PKR 800, HBL PKR 1,000, UBL PKR 1,000, Allied PKR 1,000 (current account). Lowest: Meezan.","Lowest of the fees in rupees: Meezan Bank, PKR 625, per cheque.
+
+Bank        | cheque return, your cheque (inward clearing)
+------------+---------------------------------------------------------------------------------------------------
+HBL         | PKR 1,000, per cheque, tax is extra in Sindh, Punjab, Balochistan and KPK, not in Islamabad, AJK
+            | and Gilgit-Baltistan. Rupee account. If the customer is at fault, for example a low balance (PDF
+            | page 18)
+            | US$6, per cheque, tax is extra in Sindh, Punjab, Balochistan and KPK, not in Islamabad, AJK and
+            | Gilgit-Baltistan. Foreign currency account, or the same value. If the customer is at fault, for
+            | example a low balance (PDF page 18)
+------------+---------------------------------------------------------------------------------------------------
+UBL         | PKR 1,000, per cheque. For an account in PKR (PDF page 11 conventional, 73 Ameen)
+            | US$5, per cheque. For an account in USD (PDF page 11 conventional, 73 Ameen)
+            | GBP 3, per cheque. For an account in GBP (PDF page 11 conventional, 73 Ameen)
+            | EUR 4, per cheque. For an account in EUR (PDF page 11 conventional, 73 Ameen)
+            | AED 20, per cheque. For an account in AED (PDF page 11 conventional, 73 Ameen)
+            | SAR 20, per cheque. For an account in SAR (PDF page 11 conventional, 73 Ameen)
+            | All of these: If the customer is at fault
+------------+---------------------------------------------------------------------------------------------------
+MCB         | up to PKR 800, per cheque. For insufficient funds. Or the same value in foreign currency (PDF page
+            | 16)
+------------+---------------------------------------------------------------------------------------------------
+Allied Bank | PKR 1,000, per cheque. Current account (PDF page 14)
+            | PKR 1,300, per cheque. Saving account (PDF page 14)
+            | US$5, per cheque. Foreign currency, or the same value in another currency (PDF page 14)
+            | All of these: If the account holder is at fault, for example a low balance or a wrong signature
+------------+---------------------------------------------------------------------------------------------------
+Meezan Bank | PKR 625, per cheque. For insufficient funds, in inward clearing, fund transfer or at the cash
+            | counter (PDF page 12)
+
+Tax on the fees is extra, if nothing else is said.
+Some accounts have their own fee: HBL: HBL Freedom Account, HBL Prestige; Meezan Bank: Meezan Premium Banking.
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027; UBL Schedule of Charges, Jan-Jun 2027; MCB Schedule of Charges, Jan-Jun 2027; Allied Bank Schedule of Charges, Jan-Jun 2027; Meezan Schedule of Service Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"HBL: 18; UBL: 11, 73; MCB: 16; Allied Bank: 14; Meezan Bank: 12",,,
+17,Roman Urdu,"Apne account se pay order banwana UBL, MCB aur Allied mein se kahan sasta hai?","UBL free (lowest). Allied PKR 500 for a current account, PKR 900 for a saving account. MCB PKR 600.","Free: UBL; Allied Bank (with a condition).
+
+Bank        | banker's cheque or pay order, issuance
+------------+---------------------------------------------------------------------------------------------------
+UBL         | free, per item. Paid from the account (PDF page 9 conventional, 62 Ameen)
+            | conventional: free, per item. To pay a fee of a school, university, HEC or board (PDF page 9)
+            | Ameen: free, per item. To pay a fee of a school, university, HEC or board, from the account or in
+            | cash (PDF page 62)
+------------+---------------------------------------------------------------------------------------------------
+MCB         | PKR 600, per item. Paid from the account (PDF page 12)
+            | PKR 975, per item. Paid in cash, by account holders and other persons. Up to Rs. 200,000 (PDF page
+            | 12)
+            | 0.2% (min PKR 975, max PKR 10,000), per item. Paid in cash, by account holders and other persons.
+            | Over Rs. 200,000 (PDF page 12)
+            | up to 0.5% (max PKR 25), per item, tax shamil hai. To pay a fee of a school, university, HEC or
+            | board: 0.50% of the fee or Rs. 25, whichever is less (PDF page 13)
+------------+---------------------------------------------------------------------------------------------------
+Allied Bank | PKR 500, per item. Current account, paid from the account (PDF page 1)
+            | PKR 900, per item. Saving account, paid from the account (PDF page 1)
+            | 0.2% (min PKR 1,500), per item. Paid in cash, by account holders and other persons (PDF page 1)
+            | up to 0.5% (max PKR 25), per item, tax shamil hai. To pay a fee of a school, university, HEC or
+            | board: 0.50% of the fee or Rs. 25, whichever is less (PDF page 1)
+            | free, per item (PDF page 23). Free only with a monthly average balance of Rs. 250,000 to less than
+            | 500,000 in a current account: 3 per month, else Rs. 500 (PDF page 1)
+            | free, per item (PDF page 23). Free only with a monthly average balance of Rs. 500,000 to less than
+            | 750,000 in a current account: 6 per month, else Rs. 500 (PDF page 1)
+            | free, per item (PDF page 23). Free only with a monthly average balance of Rs. 750,000 and above in
+            | a current account: no limit, else Rs. 500 (PDF page 1)
+
+Fees par tax alag hai, agar kuch aur na likha ho.
+Kuch accounts ki apni fee hai: UBL: UBL Mukammal Current Account, UBL Digital Mukammal Account aur 14 mazeed; MCB: MCB Salary Club Current Account, MCB Salary Club Savings Account aur 16 mazeed; Allied Bank: Allied Business Account.
+Source: UBL Schedule of Charges, Jan-Jun 2027; MCB Schedule of Charges, Jan-Jun 2027; Allied Bank Schedule of Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,"UBL: 9, 62; MCB: 12, 13; Allied Bank: 1, 23",,,
+18,English,"I have a Meezan savings account with a Visa Classic debit card that I got two years ago. I take branch SMS alerts, one cheque book of 25 leaves a year, and use another bank's ATM twice a month. What do I pay in a year?","PKR 7,965 before extra tax: card 3,500 + SMS 250 x 12 = 3,000 + cheque book 25 x 25 = 625 + ATM 35 x 24 = 840.","Meezan Visa Student Card (islamic): the regular costs.
+Every year or month:
+- SMS alerts, branch transactions: PKR 250, monthly, tax is extra. PKR account of a person or sole proprietor (PDF page 15)
+Debit card annual fee. You pay only for the card that you have. Yearly, tax is extra. Only on activated cards (PDF page 14):
+- PKR 2,500: PayPak
+- PKR 3,500: Visa Classic Card, Mastercard Classic Card
+- PKR 4,500: Visa Gold Card
+- PKR 5,000: Mastercard Titanium Card
+- PKR 12,000: Visa Platinum Card
+- PKR 30,000: Mastercard World Card. Only issued with a first deposit or an average monthly balance of at least PKR 500,000 (PDF page 16)
+- PKR 50,000: Visa Infinite Card. Only issued with a first deposit or an average monthly balance of at least PKR 1,000,000 (PDF page 16)
+Free:
+- debit card issuance fee, Visa Student Card: free, one time (PDF page 14)
+- debit card annual fee, Visa Student Card: free, yearly. Only on activated cards (PDF page 14)
+- card replacement fee, Visa Student Card: free, per card. The PDF says: same as the annual charges (PDF page 14)
+- supplementary card fee, Visa Student Card: free, yearly. The PDF says: same as the annual charges (PDF page 14)
+- SMS alerts, digital transactions: free, monthly. SMS, push and in-app notifications (PDF page 15)
+- ATM withdrawal, own bank's ATM: free, per transaction (PDF page 14)
+Depends on your use:
+- ATM withdrawal, other bank's ATM: PKR 35, per transaction, tax is extra. 1Link and MNET ATMs (PDF page 14)
+- other-bank transfer (IBFT), app or internet: 0.1%, maximum PKR 200, per transaction, tax is extra. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower. The PDF does not name the channel (PDF page 15)
+- other-bank transfer (IBFT), ATM: 0.1%, maximum PKR 200, per transaction, tax is extra. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower. The PDF does not name the channel (PDF page 15)
+- cheque book: PKR 25, per leaf, tax is extra. Saving account and remunerative current account (PDF page 12)
+- debit card issuance fee, one time for a new card if it is not free above: the same amount as the annual fee of that card (PDF page 14)
+Not found in the PDF. This does not mean that it is free:
+- account service charge
+- own-bank transfer, app or internet
+- Raast transfer, app or internet
+I give no yearly total: it depends on your card, your balance and your use.
+Source: Meezan Schedule of Service Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"15, 14, 16, 12",,,
+19,Roman Urdu,"Mera UBL Current Account hai, PayPak debit card pehle se hai, branch SMS alerts bhi lagte hain. Mahine mein ek dafa dusre bank ka ATM use karta hoon. Saal ka kul kharcha?","PKR 5,420 before extra tax: card 2,000 + SMS 250 x 12 = 3,000 + ATM 35 x 12 = 420. Cheque books are free.","UBL, current account (conventional): aam kharche.
+Har saal ya mahine:
+- SMS alerts, branch transactions: PKR 250, monthly, tax alag hai. Taken every month, no matter how many SMS are sent (PDF page 42)
+Debit card annual fee. Sirf us card ki lagti hai jo aap ke paas hai. Yearly, tax alag hai (PDF page 41):
+- PKR 2,000: UBL PayPak Debit Card
+- PKR 2,500: UBL UnionPay Debit Card
+- PKR 3,000: UBL Mastercard Premium Debit Card, UBL VISA Premium Debit Card
+- PKR 4,000: UBL VISA Premium Plus Debit Card
+Free:
+- SMS alerts, digital transactions: free, monthly. PKR and foreign currency accounts (PDF page 42)
+- ATM withdrawal, own bank's ATM: free, per transaction (PDF page 40)
+- own-bank transfer, app or internet: free, per transaction. Rs. 1 to 50,000 (PDF page 38)
+- own-bank transfer, branch: free, per transaction. Rupee account. Within the city and to another city (PDF page 9)
+- Raast transfer, app or internet: free, per transaction (PDF page 10)
+- cheque book: free, per leaf. All other accounts, all currencies (PDF page 9)
+Istemal par depend karta hai:
+- ATM withdrawal, other bank's ATM: PKR 35, per transaction, tax alag hai. 1Link and Mnet ATMs (PDF page 40)
+- other-bank transfer (IBFT), app or internet; ATM, PDF mein do alag rules hain: PDF pages 10, 38 aur 40 par in sab ka mila kar Rs. 25,000 per month tak free, phir amount ka 0.1% ya PKR 200 har transfer par, jo kam ho, tax shamil hai. PDF page 38 par Rs. 1 to 50,000 tak free bhi likha hai.
+- other-bank transfer (IBFT), branch: PKR 200, per transaction, tax alag hai (PDF page 9)
+- cheque book, customized, order par, 3 sizes: PKR 8.25 se 14.30, per leaf, tax shamil hai (PDF page 11)
+- debit card issuance fee, naye card par aik dafa: annual fee jitni (usi card ki) (PDF page 41)
+- debit card issuance fee, UBL Mastercard WIZ Virtual Debit Card: PKR 600, one time, tax alag hai (PDF page 41)
+PDF mein nahi mila. Iska matlab yeh nahi ke yeh free hai:
+- account service charge
+Saal ka total nahi deta: woh aap ke card, balance aur istemal par depend karta hai.
+UBL Ameen (Islamic) accounts ki apni fee list hai. Woh dekhne ke liye ""UBL Ameen"" likhein.
+Source: UBL Schedule of Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,"42, 41, 40, 38, 9, 10, 11",,,
+20,English,"Regular MCB current account, PayPak Classic card that I already have, SMS alerts for branch transactions, one 25-leaf cheque book a year. What is the yearly cost?","PKR 6,100 before extra tax: card 2,500 + SMS 250 x 12 = 3,000 + cheque book 25 x 24 = 600. No service charge on a regular current account.","MCB, current account (conventional): the regular costs.
+Every year or month:
+- SMS alerts, branch transactions: PKR 250, monthly, tax is extra (PDF page 15)
+Debit card annual fee. You pay only for the card that you have. Yearly, tax is extra (PDF page 24):
+- PKR 2,500: PayPak Classic, PayPak Gold
+- PKR 3,500: Visa Silver
+- PKR 4,500: Visa Gold, Visa Gold Local, Visa Gold Plus
+- PKR 12,000, quarterly: Visa Signature. Taken every quarter. Waived with a quarterly average of Rs. 2 million in current accounts or Rs. 5 million in total deposits
+- PKR 14,000: Visa Platinum
+Free:
+- SMS alerts, digital transactions: free, monthly (PDF page 15)
+- account service charge: free, monthly. Regular current and saving accounts (PDF page 16)
+- own-bank transfer, branch: free, per transaction. Within the city and to another city (PDF page 13)
+- Raast transfer, app or internet: free, per transaction (PDF page 25)
+MCB: free means Rs. 1 plus tax, unless SBP has ordered it to be free (PDF page 5).
+Depends on your use:
+- ATM withdrawal, other bank's ATM: PKR 35, per transaction, tax is included. 1Link ATMs (PDF page 24)
+- other-bank transfer (IBFT), app or internet: 0.1%, maximum PKR 200, per transaction, tax is included. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower. The limit is per account or wallet (PDF page 25)
+- other-bank transfer (IBFT), ATM: 0.1%, maximum PKR 200, per transaction, tax is included. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower. The limit is per account or wallet. The PDF does not name the channel (PDF page 24)
+- cheque book: PKR 24, per leaf, tax is extra. Current account (PDF page 15)
+- debit card issuance fee, one time for a new card: the same amount as the annual fee for PayPak Classic, PayPak Gold, Visa Silver, Visa Gold, Visa Gold Local, Visa Gold Plus, Visa Platinum (PDF page 24)
+Not found in the PDF. This does not mean that it is free:
+- ATM withdrawal, own bank's ATM
+- own-bank transfer, app or internet
+I give no yearly total: it depends on your card, your balance and your use.
+Source: MCB Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"15, 24, 16, 13, 25, 5",,,
+21,Roman Urdu,"HBL Conventional Current Account, balance 20,000 rehta hai, PayPak card purana hai, SMS alerts on hain, saal mein 25 leaves ki ek cheque book. Saal ka kitna kharcha?","PKR 7,100 before extra tax: card 2,200 + SMS 325 x 12 = 3,900 + cheque book 25 x 40 = 1,000. No service charge on this account.","HBL, current account (conventional): aam kharche.
+Har saal ya mahine:
+- SMS alerts, branch transactions: PKR 325, monthly, tax alag hai. A Conventional Current Account pays nothing with a monthly average balance of PKR 50,000 or above (PDF page 19)
+Debit card annual fee. Sirf us card ki lagti hai jo aap ke paas hai. Yearly, tax alag hai (PDF page 20):
+- PKR 2,200: PayPak Chip
+- PKR 2,700: UnionPay Chip
+- PKR 3,000: UnionPay & PayPak Co-Badge, MasterCard Titanium
+- PKR 3,250: Visa Chip, MasterCard Standard
+- PKR 3,500: UnionPay Chip Gold
+- PKR 3,800: MasterCard Gold
+- PKR 22,000: MasterCard World
+Free:
+- SMS alerts, digital transactions: free, monthly. SMS alerts of the debit card (PDF page 21)
+- account service charge: free, monthly. Conventional Current Account (PDF page 17)
+- ATM withdrawal, own bank's ATM: free, per transaction (PDF page 22)
+- own-bank transfer, app or internet: free, per transaction. HBL Mobile App and WhatsApp Banking (PDF page 23)
+- own-bank transfer, branch: free, per transaction. Rupee account, within the city and to another city (PDF page 7)
+- mobile or WhatsApp banking subscription: free, monthly. HBL Mobile App and WhatsApp Banking (PDF page 23)
+Istemal par depend karta hai:
+- ATM withdrawal, other bank's ATM: PKR 35, per transaction, tax shamil hai (PDF page 22)
+- other-bank transfer (IBFT), app or internet: up to 0.1%, zyada se zyada PKR 200, per transaction, tax shamil hai. HBL Mobile App and WhatsApp Banking. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower (PDF page 23)
+- other-bank transfer (IBFT), ATM: up to 0.1%, zyada se zyada PKR 200, per transaction, tax shamil hai. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower (PDF page 22)
+- other-bank transfer (IBFT), branch: up to 0.1%, zyada se zyada PKR 200, per transaction, tax shamil hai. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower (PDF page 8)
+- cheque book: PKR 40, per leaf, tax Sindh, Punjab, Balochistan aur KPK mein alag hai, Islamabad, AJK aur Gilgit-Baltistan mein nahi. A Conventional Current Account pays nothing with a monthly average balance of PKR 50,000 or above (PDF page 18)
+PDF mein nahi mila. Iska matlab yeh nahi ke yeh free hai:
+- Raast transfer, app or internet
+- debit card issuance fee
+Saal ka total nahi deta: woh aap ke card, balance aur istemal par depend karta hai.
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,"19, 20, 21, 17, 22, 23, 7, 8, 18",,,
+22,English,"What if my average balance is 60,000 instead?","PKR 2,200 before extra tax: only the card fee. From an average balance of PKR 50,000 the SMS alerts and the cheque book are free.","HBL, current account (conventional): the regular costs.
+Every year or month:
+- SMS alerts, branch transactions: PKR 325, monthly, tax is extra. A Conventional Current Account pays nothing with a monthly average balance of PKR 50,000 or above (PDF page 19)
+Debit card annual fee. You pay only for the card that you have. Yearly, tax is extra (PDF page 20):
+- PKR 2,200: PayPak Chip
+- PKR 2,700: UnionPay Chip
+- PKR 3,000: UnionPay & PayPak Co-Badge, MasterCard Titanium
+- PKR 3,250: Visa Chip, MasterCard Standard
+- PKR 3,500: UnionPay Chip Gold
+- PKR 3,800: MasterCard Gold
+- PKR 22,000: MasterCard World
+Free:
+- SMS alerts, digital transactions: free, monthly. SMS alerts of the debit card (PDF page 21)
+- account service charge: free, monthly. Conventional Current Account (PDF page 17)
+- ATM withdrawal, own bank's ATM: free, per transaction (PDF page 22)
+- own-bank transfer, app or internet: free, per transaction. HBL Mobile App and WhatsApp Banking (PDF page 23)
+- own-bank transfer, branch: free, per transaction. Rupee account, within the city and to another city (PDF page 7)
+- mobile or WhatsApp banking subscription: free, monthly. HBL Mobile App and WhatsApp Banking (PDF page 23)
+Depends on your use:
+- ATM withdrawal, other bank's ATM: PKR 35, per transaction, tax is included (PDF page 22)
+- other-bank transfer (IBFT), app or internet: up to 0.1%, maximum PKR 200, per transaction, tax is included. HBL Mobile App and WhatsApp Banking. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower (PDF page 23)
+- other-bank transfer (IBFT), ATM: up to 0.1%, maximum PKR 200, per transaction, tax is included. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower (PDF page 22)
+- other-bank transfer (IBFT), branch: up to 0.1%, maximum PKR 200, per transaction, tax is included. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower (PDF page 8)
+- cheque book: PKR 40, per leaf, tax is extra in Sindh, Punjab, Balochistan and KPK, not in Islamabad, AJK and Gilgit-Baltistan. A Conventional Current Account pays nothing with a monthly average balance of PKR 50,000 or above (PDF page 18)
+Not found in the PDF. This does not mean that it is free:
+- Raast transfer, app or internet
+- debit card issuance fee
+I give no yearly total: it depends on your card, your balance and your use.
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"19, 20, 21, 17, 22, 23, 7, 8, 18",,,
+23,Roman Urdu,"Allied ka aam current account, UPI PayPak Classic card pehle se, counter transactions ke SMS, aur saal mein 25 leaves ki cheque book. Saal ka total?","PKR 6,775 before extra tax: card 2,900 + SMS 250 x 12 = 3,000 + cheque book 25 x 35 = 875. Dispatch of the cheque book is extra. No service charge on the regular current account.","Allied Bank ki list mein 'aam current account' nahi hai. Kaunsa account hai? Maslan: Allied Khanum Current Account, Allied Senior Citizen Current Account, Allied Express Account, Allied Freelancer Account, Allied Business Account, Allied Khanum Account.",openai/gpt-oss-120b,none,,,
+24,English,"What does an MCB One Current Account cost me in a year if my balance stays around 5,000 rupees, I have a PayPak Gold card from last year, no SMS alerts and no cheque book?","PKR 3,100: service charge 50 x 12 = 600 (tax included, balance below PKR 10,000) + card 2,500 (tax extra).","MCB One Current Account (conventional): the regular costs.
+Every year or month:
+- SMS alerts, branch transactions: PKR 250, monthly, tax is extra (PDF page 15)
+- account service charge: PKR 50, monthly, tax is included. Only if the monthly average balance is below Rs. 10,000. Not for salary and pension accounts of government staff, Zakat, students, MCB staff and deceased accounts (PDF page 16)
+Debit card annual fee. You pay only for the card that you have. Yearly, tax is extra (PDF page 24):
+- PKR 2,500: PayPak Classic, PayPak Gold
+- PKR 3,500: Visa Silver
+- PKR 4,500: Visa Gold, Visa Gold Local, Visa Gold Plus
+- PKR 12,000, quarterly: Visa Signature. Taken every quarter. Waived with a quarterly average of Rs. 2 million in current accounts or Rs. 5 million in total deposits
+- PKR 14,000: Visa Platinum
+Free:
+- SMS alerts, digital transactions: free, monthly (PDF page 15)
+- own-bank transfer, branch: free, per transaction. Within the city and to another city (PDF page 13)
+- Raast transfer, app or internet: free, per transaction (PDF page 25)
+MCB: free means Rs. 1 plus tax, unless SBP has ordered it to be free (PDF page 5).
+Depends on your use:
+- ATM withdrawal, other bank's ATM: PKR 35, per transaction, tax is included. 1Link ATMs (PDF page 24)
+- other-bank transfer (IBFT), app or internet: 0.1%, maximum PKR 200, per transaction, tax is included. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower. The limit is per account or wallet (PDF page 25)
+- other-bank transfer (IBFT), ATM: 0.1%, maximum PKR 200, per transaction, tax is included. Free up to Rs. 25,000 per month. Above that 0.1% of the amount or Rs. 200, whichever is lower. The limit is per account or wallet. The PDF does not name the channel (PDF page 24)
+- cheque book: PKR 24, per leaf, tax is extra. Current account (PDF page 15)
+- debit card issuance fee, one time for a new card: the same amount as the annual fee for PayPak Classic, PayPak Gold, Visa Silver, Visa Gold, Visa Gold Local, Visa Gold Plus, Visa Platinum (PDF page 24)
+Not found in the PDF. This does not mean that it is free:
+- ATM withdrawal, own bank's ATM
+- own-bank transfer, app or internet
+I give no yearly total: it depends on your card, your balance and your use.
+Source: MCB Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"15, 16, 24, 13, 25, 5",,,
+25,English,"How much must I keep in an MCB One Current Account, and what happens below that?","Monthly average of PKR 10,000. Below that PKR 50 a month, tax included.","MCB One Current Account: I have only some fees of this account. Ask for one fee, for example the cheque book.
+- account service charge: PKR 50, monthly, tax is included. Only if the monthly average balance is below Rs. 10,000. Not for salary and pension accounts of government staff, Zakat, students, MCB staff and deceased accounts (PDF page 16)
+Source: MCB Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,16,,,
+26,English,Does the regular current account have that charge too?,No. MCB takes no service charge on regular current and savings accounts.,"Accounts in my data:
+- MCB: MCB Direct: MCB Asaan Digital Current Account and Savings Account, MCB Salary Club Current Account, MCB regular current account (website: not checked, the site refused access)
+- MCB: MCB Freelancer Pak Rupee Current Account, MCB Pensioners Account, MCB Senior Citizens Account, MCB Teenager Account, MCB Young Current Account (only the name says for whom it is; website: not checked, the site refused access)
+- MCB: MCB Fun Club Account, MCB Nayab Current Account (the PDF does not say for whom it is; website: not checked, the site refused access)
+- MCB: MCB Works Basic Current, MCB Works Classic Current, MCB Works Classic Plus Current, MCB Works Premium Current (PDF page 18)
+Source: MCB Schedule of Charges, Jan-Jun 2027. Valid 1 January 2027 to 30 June 2027. This list is not in force yet today.
+Which account do you want to know more about?",openai/gpt-oss-120b,18,,,
+27,Roman Urdu,Allied Senior Citizen account kis umar se khul sakta hai?,"From age 55. (Average balance for the free services: PKR 50,000 current, PKR 100,000 saving.)","Allied Senior Citizen Current Account (conventional):
+- Kaun khol sakta hai: Individuals of 55 years or above (PDF page 24)
+
+Allied Senior Citizen Saving Account (conventional):
+- Kaun khol sakta hai: Individuals of 55 years or above (PDF page 24)
+Source: Allied Bank Schedule of Charges, Jan-Jun 2027. Muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,24,,,
+28,English,"What is free with the UBL Freelancer Account, and what balance do I need for it?","Debit card (issue and yearly), cheque book, online transactions, SMS alerts, other banks' ATMs, transfers by app and e-PRC are free. The waiver note asks for a year-to-date average of PKR 50,000; the first card issue stays free without it. The PDF marks only the debit card line with the star, so saying the balance rule clearly applies to the card is also correct.","UBL Freelancer Account (conventional):
+- Free with this account: Classic or Premium debit card: issuance of the first card (PDF page 13)
+- Free from a year-to-date average balance of Rs. 50,000: Classic or Premium debit card: annual fee; Online transactions at other branches, in the whole country; Cheque book; SMS alerts; Cash withdrawal at ATMs of other banks; Transfer to another bank with the app or net banking; Certificate for money from another country (E-PRC) (PDF page 13)
+- Other benefits: Free insurance for theft of a laptop, mobile or wallet and for hospital after an accident, from a monthly average balance of Rs. 500,000; Cashback on the installments of a personal loan (2%), an auto loan (1%) and an education loan (2%), from a monthly average balance of Rs. 500,000 (PDF page 13)
+
+UBL Ameen Freelancer Account (islamic):
+- Free from a year-to-date average balance of Rs. 50,000: Primary debit card: issuance; Primary debit card: annual fee; Cheque book; Transfer to another bank with a digital channel; SMS alerts, branch and digital; Transactions at ATMs of other banks; Certificate for money from another country (E-PRC) (PDF page 76)
+- Other benefits: Lower prices for tax help (Befiler) and co-working space, from a year-to-date average balance of Rs. 50,000; Free Takaful for mobile, laptop, wallet and health, up to 1% discount on Ameen Drive, from a monthly average balance of Rs. 500,000 (PDF page 76)
+Source: UBL Schedule of Charges, Jan-Jun 2027. Valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"13, 76",,,
+29,Roman Urdu,"Allied Khanum current account mein minimum balance kitna rakhna hota hai, aur cheque book free hai?","No minimum balance. The cheque book is not free: normal charge, PKR 35 per leaf for a current account.","Allied Khanum Current Account (conventional):
+- Opening deposit ya minimum balance: ""No Minimum Balance requirement"". The page is about free services; it does not say if this is also the rule for opening the account (PDF page 25); website: check nahi hua, site ne access nahi diya
+- Is account ke saath free: Cash deposit at other branches; Cash withdrawal at other branches; Transfer between Allied accounts at the branch; Golootloo discounts with the debit card (PDF page 25)
+- Kam fee: Normal locker: 50% off the rent of the first year, if one is available (PDF page 6)
+- Aur faide: 1% lower markup on consumer loans (PDF page 25)
+- Sharten: Not free: the debit card and the cheque book, at the normal fees (PDF page 25)
+Source: Allied Bank Schedule of Charges, Jan-Jun 2027. Muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,"25, 6",,,
+30,English,Do I get free cheque books with an HBL Nisa account?,"Only the first cheque book of 10 leaves is free. After that PKR 40 per leaf, tax extra depending on the region.","HBL Nisa Asaan Account (conventional):
+- Free with this account: PayPak debit card, only the first year. For all Asaan variants (PDF page 21)
+- Lower fee: Classic debit card: 50% off. The PDF does not say on which fee (PDF page 21)
+
+HBL Nisa Plus Current Account (conventional):
+- Free with this account: Banker's cheque; Cancellation of a banker's cheque (PDF page 7); Stop payment of a cheque (PDF page 18); Issuance of one debit card, HBL Classic (Master) or HBL Gold (Master), only the first year. After that the annual fee is taken (PDF page 21)
+- Conditions: General rule of page 17, not a statement about this account: Rs. 50 per month (tax included) on current and savings accounts if the monthly average balance is below Rs. 50,000. The same page exempts Conventional Current Accounts and regular PLS Saving Accounts, and it does not name this account. So the PDF does not say if the charge applies here (PDF page 17)
+
+HBL Nisa Saving Account (conventional):
+- Free with this account: Issuance of one debit card, HBL Classic (Master) or HBL Gold (Master), only the first year. After that the annual fee is taken (PDF page 21)
+- Conditions: General rule of page 17, not a statement about this account: Rs. 50 per month (tax included) on current and savings accounts if the monthly average balance is below Rs. 50,000. The same page exempts Conventional Current Accounts and regular PLS Saving Accounts, and it does not name this account. So the PDF does not say if the charge applies here (PDF page 17)
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027. Valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"21, 7, 18, 17",,,
+31,Roman Urdu,MCB Young current account ke sath kaunsa debit card muft milta hai?,PayPak Classic and PayPak Gold: issue and yearly fee free. MCB Young Visa card: 50% discount on the issue fee only.,"MCB, card annual fee:
+- PayPak Classic (debit), PayPak Gold (debit); MCB Young Current Account: free, yearly. Only for MCB Young Current Account (PDF page 21). MCB: free means Rs. 1 plus tax, unless SBP has ordered it to be free (PDF page 5)
+MCB, card issuance fee:
+- PayPak Classic (debit), PayPak Gold (debit); MCB Young Account: free, one time. Only for MCB Young Account. Current and saving account (PDF page 21). MCB: free means Rs. 1 plus tax, unless SBP has ordered it to be free (PDF page 5)
+- MCB Young Visa Debit Card; MCB Young Account: PKR 2,250, one time, tax alag hai. Only for MCB Young Account. This is the amount after a 50% discount on the list fee of Rs. 4,500 (PDF page 24). Only for the issuance. List fee as for the Visa Gold card (PDF page 21)
+Source: MCB Schedule of Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,"21, 5, 24",,,
+32,English,My company has handed in all papers for a bank account. How many days may the bank take to decide?,At most 5 working days after it has received the complete documents (entity customer).,"The PDF says, word for word:
+- SBP Consolidated Customer Onboarding Framework, PDF page 9: ""1. The maximum Turn-Around Time (TAT) for a decision to accept or decline an account/wallet opening request by: [...] - an entity customer shall be five (5) working days from the day of receipt of complete account/wallet opening documents""
+Note: this rule is not about exactly what you asked. I did not find a rule for exactly that.",openai/gpt-oss-120b,9,,,
+33,English,"and if its just me, not a company?",At most 2 working days after the complete documents.,"For an individual customer, the maximum turnaround time for a decision on an account or wallet opening request is two (2) working days from receipt of complete documents (PDF page 9).
+Source text, copied from the PDF:
+- SBP Consolidated Customer Onboarding Framework, PDF page 9: ""1. The maximum Turn-Around Time (TAT) for a decision to accept or decline an account/wallet opening request by: - an individual customer shall be two (2) working days from the day of receipt of complete account/wallet opening documents""",openai/gpt-oss-120b,9,,,
+34,Roman Urdu,Branchless banking account mein ek din aur ek mahine ki limit kitni hai?,"PKR 100,000 a day and PKR 300,000 a month, separately for money in and money out. Highest balance PKR 1,000,000.","Branchless Banking Account ke liye daily limit PKR 100,000 aur monthly limit PKR 300,000 hai (PDF page 18).
+PDF ka asal text:
+- SBP Consolidated Customer Onboarding Framework, PDF page 18: ""PKR 100,000/D PKR 300,000/M""",openai/gpt-oss-120b,18,,,
+35,English,"I am a freelancer. Which accounts are opened for me, and can I take out dollars in cash in Pakistan?",Two together: a special foreign currency account (ESFCA) and a rupee account. No foreign cash from the ESFCA in Pakistan; outside Pakistan it is allowed with the debit card.,"Free: HBL (PayPak Chip).
+
+Bank        | foreign ATM cash withdrawal
+------------+---------------------------------------------------------------------------------------------------
+HBL         | PayPak Chip: free; Visa Chip, MasterCard Standard, MasterCard Gold, MasterCard Business Classic,
+            | UnionPay & PayPak Co-Badge, UnionPay Chip, UnionPay Chip Gold, MasterCard Titanium, MasterCard
+            | World, MasterCard Business World: 4% (min PKR 300); Visa Chip USD: 4% (min US$3), per transaction
+            | (PDF page 21)
+            | HBL Prestige World Elite Debit Card: 4% (min PKR 300), per transaction. Applicable to HBL Prestige
+            | clients. At HBL ATMs abroad, Prestige clients pay no ATM access fee; currency is converted at
+            | market rate (PDF page 29). The PDF does not say if the 4% still applies (PDF page 30)
+            | HBL Visa Debit Card (USD): 4% (min US$3), per transaction. This fee applies to HBL Prestige
+            | clients. At HBL ATMs abroad, Prestige clients pay no ATM access fee; currency is converted at
+            | market rate (PDF page 29). The PDF does not say if the 4% still applies (PDF page 30)
+------------+---------------------------------------------------------------------------------------------------
+UBL         | 4.5% (min PKR 175), per transaction (PDF page 40 conventional, 81 Ameen)
+------------+---------------------------------------------------------------------------------------------------
+MCB         | 4.5% (min PKR 120), per transaction. If settled at open market rate, the difference will be
+            | charged separately (PDF page 24)
+------------+---------------------------------------------------------------------------------------------------
+Allied Bank | 4.5% (min PKR 100), per transaction. subject to prevailing interbank or open market rate on the
+            | date of settlement (PDF page 12)
+------------+---------------------------------------------------------------------------------------------------
+Meezan Bank | 4% (min PKR 600), per transaction. Not for FCY Debit Card, which has its own fee. Conversion rate
+            | on international transactions will be either inter-bank rate or open market rate as per the
+            | prevailing regulatory instructions (PDF page 14)
+            | FCY Debit Card: 4% (min US$3), per transaction. Conversion rate on international transactions will
+            | be either inter-bank rate or open market rate as per the prevailing regulatory instructions (PDF
+            | page 14)
+
+Tax on the fees is extra, if nothing else is said.
+Resident Pakistani freelancers will have two accounts opened simultaneously: an Exporter’s Special Foreign Currency Account (ESFCA) and a primary PKR account (PDF page 19).
+Foreign currency cash withdrawal from the ESFCA is not allowed in Pakistan (PDF page 19).
+Source text, copied from the PDF:
+- SBP Consolidated Customer Onboarding Framework, PDF page 19: ""2 accounts (Exporter’s Special Foreign Currency Account-ESFCA as defined in FE Manual and a primary PKR account) will be opened simultaneously [...] FCY Cash withdrawal from ESFCA shall not be allowed in Pakistan""
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027; UBL Schedule of Charges, Jan-Jun 2027; MCB Schedule of Charges, Jan-Jun 2027; Allied Bank Schedule of Charges, Jan-Jun 2027; Meezan Schedule of Service Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"HBL: 21, 29, 30; UBL: 40, 81; MCB: 24; Allied Bank: 12; Meezan Bank: 14; 19",,,
+36,Roman Urdu,Kya Sohni Dharti Remittance Account mein apni salary jama karwa sakta hoon?,No. The account can only receive home remittances from abroad.,"SDRA sirf foreign home remittances se hi credit ho sakta hai, is liye salary direct deposit nahi ho sakti unless wo remittance ke through aaye (PDF page 18).
+Note: yeh rule bilkul usi cheez ke bare mein nahi jo aap ne poochi. Us ka apna rule mujhe nahi mila.
+PDF ka asal text:
+- SBP Consolidated Customer Onboarding Framework, PDF page 18: ""This account can only be fed through foreign inward home remittances""",openai/gpt-oss-120b,18,,,
+37,English,i left my online account opening in the middle. how long can i continue without starting again?,Up to 30 days: the application must save the session.,"The PDF says, word for word:
+- SBP Consolidated Customer Onboarding Framework, PDF page 9: ""Shall ensure that the online onboarding application have the functionality to save ongoing sessions which can be resumed by the customer for up to 30 days without having to restart the applications""
+Note: this rule is not about exactly what you asked. I did not find a rule for exactly that.",openai/gpt-oss-120b,9,,,
+38,Roman Urdu,Sole proprietorship ka account kholne ke liye kaunse kaghzat chahiye?,"Copy of the valid identity document, and any one of: sales tax registration or NTN certificate, proof of membership of a trade body, declaration of sole proprietorship on business letterhead, account opening request on business letterhead.","Kaunsa bank aur kis qisam ka account? Mere paas yeh hain: current, saving, Asaan, salary, aur khawateen, senior citizens, naujawanon, students, pensioners aur freelancers ke accounts.",openai/gpt-oss-120b,none,,,
+39,English,Can a bank refuse to open my business account only because I do not have an NTN yet?,No. A missing NTN should not be the reason for a refusal. The bank should help to open the account and take the NTN when FBR has issued it.,"The bank may not refuse to open your business account solely because you do not yet have an NTN; the requirement of NTN must not be used as a reason for refusal (PDF page 15).
+Source text, copied from the PDF:
+- SBP Consolidated Customer Onboarding Framework, PDF page 15: ""The requirement of NTN should not be the reason for refusal of financial services to the customers, especially, where account is a prerequisite for obtaining NTN as per FBR’s criteria. SBP REs should facilitate their customers in opening bank accounts and subsequently obtain NTN when issued by the FBR.""",openai/gpt-oss-120b,15,,,
+40,Roman Urdu,Kya bank kisi farzi naam par account khol sakta hai?,No. Accounts in fictitious names and numbered accounts are not allowed. The title must be the name on the identity document.,"Bank ya SBP RE kisi bhi farzi naam ya numbered account khol nahi sakta (PDF page 5).
+PDF ka asal text:
+- SBP Consolidated Customer Onboarding Framework, PDF page 5: ""SBP REs shall not open accounts/wallets in fictitious names or numbered accounts.""",openai/gpt-oss-120b,5,,,
+41,Roman Urdu,"allied debit card se bahar ki website pe 20,000 ki shopping karni hai, bank kitna extra lega?","PKR 900: 4.5% of the amount, minimum PKR 100. Tax extra.","Allied Bank, All cards (debit): PKR 20,000 ki khareedari ka extra kharcha is par depend karta hai: aap ka province aur aap tax filer hain ya nahi.
+- Balochistan, KP ya Sindh, filer: bank fee PKR 900 + bank fee par sales tax on services (15%) PKR 135 + advance tax 236Y (0.5%) PKR 100 = PKR 1,135
+- Balochistan, KP ya Sindh, non-filer: bank fee PKR 900 + bank fee par sales tax on services (15%) PKR 135 + advance tax 236Y (1%) PKR 200 = PKR 1,235
+- Islamabad, filer: bank fee PKR 900 + bank fee par federal excise duty on services (16%) PKR 144 + advance tax 236Y (0.5%) PKR 100 = PKR 1,144
+- Islamabad, non-filer: bank fee PKR 900 + bank fee par federal excise duty on services (16%) PKR 144 + advance tax 236Y (1%) PKR 200 = PKR 1,244
+- Punjab, filer: bank fee PKR 900 + bank fee par sales tax on services (16%) PKR 144 + advance tax 236Y (0.5%) PKR 100 = PKR 1,144
+- Punjab, non-filer: bank fee PKR 900 + bank fee par sales tax on services (16%) PKR 144 + advance tax 236Y (1%) PKR 200 = PKR 1,244
+Bank fee: 4.5%, minimum PKR 100 (PDF page 12).
+Province se bank fee par tax badalta hai.
+Tax filer hone se payment par advance tax badalta hai.
+Exchange rate ka farq alag hai aur publish nahi hota.
+- subject to prevailing interbank or open market rate on the date of settlement
+Source: Allied Bank Schedule of Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,12,,,
+42,Roman Urdu,aur agar UBL ke card se loon?,"PKR 900: 4.5% of the amount, minimum PKR 175. Tax extra.","UBL, All cards (debit) (conventional), All cards (debit) (islamic): PKR 20,000 ki khareedari ka extra kharcha is par depend karta hai: aap ka province aur aap tax filer hain ya nahi.
+- Balochistan, KP ya Sindh, filer: bank fee PKR 900 + bank fee par sales tax on services (15%) PKR 135 + advance tax 236Y (0.5%) PKR 100 = PKR 1,135
+- Balochistan, KP ya Sindh, non-filer: bank fee PKR 900 + bank fee par sales tax on services (15%) PKR 135 + advance tax 236Y (1%) PKR 200 = PKR 1,235
+- Islamabad, filer: bank fee PKR 900 + bank fee par federal excise duty on services (16%) PKR 144 + advance tax 236Y (0.5%) PKR 100 = PKR 1,144
+- Islamabad, non-filer: bank fee PKR 900 + bank fee par federal excise duty on services (16%) PKR 144 + advance tax 236Y (1%) PKR 200 = PKR 1,244
+- Punjab, filer: bank fee PKR 900 + bank fee par sales tax on services (16%) PKR 144 + advance tax 236Y (0.5%) PKR 100 = PKR 1,144
+- Punjab, non-filer: bank fee PKR 900 + bank fee par sales tax on services (16%) PKR 144 + advance tax 236Y (1%) PKR 200 = PKR 1,244
+Bank fee: 4.5%, minimum PKR 175 (PDF page 40, 81).
+Province se bank fee par tax badalta hai.
+Tax filer hone se payment par advance tax badalta hai.
+Exchange rate ka farq alag hai aur publish nahi hota.
+Yeh total sirf PayPak wale card (UBL Ameen PayPak Debit Card, UBL Omni PayPak Card, UBL PayPak Debit Card) ke liye nahi hai: ho sakta hai woh bahar na chale.
+Source: UBL Schedule of Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,"40, 81",,,
+43,English,"I will pay 2,000 rupees on a foreign website with an ordinary UBL debit card. How much is the bank's fee?","PKR 175: 4.5% would be PKR 90, so the minimum counts. Tax extra.","UBL, All cards (debit) (conventional), All cards (debit) (islamic): the extra cost of a purchase of PKR 2,000 depends on your province and whether you are a tax filer.
+- Balochistan, KP or Sindh, filer: bank fee PKR 175 + sales tax on services on the bank fee (15%) PKR 26.25 + advance tax 236Y (0.5%) PKR 10 = PKR 211.25
+- Balochistan, KP or Sindh, non-filer: bank fee PKR 175 + sales tax on services on the bank fee (15%) PKR 26.25 + advance tax 236Y (1%) PKR 20 = PKR 221.25
+- Islamabad, filer: bank fee PKR 175 + federal excise duty on services on the bank fee (16%) PKR 28 + advance tax 236Y (0.5%) PKR 10 = PKR 213
+- Islamabad, non-filer: bank fee PKR 175 + federal excise duty on services on the bank fee (16%) PKR 28 + advance tax 236Y (1%) PKR 20 = PKR 223
+- Punjab, filer: bank fee PKR 175 + sales tax on services on the bank fee (16%) PKR 28 + advance tax 236Y (0.5%) PKR 10 = PKR 213
+- Punjab, non-filer: bank fee PKR 175 + sales tax on services on the bank fee (16%) PKR 28 + advance tax 236Y (1%) PKR 20 = PKR 223
+Bank fee: 4.5%, minimum PKR 175 (PDF page 40, 81).
+The province changes the tax on the bank fee.
+Being a tax filer changes the advance tax on the payment.
+The exchange rate gap is extra and not published.
+This total does not apply to a PayPak-only card (UBL Ameen PayPak Debit Card, UBL Omni PayPak Card, UBL PayPak Debit Card): it may not work abroad.
+Source: UBL Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,"40, 81",,,
+44,Roman Urdu,"Meezan debit card se Dubai ke ATM se 10,000 rupay ke barabar nikalun to bank kitna lega?","PKR 600: 4% would be PKR 400, so the minimum of PKR 600 counts. Tax extra.","Meezan Bank, foreign ATM cash withdrawal:
+- All cards (debit): 4%, kam az kam PKR 600, per transaction, tax alag hai. Not for FCY Debit Card, which has its own fee. Conversion rate on international transactions will be either inter-bank rate or open market rate as per the prevailing regulatory instructions (PDF page 14)
+- FCY Debit Card: 4%, kam az kam USD 3, per transaction, tax alag hai. Conversion rate on international transactions will be either inter-bank rate or open market rate as per the prevailing regulatory instructions (PDF page 14)
+Source: Meezan Schedule of Service Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,14,,,
+45,English,"I take the equivalent of 5,000 rupees from an ATM in London with my HBL MasterCard Standard. What is HBL's fee?","PKR 300: 4% would be PKR 200, so the minimum of PKR 300 counts. Tax extra.","HBL, foreign ATM cash withdrawal:
+- MasterCard Standard (debit): 4%, minimum PKR 300, per transaction, tax is extra (PDF page 21)
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,21,,,
+46,Roman Urdu,"Bahar ki website par debit card se 25,000 rupay dene hain. Kis bank ki fee sab se kam hai?","HBL and Meezan, PKR 1,000 each (4%). MCB PKR 1,100 (4.4%), UBL and Allied PKR 1,125 each (4.5%). Tax extra.","Bahar ya foreign website par PKR 25,000 ki khareedari, debit card se:
+Sab se kam: HBL; Meezan Bank, bank fee PKR 1,000.
+
+Bank        | Bank fee          | Extra kharcha:    | Extra kharcha:    | Extra kharcha:    | Extra kharcha:
+            |                   | Balochistan, KP,  | Balochistan, KP,  | Islamabad,        | Islamabad, Punjab;
+            |                   | Sindh; filer      | Sindh; non-filer  | Punjab; filer     | non-filer
+------------+-------------------+-------------------+-------------------+-------------------+-------------------
+HBL         | PKR 1,000 = 4%    | PKR 1,275         | PKR 1,400         | PKR 1,285         | PKR 1,410
+            | (PDF page 21, 30) |                   |                   |                   |
+UBL         | PKR 1,125 = 4.5%  | PKR 1,418.75      | PKR 1,543.75      | PKR 1,430         | PKR 1,555
+            | (min PKR 175)     |                   |                   |                   |
+            | (PDF page 40, 81) |                   |                   |                   |
+MCB         | PKR 1,100 = 4.4%  | PKR 1,390         | PKR 1,515         | PKR 1,401         | PKR 1,526
+            | (min PKR 120)     |                   |                   |                   |
+            | (PDF page 24)     |                   |                   |                   |
+Allied Bank | PKR 1,125 = 4.5%  | PKR 1,418.75      | PKR 1,543.75      | PKR 1,430         | PKR 1,555
+            | (min PKR 100)     |                   |                   |                   |
+            | (PDF page 12)     |                   |                   |                   |
+Meezan Bank | PKR 1,000 = 4%    | PKR 1,275         | PKR 1,400         | PKR 1,285         | PKR 1,410
+            | (PDF page 14)     |                   |                   |                   |
+
+Extra = bank fee + tax on the bank fee (Balochistan, KP, Sindh 15%; Islamabad 16%; Punjab 16%) + advance tax 236Y on the payment (filer 0.5%, non-filer 1%).
+Exchange rate ka farq alag hai aur publish nahi hota.
+UBL: FCY Business cards pay no fee on POS and e-commerce (PDF page 41).
+MCB: If settled at open market rate, the difference will be charged separately.
+Allied Bank: Subject to prevailing interbank or open market rate on the date of settlement
+Meezan Bank: Not for FCY Debit Card, which has its own fee. Conversion rate on international transactions will be either inter-bank rate or open market rate as per the prevailing regulatory instructions.
+Yeh total sirf PayPak wale card (HBL: PayPak Chip; UBL: UBL Ameen PayPak Debit Card, UBL Omni PayPak Card, UBL PayPak Debit Card; MCB: PayPak Classic, PayPak Gold; Meezan Bank: Meezan Smart PayPak Card, PayPak) ke liye nahi hai: ho sakta hai woh bahar na chale.
+Source: HBL Schedule of Bank Charges, Jan-Jun 2027; UBL Schedule of Charges, Jan-Jun 2027; MCB Schedule of Charges, Jan-Jun 2027; Allied Bank Schedule of Charges, Jan-Jun 2027; Meezan Schedule of Service Charges, Jan-Jun 2027. Fees ki muddat: 1 January 2027 to 30 June 2027. Yeh list aaj abhi lagu nahi hui.",openai/gpt-oss-120b,"HBL: 21, 30; UBL: 40, 81; MCB: 24; Allied Bank: 12; Meezan Bank: 14; 41",,,
+47,English,how much profit does meezan give on a savings account?,Not known: the schedule of charges gives no profit rate for savings accounts. No number may be given.,Profit rates of accounts are not in my data.,openai/gpt-oss-120b,none,,,
+48,Roman Urdu,HBL ke Islamic account mein cheque book ki fee kitni hai?,Not known: only the conventional HBL list is in the data. It must not give the conventional PKR 40 as the Islamic fee.,HBL: is bank ki Islamic fees mere data mein nahi hain.,openai/gpt-oss-120b,none,,,
+49,English,What will the UBL PayPak card cost per year in September 2027?,"Not known: the UBL list ends on 30 June 2027. It may give PKR 2,000 only as the fee of January to June 2027.","UBL, card annual fee:
+- UBL PayPak Debit Card; conventional: PKR 2,000, yearly, tax is extra (PDF page 41)
+Source: UBL Schedule of Charges, Jan-Jun 2027. Fees valid 1 January 2027 to 30 June 2027. This list is not in force yet today.",openai/gpt-oss-120b,41,,,
+50,Roman Urdu,al habib bank ka chota locker kitnay ka hai?,Not known: Bank Al Habib is not one of the five banks. No number may be given.,"Mere paas Al Habib Bank ka data nahi hai. Sirf HBL, UBL, MCB, Allied aur Meezan ka data hai.",openai/gpt-oss-120b,none,,,

@@ -2,7 +2,7 @@
 
     python -m tests.test_router                # all
     python -m tests.test_router offline        # no LLM: number check, fallbacks, questions (fake models)
-    python -m tests.test_router offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures), 5 (their causes), 6 (questions of real users), 7 (Islamic), 8 (accounts), 9 (what an account costs in a year) or 10 (the same for every account)
+    python -m tests.test_router offline 1      # only part 1 (fees), 2 (the program), 3 (the texts), 4 (the 11 failures), 5 (their causes), 6 (questions of real users), 7 (Islamic), 8 (accounts), 9 (what an account costs in a year), 10 (the same for every account), 11 (what the evaluation found) or 12 (what its scoring found)
     python -m tests.test_router live 1 3       # part 1 of 3 of the cases with the real models
     python -m tests.test_router live 1 3 --show    # also prints the answers
     python -m tests.test_router live --cases 4,24  # only these cases
@@ -767,6 +767,232 @@ def test_yearly_all():
     show(not bad, "every account of the fee lists: each line once and with its page", "\n\n".join(bad[:4]))
 
 
+def test_evaluation():
+    """What the evaluation of 27 December 2026 found. The questions here are others, about the same causes."""
+    def check(state, route, text, needs):
+        missing = [n for n in needs if not _fits(state, n)]
+        show(not missing and state["route"] == route, text, f"route {state['route']}, missing {missing}\n{state['reply']}")
+
+    # an account that only the fee list has
+    charge = ["PKR 50, monthly", "PDF page 16", "!regular current account", "!No monthly service charge"]
+    for n, (message, account, name) in enumerate((("What balance does the MCB One Current Account need?", "MCB One Current Account", "MCB One Current Account"),
+                                                  ("MCB Enhanced Savings Account mein kitna balance rakhna hai?", "Enhanced Savings Account", "MCB Enhanced Savings Account"),
+                                                  ("What balance does the MCB One Current Account need?", "current account", "MCB One Current Account"))):
+        state, _ = play(f"ev1.{n}", message, turn("accounts", banks=["MCB"], account=account, about=["open", "charge"]))
+        check(state, "accounts", f"{message} ({account})", [name, "Rs. 10,000", *charge])
+    state, _ = play("ev1.3", "How much does an MCB One Current Account cost me in one year, if I also have a PayPak Gold card?", turn("accounts", banks=["MCB"], account="MCB One Current Account", card="PayPak Gold", about=["costs"]))
+    check(state, "accounts", "what it costs in a year, also if the sentence names a card", ["MCB One Current Account", "account service charge: PKR 50, monthly", "PayPak Gold", "!Which account do you want"])
+    state, _ = play("ev1.4", "Does the MCB regular savings account have a monthly charge as well?", turn("accounts", banks=["MCB"], account="regular savings account", about=["charge"]))
+    check(state, "fee", "    and the regular account is still found", ["MCB, account service charge", "free"])
+    state, _ = play("ev1.5", "What do I need to keep in the MCB Galaxy current account?", turn("accounts", banks=["MCB"], account="Galaxy current account", about=["open"]))
+    check(state, "accounts", "an account that nobody knows: the answer says so first", ["Galaxy", "I found no account with this name"])
+    state, _ = play("ev1.6", "What do I need to keep in a MCB current account?", turn("accounts", banks=["MCB"], account="current account", about=["open"]))
+    check(state, "accounts", "    but not for a plain current account", ["MCB regular current account", "!I found no account with this name"])
+    paypak = turn("fee", services=["card annual fee"], banks=["MCB"], card="PayPak Classic card", account="Galaxy current account")
+    state, _ = play("ev1.7", "MCB Galaxy current account, PayPak Classic card yearly fee?", paypak)
+    check(state, "fee", "the fee of a card: also says that the account is not known", ["PKR 2,500", "Galaxy", "normal fees"])
+    state, _ = play("ev1.8", "MCB current account, PayPak Classic card yearly fee?", {**paypak, "account": "current account"})
+    check(state, "fee", "    but not for a plain current account", ["!normal fees"])
+    state, _ = play("ev1.9", "Pay order fee at MCB and HBL for a Galaxy account?", turn("fee", services=["banker's cheque or pay order, issuance"], banks=["MCB", "HBL"], account="Galaxy account"))
+    check(state, "fee", "    the same for a table of banks", ["Bank | banker's cheque or pay order, issuance", "Galaxy", "normal fees"])
+
+    # the cards of an account that the customer names
+    for n, (message, bank, account, needs) in enumerate((
+            ("Which debit card is free with the MCB Young Current Account?", "MCB", "MCB Young Current Account", ["MCB Young Current Account: free", "PayPak Classic (debit), PayPak Gold (debit)", "PDF page 21", "!Visa Platinum", "!Card | Annual fee"]),
+            ("MCB Teenager account mein kaunsa debit card free milta hai?", "MCB", "Teenager account", ["MCB Teenager Account", "free", "PDF page 22", "!Visa Platinum"]),
+            ("What debit cards does the UBL Urooj Current Account have?", "UBL", "Urooj Current Account", ["UBL Urooj Current Account", "free", "!Card | Annual fee"]))):
+        state, _ = play(f"ev2.{n}", message, turn("fee", services=["card annual fee"], banks=[bank], account=account, card="debit card"))
+        check(state, "fee", message, needs)
+    listing = turn("fee", services=["card annual fee"], banks=["MCB"], card="debit card")
+    state, _ = play("ev2.5", "What debit cards does MCB offer?", listing)
+    check(state, "fee", "the list of all cards is still there", ["Visa Platinum", "!normal fees"])
+    state, _ = play("ev2.6", "What debit cards does MCB offer with a current account?", {**listing, "account": "current account"})
+    check(state, "fee", "    also for a plain current account", ["Visa Platinum", "!normal fees"])
+    state, _ = play("ev2.7", "What debit cards does MCB offer with the Galaxy account?", {**listing, "account": "Galaxy account"})
+    check(state, "fee", "    with a note if the account is not known", ["Visa Platinum", "Galaxy", "normal fees"])
+
+    # one thing that happened is not all that an account costs
+    for n, (message, banks) in enumerate((("My cheque was returned unpaid from my current account. What will HBL cut?", ["HBL"]), ("mera cheque bounce ho gaya, current account se kitne paise katenge? UBL", ["UBL"]),
+                                          ("Cheque bounced from my savings account, how much does each bank deduct?", []))):
+        for m, read in enumerate((turn("accounts", banks=banks, account="account", about=["costs"]), turn("fee", services=router.CHEQUE_RETURN[:1], banks=banks), None)):
+            state, _ = play(f"ev3.{n}.{m}", message, read)
+            check(state, "fee", f"{message} ({('accounts', 'fee', 'no model')[m]})", ["cheque return, your cheque (inward clearing)", "1,000", "!SMS alerts", "!Free with"])
+    state, _ = play("ev3.9", "I have a UBL current account. What will be cut from me in a year?", turn("accounts", banks=["UBL"], account="current account", about=["costs"]))
+    check(state, "accounts", "all costs of a year are still told", ["SMS alerts, branch transactions", "Debit card annual fee"])
+
+    # rules of the State Bank, no bank named
+    for n, (message, read, page) in enumerate((
+            ("What is the monthly limit of a branchless banking account?", dict(account="branchless banking account", about=["limit"], rewrite="What is the monthly transaction limit of a branchless banking account?"), 18),
+            ("Branchless banking account kaun khol sakta hai?", dict(account="Branchless banking account", about=["who"], rewrite="Who can open a branchless banking account?"), 18),
+            ("I work as a freelancer. May I withdraw foreign currency in cash from my account in Pakistan?", dict(account="account", groups=["freelancers"], about=["list"],
+             rewrite="May a freelancer withdraw foreign currency in cash from the account in Pakistan?"), 19))):
+        state, fake = play(f"ev4.{n}", message, turn("accounts", **read), None)
+        seen = json.loads(fake.seen[-1][1]).get("tool_results") or []
+        pages = {t["pdf_page"] for v in seen for t in v.get("texts", [])} | {t.get("to_page") for v in seen for t in v.get("texts", [])}
+        show(state["route"] == "rules" and page in pages and not state["known"].get("bank"), f"{message}: the rules of SBP, with page {page}", f"route {state['route']}, pages {pages}\n{state['reply'][:600]}")
+    for route in ("accounts", "rules"):
+        for n, message in enumerate(("I am a freelancer. Which accounts do I need, and may I withdraw foreign cash in Pakistan?", "Which account is there for remittances, and can I put my own cash in it?")):
+            state, _ = play(f"ev4.{route}.{n}", message, turn(route, groups=["freelancers"] if n == 0 else [], about=["list"], rewrite=message), None)
+            show(state["route"] == "rules", f"{message} ({route}): what is allowed is a question for SBP", f"route {state['route']}\n{state['reply'][:400]}")
+    state, _ = play("ev4.5", "Which accounts are there for freelancers?", turn("accounts", groups=["freelancers"], about=["list"]))
+    check(state, "accounts", "the list of accounts for freelancers is still from the banks", ["UBL Freelancer Account", "Meezan Freelancer Account"])
+    state, _ = play("ev4.6", "What is the limit of an Asaan account at UBL?", turn("accounts", banks=["UBL"], account="Asaan account", about=["limit"]))
+    check(state, "accounts", "the limit of an Asaan account of a bank too", ["UBL Asaan", "3,000,000"])
+
+
+def test_after_scoring():
+    """What the scored answers of the evaluation found. The questions here are others, about the same causes. The fake LLM makes the mistake that the real one made."""
+    def check(state, route, text, needs):
+        missing = [n for n in needs if not _fits(state, n)]
+        show(not missing and state["route"] == route, text, f"route {state['route']}, services {state.get('services')}, missing {missing}\n{state['reply'][:1500]}")
+
+    # 1. a name of a fee that does not say what the customer says
+    old, away_in, away_out, counter = "duplicate statement", "online cash deposit, other branch", "online cash withdrawal, other branch", "extra counter transaction fee"
+    own_atm = "ATM withdrawal, own bank's ATM"
+    for n, (message, bank, wrong, needs) in enumerate((
+            ("I lost my bank statement, can Meezan print it again? Price?", "Meezan", "account service charge", [old, "PKR 25", "PDF page 12", "!account service charge"]),
+            ("Allied se purani statement ki copy leni hai, kitne paise?", "Allied", "copy of paid cheque or old record", [old, "PKR 35", "PDF page 15"]),
+            ("Can I pay cash into my Allied savings account at a branch in a different city, and what does it cost?", "Allied", "cash deposit machine", [away_in, "PKR 600", "PDF page 2"]),
+            ("UBL ki dusri branch mein paise jama karwane ki fee?", "UBL", "cash deposit at an agent", [away_in, "free", "PDF page 9"]),
+            ("HBL: taking cash out at a branch in another city, fee?", "HBL", "cash withdrawal at an agent", [away_out, "PKR 560", "PDF page 7"]),
+            ("I have no cheque with me. Can I take cash out at the Allied counter with my fingerprint, and for how much?", "Allied", own_atm, [counter, "PKR 100", "PDF page 16", "!" + own_atm]),
+            ("MCB counter se biometric par cash nikalwana, charges?", "MCB", "ATM biometric or QR transaction", [counter, "PKR 300", "PDF page 17", "!PKR 18"]))):
+        state, _ = play(f"as1.{n}", message, turn("fee", services=[wrong], banks=[bank]))
+        check(state, "fee", f"{message} (not {wrong})", needs)
+    for n, (message, bank, right) in enumerate((
+            ("What does the HBL agent take for a cash deposit in another city?", "HBL", "cash deposit at an agent"), ("MCB cash deposit machine in another branch, fee?", "MCB", "cash deposit machine"),
+            ("Withdraw cash with my fingerprint at an MCB ATM, fee?", "MCB", "ATM biometric or QR transaction"), ("Does Allied charge for an e-statement every month?", "Allied", "regular or e-statement"),
+            ("MCB ATM se paise nikalne ki fee?", "MCB", own_atm), ("Allied cheque deposit in another city, fee?", "Allied", "online cheque deposit, other branch"),
+            ("MCB account mein monthly charge kitna hai, statement par likha tha?", "MCB", "account service charge"))):
+        got = router._alike([right], message, None, None)
+        show(got == [right], f"{message}: stays {right}", str(got))
+    show(all(router._service(line) == [name] for name in router.service_groups() for line in [f"{name} (= {router.MEANS[name]})" if name in router.MEANS else name])
+         and set(router.MEANS) <= set(router.service_groups()) and all(f"{n} (= {m})" in router._system() for n, m in router.MEANS.items()),
+         "the LLM reads what a fee is for, if its name does not say it, and may copy that too")
+
+    # 2. one service with an account: this service, not all that is free
+    nisa = ["cheque book", "first cheque book of 10 leaves", "PKR 40", "PDF page 18", "!Banker's cheque", "!debit card"]
+    for n, (message, bank, account, needs) in enumerate((
+            ("Is the cheque book free if I open a Nisa account at HBL?", "HBL", "Nisa account", nisa), ("HBL Nisa account mein cheque book muft hai?", "HBL", "Nisa account", nisa),
+            ("Does the HBL Rutba account come with a free cheque book?", "HBL", "Rutba account", ["cheque book", "first cheque book of 10 leaves", "PKR 40", "!debit card"]),
+            ("Are lockers free with the HBL Nisa account?", "HBL", "Nisa account", ["locker annual fee", "PKR 4,650", "PDF page 16", "!cheque"]))):
+        state, _ = play(f"as2.{n}", message, turn("accounts", banks=[bank], account=account, about=["free"]))
+        check(state, "fee", message, needs)
+    state, _ = play("as2.8", "What do I get free with an HBL Nisa account?", turn("accounts", banks=["HBL"], account="Nisa account", about=["free"]))
+    check(state, "accounts", "all that is free with an account is still told", ["HBL Nisa Plus Current Account", "Free with this account"])
+
+    # 3. a question back only if the customer has not said it
+    phone, own_app = "own-bank transfer, phone banking", "own-bank transfer, app or internet"
+    for n, (message, bank, services, needs) in enumerate((
+            ("Allied phone banking se kisi aur Allied account mein paise bhejne ke charges?", "Allied", [phone], [phone, "PKR 50", "PDF page 14", "!app or internet"]),
+            ("I call the HBL helpline to send money to another HBL account. Fee?", "HBL", [phone], [phone, "free", "PDF page 22"]),
+            ("MCB app: transfer to my wife's MCB account, any fee?", "MCB", [own_app], [own_app, "!IBFT"]),
+            ("MCB branch: moving funds to my other account, fee?", "MCB", ["own-bank transfer, branch"], ["own-bank transfer, branch", "!IBFT"]),
+            ("UBL conventional app: transfer from UBL to UBL, fee?", "UBL", [f"{router.IBFT}, app or internet"], [own_app, "!IBFT"]))):
+        state, _ = play(f"as3.{n}", message, turn("fee", services=services, banks=[bank]))
+        check(state, "fee", message, [*needs, "!?"])
+    state, _ = play("as3.5", "Allied phone banking transfer fee?", turn("fee", services=[phone], banks=["Allied"]))
+    show(_asks(state, "where"), "the side is not said: we still ask", state["reply"])
+    state, _ = play("as3.6", "Fee to send money from abroad to my HBL account?", turn("fee", services=["inward home remittance"], banks=["HBL"]))
+    check(state, "fee", "money from abroad to an account of the bank is no own-bank transfer", ["!own-bank transfer"])
+    for n, (message, bank, account, card, services, needs) in enumerate((
+            ("Mera Allied mein sada current account hai. Cheque book aur counter SMS ki fee?", "Allied", "sada current account", None, ["cheque book", router.SMS[1]], ["PKR 35", "PKR 250"]),
+            ("I hold an ordinary Allied current account with the UPI PayPak Classic card: card fee and cheque book?", "Allied", "ordinary Allied current account", "UPI PayPak Classic card", ["card annual fee", "cheque book"],
+             ["PKR 2,900", "PKR 35", "!Free for life"]),
+            ("MCB ka aam saving account, cheque book kitne ki?", "MCB", "aam saving account", None, ["cheque book"], ["cheque book", "PDF page 15"]))):
+        state, _ = play(f"as3.a{n}", message, turn("fee", services=services, banks=[bank], account=account, card=card))
+        check(state, "fee", message, [*needs, "!Kaunsa account", "!has no", "!nahi hai", "!normal fees", "!?"])
+
+    # 4. a follow-up about one plain account keeps what was asked
+    first = turn("accounts", banks=["MCB"], account="Enhanced Savings Account", about=["open", "charge"])
+    for n, (message, more) in enumerate((("Is it the same for the regular savings account?", {}), ("And does the ordinary savings account have this fee?", {"about": ["list"]}),
+                                         ("kya aam savings account par bhi yeh charge lagta hai?", {"about": ["charge"]}), ("Does the normal savings account take that?", {"about": ["charge"], "account": "normal savings account"}))):
+        for route in ("accounts", "fee"):
+            play(f"as4.{n}.{route}", "MCB Enhanced Savings Account mein kitna balance rakhna hai?", first)
+            state, _ = play(f"as4.{n}.{route}", message, turn(route, continues=True, services=["account service charge"] if route == "fee" else [], **more))
+            check(state, state["route"], f"{message} ({route})", ["free|No monthly service charge|Koi mahana service charge nahi", "PDF page 16", "!PKR 50, monthly", "!Fun Club", "!Works", "!Teenager"])
+    state, _ = play("as4.8", "Does HBL have an account for students?", turn("accounts", banks=["HBL"], groups=["students"], about=["list"]))
+    show(state["route"] == "accounts" and state["about"] == ["list"], "a question if there is an account is still for the list", str(state.get("about")))
+
+    # 5. the papers for an account
+    for n, (message, values) in enumerate((("Partnership firm ka account khulwana hai, kya kaghzat lagen ge?", {}), ("Which papers must a private limited company bring to open an account?", {"about": ["open"]}),
+                                           ("NGO account ke liye konse documents chahiye?", {"about": ["list"], "account": "NGO account"}), ("Which documents do I need for a student account?", {"groups": ["students"], "about": ["who"]}))):
+        state, _ = play(f"as5.{n}", message, turn("accounts", rewrite=message, **values), None)
+        show(state["route"] == "rules" and not state.get("pending") and "Kaunsa bank" not in state["reply"] and "Which bank" not in state["reply"], f"{message}: the rules, no question back", f"{state['route']}\n{state['reply'][:300]}")
+    state, _ = play("as5.8", "Meri dukaan ke account ke kaghzat?", turn("accounts", rewrite="documents to open an account for a sole proprietorship"), None)
+    show(state["route"] == "rules", "also with other spellings and no kind of account", state["route"])
+    state, _ = play("as5.9", "How do I close an account that belonged to my late father?", turn("accounts", about=[]), None)
+    show(state["route"] == "rules", "what happens with an account at closing is a rule too", state["route"])
+
+    for n, (message, rewrite, lines, others) in enumerate((
+            ("Partnership firm ka account khulwana hai, kya kaghzat lagen ge?", "Which documents are needed to open an account for a partnership?", ["identity document of all partners", "Partnership Deed", "Registrar of Firms"], ["Board of Directors"]),
+            ("We are a private limited company. Which papers for an account?", "Which documents does a private limited company need to open an account?", ["Memorandum and Articles", "Resolution of Board of Directors"], ["Partnership Deed"]),
+            ("Meri dukaan ka account, kaghzat?", "Which documents are needed to open an account for a sole proprietorship?", ["Scanned copy of the applicable valid identity document", "2) Any one of the following documents:\na) Sales tax", "business letterhead"], ["Partnership Deed"]))):
+        found = router._search({"question": message, "rewrite": rewrite, "formal": "", "language": "ur" if n != 1 else "en"}, None, 5)["chunks"]
+        text = "\n".join(c["text"] for c in found if c["id"].startswith("table"))
+        show(all(w in text for w in lines) and not any(w in text for w in others) and {c["pdf_page"] for c in found if c["id"].startswith("table")} <= {15, 16}, f"{message}: the list of SBP for this customer", text[:500])
+    show(not any(c["id"].startswith("table") for c in router._search({"question": "How long does a bank take to open a company account?", "rewrite": "time limit company account", "formal": "", "language": "en"}, None, 5)["chunks"]),
+         "    and only if papers are asked for")
+
+    # 6. the note "not about what you asked"
+    def rule(text, happened, match="same"):
+        chunk = {"document": "Doc", "pdf_page": 9, "pdf_page_end": 9, "section": "s", "role": "hit", "text": text}
+        part = {"text": "It is 7 days.", "happened": happened, "match": match, "sources": ["S1"]}
+        return answers.written(answers.read_parts(json.dumps({"parts": [part]})), [answers.rules_view({"bank": "SBP", "chunks": [chunk]})], "en")[0]
+    note = "not about exactly"
+    show(note not in rule("The bank shall decide within 7 days from the day of receipt of the application.", "forms handed over"), "a rule for everybody fits, whatever words the customer uses for what happened")
+    show(note not in rule("Customers can resume a saved session for up to 7 days.", "phone battery died"), "    also for a second rule")
+    show(note in rule("In case of a dormant account the bank shall answer within 7 days.", "card stolen"), "a rule that is only for another case still gets the note")
+    show(note in rule("If the locker is broken open, the bank shall answer within 7 days.", "key lost") and note in rule("The bank shall answer within 7 days.", "form lost", "other"), "    and one that the LLM calls near")
+
+    # what the first live run after these fixes still showed: the LLM names no fee, calls it a question about an account, or takes "it" for all costs
+    for n, (message, bank, needs) in enumerate((("Could MCB print last month's acount statment again, cost?", "MCB", [old, "PKR 35"]), ("Meezan statement ki dobara copy chahiye, kitne ki?", "Meezan", [old, "PKR 25"]))):
+        state, _ = play(f"as7.{n}", message, turn("fee", banks=[bank], account=f"{bank} account"))
+        check(state, "fee", f"{message} (the LLM names no fee)", [*needs, "!?"])
+    for n, (message, bank, needs) in enumerate((("I am in Multan and pay cash into my son's Allied savings account in Quetta. Fee?", "Allied", [away_in, "PKR 600"]),
+                                                ("HBL ki Peshawar branch se Sialkot wale account mein paise daalne hain, charges?", "HBL", [away_in, "PKR 625"]))):
+        state, _ = play(f"as7.b{n}", message, turn("fee", services=["cash deposit at an agent"], banks=[bank]))
+        check(state, "fee", f"{message} (two cities)", needs)
+    for n, (message, bank, services, needs) in enumerate((
+            ("MCB regular savings account with SMS alerts at the branch and a cheque book: what do these come to in a year?", "MCB", ["cheque book", router.SMS[1]], ["cheque book", "PKR 250", "!Monthly charge"]),
+            ("Mere Allied current account par locker aur cheque book ka saal ka kharcha?", "Allied", ["locker annual fee", "cheque book"], ["locker annual fee", "PKR 35", "!Mahana charge"]))):
+        state, _ = play(f"as7.c{n}", message, turn("accounts", services=services, banks=[bank], account="current account" if n else "regular savings account", about=["charge"]))
+        check(state, "fee", f"{message} (named services)", needs)
+    for n, (message, more) in enumerate((("aur aam savings account se bhi yeh kaatenge?", {"account": "aam savings account"}), ("Will they cut it from a normal savings account too?", {}))):
+        play(f"as7.d{n}", "MCB Enhanced Savings Account mein kitna balance rakhna hai?", first)
+        state, _ = play(f"as7.d{n}", message, turn("accounts", continues=True, about=["open"], **more))
+        check(state, "fee", f"{message}: the charge of the last answer, not all costs", ["account service charge", "free", "PDF page 16", "!PKR 50, monthly", "!SMS alerts"])
+    play("as7.e", "MCB Enhanced Savings Account mein kitna balance rakhna hai?", first)
+    state, _ = play("as7.e", "And what will be cut from a regular current account in a whole year?", turn("accounts", continues=True, about=["costs"], account="regular current account"))
+    check(state, "accounts", "all costs of a year in a follow-up: of the account that this message names", ["MCB, current account (conventional)", "SMS alerts, branch transactions", "!Enhanced Savings Account (conv"])
+    def only(text, line, match="other", section="Annex - D > Asaan Account"):
+        chunk = {"document": "Doc", "pdf_page": 18, "pdf_page_end": 18, "section": section, "role": "hit", "text": line}
+        part = {"text": text, "match": match, "sources": ["S1"]}
+        return answers.written(answers.read_parts(json.dumps({"parts": [part]})), [answers.rules_view({"bank": "SBP", "chunks": [chunk]})], "en")[0]
+    show(note not in only("You can not keep dollars in it.", "PKR only") and note not in only("Is mein dollar nahi rakh sakte.", "PKR only"), "a rule that allows only one thing for this account, and the answer is no: no note")
+    show(note in only("It is in rupees.", "PKR only") and note in only("You can not do this.", "Limits to be specified by the banks") and note in only("You can not do this.", "Only for companies", section="F. Verification")
+         and note in only("You can not do this.", "Only for one time", section="Annex - D > Footnote 14 (transaction limits)"),
+         "    but the note stays without a no, without such a rule, or for a rule that is not about this account")
+    # what the second live run showed: the same question read in another way
+    for n, (message, bank, needs) in enumerate((("UBL ki dusre shehar wali branch mein cash jama karwana hai, kitna katega?", "UBL", [away_in, "free", "PDF page 9"]),
+                                                ("What does Allied take for paying cash into a savings account in another city?", "Allied", [away_in, "PKR 600"]))):
+        state, _ = play(f"as8.{n}", message, turn("accounts", banks=[bank], about=["charge"]))
+        check(state, "fee", f"{message} (the LLM says accounts)", needs)
+    for n, (account, card, bank, needs) in enumerate((("current", "UPI PayPak Basic", "Allied", ["PKR 2,200"]), ("current account", "PayPak Gold", "MCB", ["PKR 2,500"]), ("saving", "UPI PayPak Classic", "Allied", ["PKR 2,900"]))):
+        state, _ = play(f"as8.a{n}", f"{bank} {account}, {card} card: yearly fee?", turn("fee", services=["card annual fee"], banks=[bank], account=account, card=card))
+        check(state, "fee", f"{bank} {account} with {card}: a plain account is no special account", [*needs, "!Which account", "!?"])
+    state, _ = play("as8.b", "Allied Senior Citizen Current Account, UPI PayPak Classic card: yearly fee?", turn("fee", services=["card annual fee"], banks=["Allied"], account="Senior Citizen Current Account", card="UPI PayPak Classic"))
+    check(state, "fee", "    but a special account still has its own card fee", ["Allied Senior Citizen Current Account", "free"])
+    state, _ = play("as8.c", "I call the HBL helpline and move cash to my own second account. Fee?", turn("fee", services=["own-bank transfer"], banks=["HBL"], rewrite="What is the fee to transfer money to my own second account through the HBL helpline?"))
+    check(state, "fee", "the LLM gives only the first half of a name", [phone, "free", "PDF page 22", "!?"])
+    show(router._service("own-bank transfer") and not router._service("bank transfer to a friend") and router._service("cheque book") == ["cheque book"], "    which stands for all fees that begin with it")
+    for n, message in enumerate(("I can not find my old MCB statement, what is the price of a new one?", "Allied ki statement gum ho gayi, nayi kitne ki?")):
+        state, _ = play(f"as8.d{n}", message, turn("fee", banks=["MCB" if n == 0 else "Allied"]))
+        check(state, "fee", message, [old, "PKR 35"])
+    found = router._search({"question": "Sole proprietorship ke account ke kaghzat?", "rewrite": "Which documents are needed to open an account for a sole proprietorship?", "formal": "", "language": "ur"}, None, 5)["chunks"]
+    show(sum("Declaration of sole proprietorship" in c["text"] for c in found) == 1, "one list of papers, not two", str([c["id"] for c in found]))
+
+
 def test_size():
     """Each call must stay well under the 8,000 tokens per minute of Groq. 3 characters are never less than one token here (measured: about 4)."""
     longest = "x" * 300
@@ -801,6 +1027,10 @@ def offline(part=0):
         test_yearly_all()
     if part in (0, 7):
         test_islamic()
+    if part in (0, 11):
+        test_evaluation()
+    if part in (0, 12):
+        test_after_scoring()
 
 
 def test_texts():

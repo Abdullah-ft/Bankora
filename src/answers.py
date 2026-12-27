@@ -28,6 +28,7 @@ TEXT = {
         "region": "Where are you: Sindh, Punjab, KP, Balochistan or Islamabad?",
         "filer or non-filer": "Are you a tax filer or a non-filer?",
         "no card": "{bank} has no {name!r} in its list. ",
+        "no own fees": "{bank}: this fee list has no own fees for the account {name!r}. These are the normal fees.",
         "unknown bank": "I have no data for {name}. I only have " + BANKS["en"].replace(" or ", " and ") + ".",
         "no islamic": "{bank}: Islamic fees for this bank are not in my data.",
         "not found": "{bank}, {service}: not found in PDF. I could not find this fee, and that does not mean it is free. Please ask the bank.",
@@ -107,6 +108,7 @@ TEXT = {
         "region": "Aap kahan hain: Sindh, Punjab, KP, Balochistan ya Islamabad?",
         "filer or non-filer": "Aap tax filer hain ya non-filer?",
         "no card": "{bank} ki list mein {name!r} nahi hai. ",
+        "no own fees": "{bank}: is fee list mein account {name!r} ki apni fees nahi hain. Yeh normal fees hain.",
         "unknown bank": "Mere paas {name} ka data nahi hai. Sirf " + BANKS["ur"].replace(" ya ", " aur ") + " ka data hai.",
         "no islamic": "{bank}: is bank ki Islamic fees mere data mein nahi hain.",
         "not found": "{bank}, {service}: PDF mein nahi mili. Iska matlab yeh nahi ke yeh free hai. Bank se pooch lein.",
@@ -552,9 +554,20 @@ def left_out(text, sentences, language):
     return list(dict.fromkeys(out))
 
 
+ALLOWS_ONE = r"(?i)\bonly\b|\bshall not\b|\bnot allowed\b"
+SAYS_NO = r"(?i)\b(?:not|cannot|can't|no|nahi|nahin|nhi)\b"
+
+
+def _settles(text, ids, views):
+    """The LLM says no, because the table of SBP allows only one thing for this account ("PKR only"): that is about the question, although the rule does
+    not name what the customer asked for. The program only gives the LLM the rows of the account types that the customer names."""
+    rows = [line for v in views for t in v.get("texts", []) if re.match(r"(?i)Annex - D > (?!.*note)", t["section"]) and t["role"] == "hit" for s, line in t["sentences"].items() if s in ids]
+    return bool(re.search(SAYS_NO, text)) and any(re.search(ALLOWS_ONE, line) for line in rows)
+
+
 def written(parts, views, language, fees_printed=False, happened=()):
     """(the answer, the ids used, what is wrong or None). The program writes the PDF pages, and says so when a rule is not about exactly what was asked.
-    A rule for another case than what happened to the customer is copied, because the LLM can tell it as the customer's own case. A condition that the
+    A rule that only holds in another case ("in case ...") than what happened to the customer is copied, because the LLM can tell it as the customer's own case. A condition that the
     LLM left out is added. happened = what the router LLM found, for a part that does not say it"""
     known = _sources_of(views)
     rules = {s: line for v in views for t in v.get("texts", []) for s, line in t["sentences"].items()}
@@ -571,7 +584,7 @@ def written(parts, views, language, fees_printed=False, happened=()):
         ids = part["sources"] if part["match"] != "none" else []
         if not ids and part["match"] != "none" and re.search(r"\d", text):
             return text, [], "no source is named"
-        near = part["match"] == "other" and bool(ids)
+        near = part["match"] == "other" and bool(ids) and not _settles(text, ids, views)
         if part["document"] and any(s in rules for s in ids):  # the LLM only chooses the documents: its own words could lose a condition
             text = PAPERS
             papers += [s for s in ids if s in rules]
@@ -580,7 +593,7 @@ def written(parts, views, language, fees_printed=False, happened=()):
             events = [part["happened"]] if part["happened"] else []
             if not events and re.search(CONDITION, " ".join(cited)) and set(words(" ".join(cited))) & set(subjects()):
                 events = happened  # a rule about the same subject (locker ...) that only holds in one case
-            if cited and events and not any(_tells_it(e, " ".join(cited)) for e in events):
+            if cited and events and re.search(CONDITION, " ".join(cited)) and not any(_tells_it(e, " ".join(cited)) for e in events):
                 text = "\n".join([say(language, "word for word"), *sources(ids, views, language).split("\n")[1:]])
                 if text not in lines:
                     lines.append(text)

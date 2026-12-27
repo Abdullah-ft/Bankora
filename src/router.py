@@ -33,7 +33,7 @@ from tools import tax
 from tools.common import ALL_CARDS, CARD_TYPES, FILLERS, PAYPAK_NOTE, find_bank, has_fees, words
 from tools.cost_calculator import PURCHASE, cost_calculator
 from tools.fee_lookup import KINDS, fee_lookup
-from tools.regs_search import regs_search
+from tools.regs_search import account_rules, paper_rules, regs_search
 
 ROUTES = {"fee", "cost", "rules", "both", "accounts", "out_of_scope"}
 NOT_COVERED = {"account benefits", "credit card basics"}
@@ -44,9 +44,22 @@ URDU = set("kya hai hain ka ki ke ko se kitna kitni kitne mein par mera meri mer
 SMALL_WORDS = URDU | set("""fee charge cost price what how much is are does do the a an of for at in on to my and or about same tell me please acha batao bata
     batayein hbl ubl mcb allied abl meezan bank card account""".split())
 CHEQUE_RETURN = ["cheque return, your cheque (inward clearing)", "cheque return, a cheque you deposited (outward clearing)"]
+SAYS_BOUNCED = r"(?i)\bche(que|ck)s?\b[^?.]*\b(bounc\w*|dishono\w*|returned)\b|\b(bounc\w*|dishono\w*|returned) che(que|ck)"
 # Services that look alike in the list of names. The customer's own words decide, not the LLM
 STOP_CHEQUE, STOP_BANKERS = "stop payment of a cheque", "stop payment of a banker's cheque, pay order or draft"
 SAYS_BANKERS = r"(?i)\bbanker|pay ?order|\bdraft|cashier|\bdd\b"
+OTHER_PLACE = r"(?i)\b(?:other|another|different|d(?:u|oo)s+r[aeiy]+) (?:city|town|branch|sh[ae]h?[ae]r)|\bout ?station\b"
+NO_CHEQUE = r"(?i)\b(?:without|no) (?:an? |any |my )?che(?:que|ck)|\bche(?:que|ck)(?: book)? k[ae]y? (?:baghair|bagair|bina)|\bche(?:que|ck)-?less|\bbina che(?:que|ck)|biometric|finger|\bthumb|\bangoo?th"
+CASH, PUT_IN, TAKE_OUT = r"(?i)\bcash\b|\bmoney\b|\bpais[aey]+\b|\braq[ae]m", r"(?i)deposit|\bjama\b|\bda+l|\b(?:pay|put)(?:ing)? (?:\w+ )?in", r"(?i)withdr|\bnik[ae]l|\btak(?:e|ing) (?:\w+ )?out\b|\bget\b"
+# (the fee, what all has to be said, what must not be said, the names that an LLM takes instead)
+BY_WORDS = (
+    ("duplicate statement", (r"(?i)\bstate?ments?\b", r"(?i)\bcop(?:y|ies)\b|duplicate|\bagain\b|\bre-?(?:print|issue)|\bnew\b|\bfresh\b|\bna[iy]+\b|\blost\b|\bmisplac|\bgum\b|\bdo?ba+ra\b|\bna[qk][ae]l"), r"(?i)\be-?statement|\bmini\b|\bche(?:que|ck)",
+     {"account service charge", "regular or e-statement", "copy of paid cheque or old record", "other bank certificate", "account maintenance certificate"}),
+    ("extra counter transaction fee", (NO_CHEQUE, TAKE_OUT, CASH, r"(?i)\bbranch|\bcounter|\bteller|\bcashier"), r"(?i)\batm\b|\bmachine|\bagent",
+     {"ATM withdrawal, own bank's ATM", "ATM biometric or QR transaction", "cash withdrawal at an agent", "online cash withdrawal, other branch"}),
+    ("online cash deposit, other branch", (OTHER_PLACE, PUT_IN, CASH), r"(?i)\bagent|\bmachine|\bcdm\b|\batm\b|\bche(?:que|ck)|\bshop|konnect|\bomni", {"cash deposit at an agent", "cash deposit machine", "account service charge"}),
+    ("online cash withdrawal, other branch", (OTHER_PLACE, TAKE_OUT, CASH), r"(?i)\bagent|\bmachine|\batm\b|\bshop|konnect|\bomni|biometric|finger|thumb|\bangoo?th",
+     {"cash withdrawal at an agent", "ATM withdrawal, own bank's ATM", "account service charge"}))
 ATM_ABROAD, ADVANCE_ABROAD = "foreign ATM cash withdrawal", "cash advance abroad"  # a debit card and a credit card
 SAYS_ABROAD = r"(?i)\babroad|foreign(?! currency)|overseas|international|(other|another|different) countr|outside pakistan|\bbahar\b|d(oo|u)sre mulk"
 CITIES = {"Sindh": "karachi hyderabad sukkur larkana nawabshah mirpurkhas",
@@ -55,6 +68,12 @@ CITIES = {"Sindh": "karachi hyderabad sukkur larkana nawabshah mirpurkhas",
           "Islamabad": "islamabad ict"}
 # Moving money. "Other bank" and "other country" have fees with names that look alike, so the program checks the side by the customer's own words
 IBFT, OWN, RAAST = "other-bank transfer (IBFT)", "own-bank transfer", "Raast transfer"
+PHONE, SAYS_PHONE = "phone banking", r"(?i)phone ?banking|\bivr\b|helpline|call cent|\bby (tele)?phone\b|\bi call\b"
+BANK_NAME = r"(?:hbl|ubl|mcb|allied|abl|meezan)(?: bank)?(?: ameen)?"
+OWN_ACCOUNT = r"(?i)\b(?:my|mer[aei]|apn[aei]) (?:own |other |second |d(?:u|oo)s+r[aeiy]+ )+(?:\w+ )?(?:account|khat)"  # only if the LLM also says that it is the same bank
+# "to another Allied account", "Allied ke doosre account mein", "HBL se HBL": the money stays in one bank
+SAYS_SAME_BANK = rf"(?i)\b(?:to|into|in|other|another|different|same|kisi|d(?:u|oo)s+r[aeiy]+)\b(?: [\w']+){{0,3}} {BANK_NAME} (?:account|khat)|\b{BANK_NAME} (?:k[aei] )?(?:kisi |aur |d(?:u|oo)s+r[aeiy]+ )+(?:account|khat)" \
+                 r"|\b(hbl|ubl|mcb|allied|abl|meezan)(?: bank)? (?:to|se) \1\b"
 CHANNELS = {"app or internet": r"online|\bapp\b|internet|mobile|whatsapp|digital", "ATM": r"\batm\b", "branch": r"branch|counter"}
 INSIDE = (IBFT, OWN, RAAST, "large transfer by RTGS", "send money to a CNIC", "money transfer at an agent")
 OUTWARD = ["outward transfer fee, from PKR account", "outward transfer fee, from FCY account"]
@@ -65,6 +84,11 @@ SAYS_OUTSIDE = r"(?i)\babroad|foreign|overseas|international|(other|another|diff
 SAYS_INSIDE = r"(?i)\bpakistan|domestic|\blocal|\bandar\b|\bibft\b|\braast\b|\brtgs\b|\bcnic\b|(other|another|different|same|own) (local )?banks?\b" \
               r"|\bd(u|oo)s?s?r[aeiy]+ banks?\b|\bapn[aei]\b|easypaisa|jazzcash|nayapay|sadapay"
 DONT_KNOW = r"(?i)\b(do ?n.?t|do not|not) (know|sure)|\bno idea|\bnot sure|(pata|maloom|pta) (nahi|nahin|nhi)|(nahi|nahin|nhi) (pata|maloom|pta)"
+# What a fee is for, if its name does not say it. The LLM only sees the names, and a customer uses other words than a fee list
+MEANS = {"duplicate statement": "another copy of an account statement", "extra counter transaction fee": "cash at the branch counter by fingerprint, without a cheque",
+         "online cash deposit, other branch": "cash paid in at another branch or in another city", "online cash withdrawal, other branch": "cash taken out at another branch or in another city",
+         "cash deposit at an agent": "at a shop, not at a branch", "cash withdrawal at an agent": "at a shop, not at a branch", "ATM biometric or QR transaction": "at an ATM without a card",
+         "account service charge": "monthly charge for keeping an account, for example for a low balance", "copy of paid cheque or old record": "not a statement"}
 ALL_BANKS = ["HBL", "UBL", "MCB", "Allied Bank", "Meezan Bank"]
 SAYS_ALL_BANKS = r"(?i)\b(?:all|each|every|which|compare|five|5|har|sab|sabhi|saa?r[aei]|tamam|kis|kin|kaun ?s[aei]|kon ?s[aei]|cheapest|lowest|sast[aei])" \
                  r"(?: of| the| these| five| 5| pakistani| se)* banks?\b|\bbanks? (?:mein|me) se\b"
@@ -80,6 +104,10 @@ ASKS_WHICH_CARDS = r"(?i)\b(what|which|list|names?|kitn[aei]|kaun ?s[aei]|kon ?s
 SAYS_HAS = r"(?i)\b(offers?|ha(ve|s|i|in)|available|provides?|gives?|list|det[aei]|milt[aei]|types?|kinds?)\b"
 SAYS_OFFER = r"(?i)\boffer|available|how many|\blist of|kitn[aei] (debit |credit )?cards?\b"
 OTHER_THAN_LIST = r"(?i)\b(lost|lose|stolen|replace\w*|limit|abroad|foreign|international|bahar|block\w*|atm|best|behtar|ach[aeih]+|benefits?|discounts?|lounge|documents?|my|mer[aie]|use|gum|chori)\b"
+# "Can I take out dollars in cash?": what is allowed. Not "can I open or get an account"
+SAYS_MAY = r"(?i)\b(can|may|am) (i|we|you)\b(?! (please |also )?(open|get|have|choose|apply))|\ballowed\b|\bpermitted\b|\b(?!khol|khul|mil)[a-z]+ sakt[aei]\b"
+PAPERS = r"(?i)\bdocuments?\b|\bpaper(?:s|work)\b|\bk[ae]+gh?a?z\w*|\bdast[ae]+w?v?[ae]+z\w*"
+ONE_ACCOUNT = r"(?i)\b(?:the|that|this|my|your)\b(?: \w+){0,3} (?:account|khata)\b"
 SAYS_FEE = r"(?i)fee|charge|cost|price|annual|free|waiv|cheap|sast|lowest|kharch"
 SAYS_SEND = r"(?i)\b(send|sending|remit|transfer|bhej\w*)\b"
 # What a short message may say besides small words, to choose one of the cases that were shown
@@ -115,7 +143,7 @@ not used, "deceased" for died). Use earlier_messages if it continues. Keep every
 number and name. Add no facts and no guesses.
 formal: for "rules" and "both": 2 to 6 English words that a regulation uses for the persons, things and events in the message, for example \
 "beneficiary remittance" for money that a brother sends home, or "deceased legal heirs" for a father who died. For a search only. Else null.
-services: for "fee", "cost", "both" and "rules" (if a bank fee has to do with it): the 1 to 3 names from the list below that fit, copied exactly, one for each thing whose fee is asked \
+services: for "fee", "cost", "both" and "rules" (if a bank fee has to do with it): the 1 to 3 names from the list below that fit, copied exactly without the words in (= ...), one for each thing whose fee is asked \
 (a late fee and a yearly fee are two things). If the customer tells what happened and not the name of a fee, take the fees for what the bank then \
 has to do, also if the names use other words. "outward transfer", "inward ... remittance" and SWIFT are only for money to or from another country. \
 Money to another bank in Pakistan is IBFT. Else []. A plain "cheque" is one from \
@@ -192,14 +220,15 @@ def service_groups():
 def _system():
     groups = {}
     for name, group in service_groups().items():
-        groups.setdefault(group, []).append(name)
+        groups.setdefault(group, []).append(f"{name} (= {MEANS[name]})" if name in MEANS else name)
     return PROMPT + "\n".join(f"{g}: {'; '.join(names)}" for g, names in groups.items())
 
 
 def _service(name):
-    """The name as it is in the database. A model can change an apostrophe or put the group before it."""
-    name = name.replace("\u2019", "'").replace("\u2011", "-")
-    return next(iter(difflib.get_close_matches(name.split(": ")[-1], service_groups(), 1, 0.9)), None)
+    """The names as they are in the database, [] if there is none. A model can change an apostrophe, put the group before it, or give only the first half: "own-bank transfer"."""
+    name = name.split(" (= ")[0].replace("\u2019", "'").replace("\u2011", "-")
+    name = name.split(": ")[-1]
+    return difflib.get_close_matches(name, service_groups(), 1, 0.9) or [s for s in service_groups() if s.startswith(f"{name}, ")]
 
 
 def _read(text):
@@ -219,7 +248,7 @@ def _read(text):
         amount = None
     return {"language": "ur" if d.get("language") == "ur" else "en", "continues": d.get("continues") is True, "route": d["route"],
             "not_covered": d.get("not_covered") if d.get("not_covered") in NOT_COVERED else None, "rewrite": text_of("rewrite"),
-            "services": list(dict.fromkeys(filter(None, map(_service, list_of("services")))))[:3], "banks": list_of("banks"), "amount": amount,
+            "services": list(dict.fromkeys(s for name in list_of("services") for s in _service(name)))[:3], "banks": list_of("banks"), "amount": amount,
             "about": [t for t in list_of("about") if t in account_facts.TOPICS], "groups": [g for g in list_of("groups") if g in account_facts.GROUPS],
             "happened": list_of("happened"), "dont_know": d.get("dont_know") is True, **{k: text_of(k) for k in ("card", "account", "currency", "region", "filer", "formal", "abroad")}}
 
@@ -249,16 +278,25 @@ def region_of(text):
     return fits[0] if len(fits) == 1 else None
 
 
+def _by_words(text):
+    """[(the fee of BY_WORDS that the text describes, the names that an LLM takes instead)]"""
+    cities = {city for places in CITIES.values() for city in places.split()} - {"ict", "swat"}
+    if len(cities & set(words(text))) > 1:
+        text += " other city"  # "from Karachi to an account in Lahore"
+    return [(right, wrong) for right, needs, but, wrong in BY_WORDS if all(re.search(n, text) for n in needs) and not re.search(but, text)]
+
+
 def _alike(services, question, card, where):
     """The right one of two services that look alike"""
     abroad = where == "outside" or re.search(SAYS_ABROAD, question)
     cash = ADVANCE_ABROAD if re.search(r"(?i)credit card|cash advance", f"{question} {card or ''}") else ATM_ABROAD
-    out = []
+    out, described = [], _by_words(question)
     for s in services:
         if s in (STOP_CHEQUE, STOP_BANKERS):
             s = STOP_BANKERS if re.search(SAYS_BANKERS, question) else STOP_CHEQUE
         elif s in (ATM_ABROAD, ADVANCE_ABROAD) or abroad and s.startswith("ATM withdrawal"):
             s = cash
+        s = next((right for right, wrong in described if s in wrong), s)
         out.append(s)
     return list(dict.fromkeys(out))
 
@@ -287,6 +325,10 @@ def is_urdu(message):
 
 def services_in(text):
     """The service names that share the most words with the text"""
+    if re.search(SAYS_BOUNCED, text):  # no customer says "return"
+        return list(CHEQUE_RETURN)
+    if described := _by_words(text):
+        return [described[0][0]]
     best, said = {}, set(words(text))
     content = said - SMALL_WORDS
     for name in service_groups():
@@ -447,6 +489,10 @@ def _transfers(services, question, where):
     if not moves:
         return services, False
     banks = {find_bank(w)[0] for w in set(words(question)) & {"hbl", "ubl", "mcb", "allied", "abl", "meezan"}}
+    same = not where and len(banks) < 2 and not re.search(SAYS_OUTSIDE, question) and any(s.startswith(INSIDE) for s in moves) \
+        and (re.search(SAYS_SAME_BANK, question) or re.search(OWN_ACCOUNT, question) and all(s.startswith(OWN) for s in moves))
+    if same:
+        where = "inside"
     if not where:
         where = "outside" if re.search(SAYS_OUTSIDE, question) else "inside" if re.search(SAYS_INSIDE, question) or len(banks) > 1 or region_of(question) else None
     if not where:
@@ -457,12 +503,14 @@ def _transfers(services, question, where):
         coming = re.search(r"(?i)receiv|incoming|\binward|\ba(a|y|ye|aye|aya|ata|ate|ati)\b|mangwa|bahar se|from abroad", question)
         return [*rest, *(right or (INWARD if coming else OUTWARD))], False
     right = [s for s in moves if s.startswith(INSIDE)]
-    kinds = [k for k in (IBFT, OWN, RAAST) if any(s.startswith(k) for s in right)]
+    kinds = [OWN] if same else [k for k in (IBFT, OWN, RAAST) if any(s.startswith(k) for s in right)]
     others = [s for s in right if not s.startswith((IBFT, OWN, RAAST))]
     if not right:
         kinds = [OWN if re.search(r"(?i)\b(own|same) bank|\bapn[aei]\b", question) else IBFT]
-    said = [c for c, name in CHANNELS.items() if re.search(f"(?i){name}", question)] or list(CHANNELS)
-    return [*rest, *others, *(s for k in kinds for c in said if (s := f"{k}, {c}") in service_groups())], False
+    said = [c for c, name in CHANNELS.items() if re.search(f"(?i){name}", question)]
+    if re.search(SAYS_PHONE, question) and any(f"{k}, {PHONE}" in service_groups() for k in kinds):
+        said = [c for c in said if c != "app or internet"] + [PHONE]
+    return [*rest, *others, *(s for k in kinds for c in said or CHANNELS if (s := f"{k}, {c}") in service_groups())], False
 
 
 def _new_card(old, new):
@@ -477,17 +525,34 @@ def _about_accounts(new, state, turn, message, value, banks, goes_on, chosen):
     say "fee" or "rules", and the old fee questions stay fee questions."""
     after = goes_on and state.get("route") == "accounts"
     own, groups, types = account_facts.topics_in(message), account_facts.groups_in(message), account_facts.types_in(message)
+    if own == ["list"] and value["account"] and turn["route"] == "accounts" and turn.get("about") and "list" not in turn["about"]:
+        own = turn["about"]  # "Does the ... account have ..." asks about one account, not for a list
+    if own == ["list"] and after and re.search(ONE_ACCOUNT, message):  # "Does the regular account have that charge too?" goes on with the topic
+        own = [t for t in turn.get("about") or [] if t != "list"] or [t for t in state.get("about") or [] if t != "list"] or own
+    if own == ["costs"] and after and re.search(account_facts.BACK, message) and not re.search(account_facts.YEAR, message) and state.get("about") != ["costs"]:
+        own = ["charge"]  # "will they cut it from a normal account too?": the charge of the last answer
+    if after and (types or groups) and not value["account"]:  # the account of the last answer is not the one that this message names
+        new["known"]["account"] = " ".join([*groups, *types, "account"])
     if chosen:
         if not after:
             return {}
         is_it = True
     elif new["listing"]:
         return {}
+    elif turn["route"] == "accounts" and own != ["costs"] and (described := _by_words(message)):
+        return {"route": "fee", "not_covered": None, "services": [described[0][0]]}  # cash into a branch in another city: one fee, whatever the LLM makes of it
+    elif turn["route"] == "accounts" and own != ["costs"] and (re.search(PAPERS, message) or re.search(account_facts.OTHER_SUBJECT, message)
+                                                                    and (not own or own == ["list"] and not re.search(r"(?i)\b(which|what|k(?:a|o)u?n ?s\w+|compar\w*)\b", message))):
+        return {"route": "rules", "not_covered": None, "services": []}  # papers, closing, a refusal: no fact about one account
     else:
         codes = {find_bank(b)[0] for b in new["compare"] or [new["known"].get("bank")]}
 
         def named():
             return account_facts.by_name(message, [p for p in account_facts.products() if p["bank"] in codes])
+        no_bank = turn["route"] in ("accounts", "rules") and own != ["costs"] and not new["known"].get("bank")
+        if no_bank and (re.search(SAYS_MAY, message) and (turn["route"] == "accounts" or not turn["not_covered"])
+                        or turn["route"] == "accounts" and not groups and not types and account_facts._own_name(value["account"])) and not named():
+            return {"route": "rules", "not_covered": None, "services": []}  # no bank and no account of a bank: only SBP can have the answer
         if turn["route"] == "accounts" and own == ["charge"] and not groups and set(types) <= {"current", "saving"} and not (after and state.get("picked")) and not named():
             return {"route": "fee", "services": turn["services"] or ["account service charge"]}  # the fee list has it
         is_it = account_facts.is_about_accounts(message, turn["route"], turn["services"], turn["not_covered"], bool(banks), named) \
@@ -501,6 +566,12 @@ def _about_accounts(new, state, turn, message, value, banks, goes_on, chosen):
         about = state.get("about") or about
     if "costs" in about and re.search(account_facts.ONE_SERVICE, message) and own != ["costs"]:  # one fee, whatever the LLM makes of it
         return {"route": "fee", "services": turn["services"] or services_in(message)}
+    named_fees = [s for s in turn["services"] if s not in account_facts.CHARGES]
+    if (named_fees or "free" in about) and own != ["costs"] and turn["route"] == "accounts" and value["account"] and re.search(account_facts.ONE_SERVICE, message) \
+            and not re.search(account_facts.ALL_THAT_IS_FREE, message):
+        one = named_fees or [s for s in services_in(message) if s not in account_facts.CHARGES] or ["locker annual fee"] * ("locker" in words(message))
+        if one:  # "Is the cheque book free with ...?", "my account with this card and SMS": these services, not the facts about the account
+            return {"route": "fee", "services": one}
     groups = groups or ([] if types else [g for g in turn.get("groups") or []])
     if after and not groups and not types and not value["account"] and not state.get("picked"):
         groups, types = state.get("groups") or [], state.get("types") or []
@@ -676,6 +747,11 @@ def _related(state, views=()):
     return [s for s in dict.fromkeys(more) if s not in chosen and s in service_groups()]
 
 
+def _no_own_fees(state, bank, account):
+    """Said before the normal fees, if the customer named an account that the fee list does not have"""
+    return say(state["language"], "no own fees", bank=bank, name=account)
+
+
 def _question(state, what, options=(), before="", key=None):
     """Asks once. None = already asked, so go on with what we have."""
     mark = key or what
@@ -698,9 +774,13 @@ def _look_up(state, service):
     """fee_lookup with the card or the account that matters for this service"""
     bank, card, account = (state["known"].get(k) for k in ("bank", "card", "account"))
     card = card if service_groups()[service] in CARD_GROUPS else None
+    if card and not set(words(account)) - KINDS - FILLERS:  # "current" is also a word in the names of special accounts, which have their own card fees
+        account = None
     tried = fee_lookup(bank, service, f"{account} {card}" if card and account else card or account)
     if card and account and (tried["status"] == "unknown_name" or not tried.get("rows")):
         tried = fee_lookup(bank, service, card if service_groups()[service] in ("card", "pay_abroad") else account)
+        if fee_lookup(bank, service, account)["status"] == "unknown_name":
+            return {**answers.of_size(tried, state["question"]), "no_account": account}
     return answers.of_size(tried, state["question"])
 
 
@@ -803,6 +883,8 @@ def _side_by_side(state):
         results = {}
         for s in services:
             result = _look_up({**state, "known": known}, s)
+            if result.get("no_account") or result["status"] == "unknown_name" and known.get("account"):
+                texts.append(_no_own_fees(state, name, known["account"]))
             if result.get("guess") or result["status"] == "unknown_name" and known.get("account"):  # never the fee of a special account because a few words fit
                 result = _look_up({**state, "known": {k: v for k, v in known.items() if k != "account"}}, s)
             opened |= _left_open(result)
@@ -812,8 +894,19 @@ def _side_by_side(state):
     table = compare.fees(found, services, language, amount, summed if len(summed) == 2 else ())
     rows = [r for _, results in found for result in results.values() if isinstance(result, dict) for r in [*result.get("rows", []), *result.get("other_rows", [])]]
     unsure = [s for s in services if answers.not_named(state.get("happened"), {"fees": [{"service": s, "condition": r["condition_note"] or ""} for r in rows if r["service"] == s] or [{"service": s}]}, question)]
-    return {"texts": texts, "tables": [table], "valid": _valid([[r] for r in rows], language), "open": {k: v for k, v in opened.items() if k not in ("card", "account")},
+    return {"texts": list(dict.fromkeys(texts)), "tables": [table], "valid": _valid([[r] for r in rows], language), "open": {k: v for k, v in opened.items() if k not in ("card", "account")},
             "missing": [say(language, "other fee", names="; ".join(unsure))] if unsure else []}
+
+
+def _own_cards(state):
+    """True if the fee list has cards of the account that the customer named, False if not. None if no special account of one bank is named"""
+    bank, account = state["known"].get("bank"), state["known"].get("account")
+    if state["compare"] or not account:
+        return None
+    found = [fee_lookup(bank, s, account) for s in (ANNUAL, ISSUE)]
+    if any(r["account"] for f in found for r in f.get("rows", [])):
+        return True
+    return False if any(f["status"] in ("unknown_name", "no_own_fee") for f in found) else None
 
 
 def _cards(state):
@@ -829,6 +922,8 @@ def _cards(state):
             rows += [[r] for r in annual["rows"]]
         else:
             texts.append(say(language, "not found", bank=name, service=ANNUAL))
+    if _own_cards(state) is False:
+        texts.append(_no_own_fees(state, banks[0][0], state["known"]["account"]))
     return {"texts": texts, "tables": tables, "valid": _valid(rows, language),
             "open": {"bank": ALL_BANKS, "card": [r["name"] for t in tables for c in t["compare"] for r in c["rows"]]}}
 
@@ -841,7 +936,7 @@ def fee(state):
         return {}
     if not state["compare"] and (stop := _unknown_bank(state)):
         return stop
-    if state.get("listing"):
+    if state.get("listing") and not _own_cards(state):
         return _cards(state)
     if not state["services"]:
         return _question(state, "service") or {"texts": [say(language, "no service")]}
@@ -880,10 +975,12 @@ def fee(state):
                 return question
             result = _look_up({**state, "known": {k: v for k, v in known.items() if k != "account"}}, service)
         opened |= _left_open(result)
-        if known.get("account") and all(r["status"] == "free" and "balance" in (r["condition_note"] or "").lower() for r in result["rows"]):
-            general = general or [r for r in result["other_rows"] if not r["account_type"]]  # what is paid without this balance
+        if known.get("account") and all(r["status"] == "free" and re.search(r"(?i)balance|at the normal fee", r["condition_note"] or "") for r in result["rows"]):
+            general = general or [r for r in result["other_rows"] if not r["account_type"]]  # what is paid without this balance, or after the first cheque book
         if result["message"] == PAYPAK_NOTE:
             texts.append(say(language, "paypak warning"))
+        if result.get("no_account") and (note := _no_own_fees(state, BANK_NAMES[code], result["no_account"])) not in texts:
+            texts.append(note)
         views.append(answers.fee_view(result, general))
     if views or missing and state.get("happened"):  # also if the bank has no fee with the name that the LLM chose: "key replacement" for a lost key
         related, not_there = _related_views(state, views)
@@ -1015,7 +1112,7 @@ def _search(state, bank, k):
     The search model reads Roman Urdu badly, so such a question can push the right text down. The three best hits of the English rewrite alone are
     then added after the first two."""
     asked = f"{state['question']} {state['rewrite']}"
-    papers = re.search(r"(?i)document|paper|kagh?az|dastaw?v?ez", asked) and not re.search(r"(?i)information|detail|maloomat|malumat", state["question"])
+    papers = re.search(PAPERS, asked) and not re.search(r"(?i)information|detail|maloomat|malumat", state["question"])
     found = regs_search(" ".join(state["question"].split("\n")), f"{state['rewrite']} {state['formal']}".strip(), bank, k + 3 if papers else k)
     if state["language"] == "ur":
         more = regs_search(state["rewrite"], state["formal"], bank, 3)["chunks"]
@@ -1027,6 +1124,11 @@ def _search(state, bank, k):
         left = [c for c in found["chunks"] if "information" not in c["section"].split(" > ")[-1].lower()]
         hits = [c["id"] for c in left if c["role"] == "hit"][:k]
         found["chunks"] = [c for c in left if c["id"] in hits or set(c.get("neighbor_of", [])) & set(hits)] or found["chunks"]
+    if not bank:
+        lists = paper_rules(asked) if papers else []
+        said = {line for c in lists for line in c["text"].split("\n")}  # a text of the search that has the same list again is left out
+        rest = [c for c in found["chunks"] if len(said & set(c["text"].split("\n"))) < 3]
+        found["chunks"] = [*lists, *account_rules(asked), *rest]
     return found
 
 
@@ -1071,7 +1173,9 @@ def _year(state, banks):
     texts = [{"kind": "note", "text": "\n".join(_no_islamic_text(state)), "cases": []}]
     if state["nothing"]:
         return _reply(texts)
-    found = yearly.answer(state["question"], state["known"].get("account"), banks, state["language"])
+    # an account in the newest message comes before one that was named earlier
+    question = state["message"] if account_facts.types_in(state["message"]) or state["account_said"] else state["question"]
+    found = yearly.answer(question, state["known"].get("account"), banks, state["language"])
     return {**_reply([*texts, *found["sections"]]), "picked": [], "open": {"bank": ALL_BANKS, "account": found["names"]}}
 
 
@@ -1088,8 +1192,9 @@ bank does. "" if the customer tells nothing like this.
   asked_kind and source_kind: what is asked, and what the source gives. One of "fee", "document" (a paper, a copy or a record that is handed in or kept), \
 "information" (what a person tells or fills in: name, dates, numbers, address, phone), "time", "duty or right", "other"
   source_is_about: what the rule in the results is for, in the words of the source, with its conditions. Write this before you decide on match.
-  match: "same" if the source is about exactly what is asked. "other" if it is about something near to it, or if the source does not mention the case of \
-the customer (then the program adds a note about this). "none" only if nothing in the results is even near to it.
+  match: "same" if the source is about exactly what is asked. Also "same" if it is a rule for all cases, or if it names the only thing that is allowed or required: \
+that answers the question about everything else ("only by cheque" answers "can I pay in cash?"), also if the source does not mention what the customer names. \
+"other" if it is about something near to it, or if the source is for another case than that of the customer (then the program adds a note about this). "none" only if nothing in the results is even near to it.
   text: one or two sentences for the customer that follow source_is_about, in {language}. English banking words are fine. For "none": say that you did not find it.
   sources: the ids of ALL rule sentences (S..) or costs (C..) that the text is based on, for example ["S12", "S14"]. [] only for "none".
 Rules for text:

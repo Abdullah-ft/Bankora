@@ -8,7 +8,7 @@ import sys
 from datetime import date
 from decimal import Decimal as D
 
-from db import ask
+from db import ask, remember
 from tools.common import MCB_FREE
 from tools.cost_calculator import GAP, cost_calculator, work_out
 from tools.fee_lookup import fee_lookup
@@ -161,6 +161,9 @@ def regs():
              and {c["bank"] or "SBP" for c in a["chunks"]} == {a["bank"]}, f"{a['bank']}: 5 hits ({', '.join(h['id'] for h in hits)}) and {len(near)} neighbors",
              f"{[c['id'] for c in near]} expected {want}")
     show(len({c["id"] for c in a["chunks"]}) == len(a["chunks"]) and hits[0]["id"] == "meezan-001", "The first chunk of a document has no neighbor before it; no chunk twice")
+    with remember():  # one message can ask the same twice
+        first, second = (regs_search("How long can a bank take for an account?", None, None, 3) for _ in range(2))
+        show(first == second and any(c["role"] == "neighbor" for c in first["chunks"]), "The same search twice in one message gives the same")
     show(regs_search("When is a locker free?", None, "Bank Al Habib")["status"] == "unknown_bank", "Unknown bank")
     show(regs_search(" ")["status"] == "ask", "No question: ask")
 
