@@ -7,7 +7,7 @@ Do the steps in this order. Never write a value into a file of the project, a co
 ## Step 1. Before the first push
 
 1. Commit the Vercel version after you have looked at it.
-2. Clean the Git history with `git filter-repo` (you decided this; `data/raw_web` is still in commit `37f5886`). Make a copy of the whole folder first. All commit numbers change after this.
+2. Done on 27 December 2026: the Git history was cleaned with `git filter-repo`. `data/raw_web` is in no commit any more.
 3. Create a **private** repository on GitHub and push.
 
 ## Step 2. Supabase
