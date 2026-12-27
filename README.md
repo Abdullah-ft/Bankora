@@ -23,7 +23,7 @@ Every fee and rule comes with the PDF page it was taken from. Ask in English or 
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres_+_pgvector-1F2937?logo=supabase&logoColor=3FCF8E)
 ![Vercel](https://img.shields.io/badge/Vercel-hosting-000000?logo=vercel&logoColor=white)
 
-**Live site:** `LIVE_URL` &nbsp;·&nbsp; Final project for Atomcamp
+**Live site:** https://bankora-three.vercel.app/ &nbsp;·&nbsp; Final project for Atomcamp
 
 </div>
 
