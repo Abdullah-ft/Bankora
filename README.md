@@ -244,7 +244,7 @@ flowchart LR
     L --> DB[("Supabase")]
 ```
 
-1. **Extract.** The SBP rules and the first two groups of fees were read with a language model. The rows for cards, account upkeep, transfers and penalties, and the facts about accounts, were read page by page with Claude Code.
+1. **Extract.** The SBP rules , the first two groups of fees, rows for cards, account upkeep, transfers and penalties, and the facts about accounts were read with a language model.
 2. **Check.** Each group has a check script that compares the rows with the PDF, or with facts noted from its pages. Facts from websites are compared with saved copies of the pages.
 3. **Load.** Each script replaces only its own rows, in one transaction. If something is wrong, nothing is changed.
 
